@@ -180,6 +180,7 @@ class PaletteTests(unittest.TestCase):
         )
         self.assertTrue(
             {
+                "abyssal",
                 "gulf",
                 "sumi",
                 "dune",

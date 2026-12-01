@@ -206,6 +206,7 @@ keeps the theme accent while staying validated against `bar_bg` rather than
 Press **`Super+Shift+T`** for the rofi theme picker, or apply a theme directly:
 
 ```bash
+theme-set abyssal
 theme-set gulf
 theme-set mclaren
 theme-set redbull
@@ -234,8 +235,15 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Thirteen themes ship by default:
+Fourteen themes ship by default:
 
+- **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
+  cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
+  is midnight water with cyan accents, coral warnings and a violet secondary;
+  light mode is sunlit lagoon sand `#EEF7F6` with deep teal ink `#0B2B33`,
+  teal accents and a coral secondary. The wallpapers are a lion's mane
+  jellyfish, a NOAA deep-sea lightfall, a white-sand palm shore and an aerial
+  swimmer in turquoise shallows.
 - **Aston Martini** uses British racing green `#1F5C43`/`#10231B`, ivory
   `#F3F1E6` and lime `#A3BE12`/`#C6E82E`. Light mode is ivory with a light
   sage bar, BRG accents and a lime selection; dark mode is emerald night with
@@ -301,7 +309,8 @@ Thirteen themes ship by default:
 
 All palettes pass the contrast policy, and the test suite globs every
 `theme.conf` directory so a new theme is checked automatically. The
-wallpapers live in `~/Pictures/walls/aston-martin/{light,dark}`,
+wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
+`~/Pictures/walls/aston-martin/{light,dark}`,
 `~/Pictures/walls/bauhaus/{light,dark}`,
 `~/Pictures/walls/blade-runner-2049/{light,dark}`,
 `~/Pictures/walls/blue-note/{light,dark}`,
@@ -313,10 +322,10 @@ wallpapers live in `~/Pictures/walls/aston-martin/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}` and
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
-`~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the Aston,
-Bauhaus, Blade Runner, Blue Note, Brawn, Dune, Gruvbox, Gulf, Sumi, Syntax
-and Vermeer trees pin `theme-set` and `wall next` order to the intended hero
-first.
+`~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the
+Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Brawn, Dune, Gruvbox, Gulf,
+Sumi, Syntax and Vermeer trees pin `theme-set` and `wall next` order to the
+intended hero first.
 
 ### Contrast and transparency
 
