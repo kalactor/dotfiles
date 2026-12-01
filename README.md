@@ -431,7 +431,7 @@ weather module); change it with `rice-mode location LAT,LON` or
 
 | Command | Effect |
 |---|---|
-| `rice-mode status` | mode, effective mode, sunrise/sunset, next transition, wallpaper |
+| `rice-mode status` | mode, effective and applied mode, sunrise/sunset, next transition, wallpaper |
 | `rice-mode auto` | follow sunrise/sunset again |
 | `rice-mode light` | force light mode and stop auto switching |
 | `rice-mode dark` | force dark mode and stop auto switching |
@@ -440,15 +440,21 @@ weather module); change it with `rice-mode location LAT,LON` or
 | `rice-mode tick` | apply the current mode (timer entry point) |
 | `rice-mode resume` | re-apply at login after hyprpaper starts |
 
-`rice-sun.timer` runs `rice-mode tick` every five minutes. A manual
-`light`/`dark`/`toggle` override is persistent until `rice-mode auto` is used
-again. The Waybar sun/moon indicator shows the effective mode; left-click
-toggles, right-click returns to auto. `rice-resume` runs after login and sleep:
-it reapplies the palette, restores the wallpaper, and verifies that Waybar has
-a layer on `DP-3` only, recreating it if necessary.
+`rice-sun.timer` runs `rice-mode tick` on a calendar schedule every five
+minutes and replays a missed run after suspend or a late login.
+`hypridle` also runs `rice-mode tick` on unlock, so a transition that happened
+while the screen was locked is repaired as soon as the desktop is visible.
+A manual `light`/`dark`/`toggle` override is persistent until `rice-mode auto`
+is used again. The Waybar sun/moon indicator follows the palette that is
+actually applied and names a pending transition in its tooltip instead of
+claiming it already happened; left-click toggles, right-click returns to auto.
+`rice-resume` runs after login and sleep: it reapplies the palette, restores
+the wallpaper, and verifies that Waybar has a layer on `DP-3` only,
+recreating it if necessary.
 
 Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
-`wallpaper-light`, `wallpaper-dark`, and `theme-mode`.
+`wallpaper-light`, `wallpaper-dark`, and `theme-mode` (the last palette
+`theme-apply` completed).
 
 ## Key bindings (selected)
 

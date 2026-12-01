@@ -82,6 +82,12 @@ def read_effective() -> str | None:
     return value if value in EFFECTIVE_MODES else None
 
 
+def read_applied() -> str | None:
+    """Mode of the palette that is actually on screen, not the one we want."""
+    value = read_text(CACHE / "theme-mode")
+    return value if value in EFFECTIVE_MODES else None
+
+
 def read_location() -> tuple[float, float]:
     raw = read_text(LOCATION_FILE)
     if not raw:
@@ -345,14 +351,27 @@ def wallpaper_for(mode: str) -> str:
     return ""
 
 
+def current_wallpaper() -> str:
+    """Return the image that is actually active right now."""
+    link = CACHE / "wallpaper"
+    try:
+        target = link.resolve(strict=True)
+    except OSError:
+        return ""
+    return str(target) if target.is_file() else ""
+
+
 def status_data() -> dict[str, Any]:
     mode = read_mode()
     now = datetime.now().astimezone()
     effective, info = compute_effective(mode, now)
     lat, lon = read_location()
+    applied = read_applied() or read_effective()
     return {
         "mode": mode,
         "effective": effective,
+        "applied": applied,
+        "pending": applied is not None and applied != effective,
         "location": format_location(lat, lon),
         "sunrise": fmt_dt(info["sunrise"]),
         "sunset": fmt_dt(info["sunset"]),
@@ -360,7 +379,8 @@ def status_data() -> dict[str, Any]:
         "next_event": info["next_event"],
         "next_time": fmt_dt(info["next_time"]),
         "next_in": human_delta(info["next_time"], now),
-        "wallpaper": wallpaper_for(effective),
+        "wallpaper": current_wallpaper(),
+        "expected_wallpaper": wallpaper_for(effective),
     }
 
 
@@ -371,8 +391,11 @@ def print_status(as_json: bool = False) -> None:
         return
 
     mode = data["mode"]
+    pending = " (pending apply)" if data["pending"] else ""
     print(f"mode:      {mode}{' (forced)' if mode != 'auto' else ''}")
-    print(f"effective: {data['effective']}")
+    print(f"effective: {data['effective']}{pending}")
+    if data["applied"]:
+        print(f"applied:   {data['applied']}")
     print(f"location:  {data['location']}")
     if data["sunrise"]:
         print(f"sunrise:   {data['sunrise']}")
@@ -386,17 +409,26 @@ def print_status(as_json: bool = False) -> None:
             f"({data['next_time']})"
         )
     print(f"wallpaper: {data['wallpaper'] or '(none)'}")
+    expected = data["expected_wallpaper"]
+    if expected and expected != data["wallpaper"]:
+        print(f"expected:  {expected}")
 
 
 def waybar_json() -> str:
     data = status_data()
-    effective = data["effective"]
-    text = "☀" if effective == "light" else "☾"
+    # The icon follows what is on screen; a pending transition is called out
+    # in the tooltip until the timer or unlock hook applies it.
+    shown = data["applied"] or data["effective"]
+    text = "☀" if shown == "light" else "☾"
     tooltip = [
-        f"{effective} ({'auto' if data['mode'] == 'auto' else 'forced'})",
+        f"{shown} ({'auto' if data['mode'] == 'auto' else 'forced'})",
         f"Sunrise {data['sunrise'] or 'n/a'}",
         f"Sunset {data['sunset'] or 'n/a'}",
     ]
+    if data["pending"]:
+        tooltip.append(
+            f"Pending: {data['effective']} (applies at the next check or unlock)"
+        )
     if data["next_event"] and data["next_time"]:
         tooltip.append(
             f"Next {data['next_event']} in {data['next_in']} "
@@ -404,7 +436,7 @@ def waybar_json() -> str:
         )
     tooltip.append(data["location"])
     return json.dumps(
-        {"text": text, "tooltip": "\n".join(tooltip), "class": effective}
+        {"text": text, "tooltip": "\n".join(tooltip), "class": shown}
     )
 
 
@@ -473,6 +505,7 @@ def cmd_set_mode(args: argparse.Namespace, mode: str) -> int:
 def cmd_tick(args: argparse.Namespace) -> int:
     mode = read_mode()
     old_effective = read_effective()
+    applied = read_applied()
     effective, info = compute_effective(mode)
 
     if not LOCATION_FILE.exists():
@@ -485,11 +518,16 @@ def cmd_tick(args: argparse.Namespace) -> int:
         log(f"tick: {old_effective or 'unset'} -> {effective} (mode={mode})")
         result = run_wall(["apply-mode", effective], quiet=True)
     else:
+        if applied != effective:
+            log(
+                f"tick: pending {effective} "
+                f"(applied={applied or 'unset'}, mode={mode})"
+            )
         result = run_wall(["ensure-mode", effective], quiet=True)
 
     if getattr(args, "verbose", False):
         print(
-            f"mode={mode} effective={effective} "
+            f"mode={mode} effective={effective} applied={applied or 'unset'} "
             f"sunrise={fmt_dt(info['sunrise'])} sunset={fmt_dt(info['sunset'])}"
         )
     return result

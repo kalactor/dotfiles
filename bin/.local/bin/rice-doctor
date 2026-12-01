@@ -35,6 +35,12 @@ for s in NetworkManager bluetooth cups; do
 done
 systemctl --user is-active --quiet rice-sun.timer && ok "user/rice-sun.timer active" || bad "user/rice-sun.timer inactive"
 systemctl --user is-enabled --quiet rice-sun.timer && ok "user/rice-sun.timer enabled" || warn "user/rice-sun.timer not enabled"
+timer_next=$(systemctl --user show rice-sun.timer -p NextElapseUSecRealtime --value 2>/dev/null || true)
+if [ -n "$timer_next" ]; then
+    ok "rice-sun.timer next $timer_next"
+else
+    warn "rice-sun.timer has no next elapse (mode changes will not be automatic)"
+fi
 
 echo "Processes:"
 for p in Hyprland waybar swaync hyprpaper hypridle; do
@@ -175,9 +181,18 @@ if command -v rice-mode >/dev/null 2>&1; then
         fi
         case "$wallpaper" in
             "$wall_root/$effective"/*) ok "wallpaper matches $effective mode" ;;
-            "") bad "no wallpaper for $effective mode" ;;
-            *) bad "wallpaper is outside $effective mode: $wallpaper" ;;
+            "") bad "no active wallpaper" ;;
+            *) bad "active wallpaper is not in $effective mode: $wallpaper" ;;
         esac
+        applied=$(jq -r '.applied // empty' <<<"$mode_json")
+        pending=$(jq -r '.pending // false' <<<"$mode_json")
+        if [ "$pending" = "true" ]; then
+            bad "palette pending: showing ${applied:-unknown}, expected $effective (run rice-mode tick)"
+        elif [ -n "$applied" ]; then
+            ok "generated palette matches $applied"
+        else
+            bad "generated palette mode unknown"
+        fi
     else
         bad "rice-mode status failed"
     fi
@@ -185,13 +200,7 @@ else
     bad "rice-mode missing"
 fi
 [ -s "$HOME/.cache/rice/location" ] && ok "location persisted" || warn "location not persisted (using default)"
-theme_mode=$(cat "$HOME/.cache/rice/theme-mode" 2>/dev/null || true)
 effective_now=$(rice-mode current 2>/dev/null || true)
-if [ -n "$effective_now" ] && [ "$theme_mode" = "$effective_now" ]; then
-    ok "generated theme matches $effective_now"
-else
-    bad "theme-mode=${theme_mode:-missing} effective=${effective_now:-unknown}"
-fi
 kv_theme=$(sed -n 's/^theme=//p' "$HOME/.config/Kvantum/kvantum.kvconfig" 2>/dev/null | head -1)
 [ "$kv_theme" = "WallustFlat" ] && ok "Kvantum theme WallustFlat" || bad "Kvantum theme=${kv_theme:-missing}"
 kde_icon=$(sed -n '/^\[Icons\]/,/^\[/s/^Theme=//p' "$HOME/.config/kdeglobals" 2>/dev/null | head -1)

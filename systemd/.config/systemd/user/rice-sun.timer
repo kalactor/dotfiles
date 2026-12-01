@@ -2,8 +2,11 @@
 Description=Check sunrise/sunset light/dark mode every 5 minutes
 
 [Timer]
-OnBootSec=2min
-OnUnitActiveSec=5min
+# A calendar timer (not OnBootSec/OnUnitActiveSec) because the user manager
+# starts long after boot: monotonic timers anchored to boot are already
+# "elapsed" at login and never schedule another run. Persistent=true also
+# replays the missed transition as soon as the machine resumes.
+OnCalendar=*-*-* *:00/5:00
 AccuracySec=30s
 Persistent=true
 
