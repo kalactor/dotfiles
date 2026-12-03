@@ -195,6 +195,7 @@ class PaletteTests(unittest.TestCase):
                 "vermeer",
                 "gruvbox",
                 "syntax",
+                "zellige",
             }
             <= set(themes)
         )

@@ -220,6 +220,7 @@ theme-set blue-note
 theme-set blueprint
 theme-set phosphor
 theme-set marginalia
+theme-set zellige
 theme-set gruvbox
 theme-set syntax
 theme-set vermeer
@@ -238,7 +239,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Seventeen themes ship by default:
+Eighteen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -333,6 +334,14 @@ Seventeen themes ship by default:
   lead-white bar, ultramarine accents and an ochre selection; dark mode is
   ultramarine night with warm paper type, a gilt accent and blue secondaries.
   Ochre is fill-only, so text roles use a darkened gilt.
+- **Zellige** uses sunlit plaster `#F4ECDA`, ink `#241F1A`, cobalt
+  `#2A4D8F`, emerald `#1D6B57`, terracotta `#9D3F26` and brass `#B08A3E`.
+  Light mode is a plaster riad courtyard with a warm limewash bar, emerald
+  accents and a cobalt selection; dark mode is an indigo night with warm
+  plaster type, a pale mint accent and a brass secondary. The four wallpapers
+  are original tilework — a star-and-cross panel, a tiled arch with a hanging
+  lantern, a pierced brass lantern and a night-glaze rosette — made by
+  `themes/zellige/wallpapers.py`.
 
 All palettes pass the contrast policy, and the test suite globs every
 `theme.conf` directory so a new theme is checked automatically. The
@@ -352,10 +361,11 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}` and
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
-`~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the
+`~/Pictures/walls/vermeer/{light,dark}` and
+`~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
-Gruvbox, Gulf, Marginalia, Phosphor, Sumi, Syntax and Vermeer trees pin
-`theme-set` and `wall next` order to the intended hero first.
+Gruvbox, Gulf, Marginalia, Phosphor, Sumi, Syntax, Vermeer and Zellige trees
+pin `theme-set` and `wall next` order to the intended hero first.
 
 ### Contrast and transparency
 
