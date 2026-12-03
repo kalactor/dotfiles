@@ -183,6 +183,7 @@ class PaletteTests(unittest.TestCase):
                 "abyssal",
                 "blueprint",
                 "gulf",
+                "phosphor",
                 "sumi",
                 "dune",
                 "blade-runner-2049",

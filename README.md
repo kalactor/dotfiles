@@ -218,6 +218,7 @@ theme-set brawn-gp
 theme-set bauhaus
 theme-set blue-note
 theme-set blueprint
+theme-set phosphor
 theme-set gruvbox
 theme-set syntax
 theme-set vermeer
@@ -236,7 +237,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Fifteen themes ship by default:
+Sixteen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -295,6 +296,14 @@ Fifteen themes ship by default:
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
   chrome highlights.
+- **Phosphor** uses warm chart paper `#F7F3E8`, ink `#16241F`, phosphor
+  green `#6EF2C0`, signal cyan `#5AD8F0` and magenta `#FF6B8A` peaks. Light
+  mode is a four-pen chart recorder on cream paper with a tape-grey bar,
+  teal accents and a red-pencil selection; dark mode is a phosphor
+  oscilloscope screen with graphite glass, green traces and cyan/magenta
+  secondaries. The four wallpapers are original instrument plots — a chart
+  recorder, a 1/3-octave spectrum, a spectral waterfall and an oscilloscope —
+  drawn by `themes/phosphor/wallpapers.py`.
 - **Red Bull Racing** uses navy `#121F45`, race red `#C8102E`/`#E8002D` and
   yellow `#FFCC00`. Light mode has a silver bar with red accents, a yellow
   selection and a livery-blue secondary; dark mode has a navy-carbon bar with
@@ -329,13 +338,14 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/gruvbox/{light,dark}`,
 `~/Pictures/walls/gulf/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
+`~/Pictures/walls/phosphor/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}` and
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
 `~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
-Gruvbox, Gulf, Sumi, Syntax and Vermeer trees pin `theme-set` and `wall next`
-order to the intended hero first.
+Gruvbox, Gulf, Phosphor, Sumi, Syntax and Vermeer trees pin `theme-set` and
+`wall next` order to the intended hero first.
 
 ### Contrast and transparency
 
