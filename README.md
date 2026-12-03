@@ -219,6 +219,7 @@ theme-set bauhaus
 theme-set blue-note
 theme-set blueprint
 theme-set phosphor
+theme-set marginalia
 theme-set gruvbox
 theme-set syntax
 theme-set vermeer
@@ -237,7 +238,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Sixteen themes ship by default:
+Seventeen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -292,6 +293,14 @@ Sixteen themes ship by default:
   warm paper `#F4F1EA`. Light mode has a powder-blue-tinted bar, an orange
   selection and accents, plus a powder-blue secondary; dark mode moves to a
   night-stint petrol bar with orange selection and powder-blue accents.
+- **Marginalia** uses cream paper `#F6F0E2`, iron-gall ink `#2A2118`,
+  oxblood rubric `#7A1F2B`, bottle green `#1F5C4D` and gilt tooling
+  `#B08A3E`. Light mode is a reading room page with a tape-grey bar, a green
+  accent and an oxblood selection; dark mode is a bottle-green leather
+  binding with parchment type, a pale green accent and rose rubric. The four
+  wallpapers are original bookish drawings — a combed endpaper, an ex libris
+  bookplate, a gilt-tooled binding and a shelf of spines — made by
+  `themes/marginalia/wallpapers.py`.
 - **McLaren F1** uses papaya `#FF8000` with carbon `#17171A` and anthracite
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
@@ -337,6 +346,7 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/dune/{light,dark}`,
 `~/Pictures/walls/gruvbox/{light,dark}`,
 `~/Pictures/walls/gulf/{light,dark}`,
+`~/Pictures/walls/marginalia/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}` and
@@ -344,8 +354,8 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
 `~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
-Gruvbox, Gulf, Phosphor, Sumi, Syntax and Vermeer trees pin `theme-set` and
-`wall next` order to the intended hero first.
+Gruvbox, Gulf, Marginalia, Phosphor, Sumi, Syntax and Vermeer trees pin
+`theme-set` and `wall next` order to the intended hero first.
 
 ### Contrast and transparency
 

@@ -183,6 +183,7 @@ class PaletteTests(unittest.TestCase):
                 "abyssal",
                 "blueprint",
                 "gulf",
+                "marginalia",
                 "phosphor",
                 "sumi",
                 "dune",
