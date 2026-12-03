@@ -217,6 +217,7 @@ theme-set aston-martin
 theme-set brawn-gp
 theme-set bauhaus
 theme-set blue-note
+theme-set blueprint
 theme-set gruvbox
 theme-set syntax
 theme-set vermeer
@@ -235,7 +236,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Fourteen themes ship by default:
+Fifteen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -263,6 +264,14 @@ Fourteen themes ship by default:
   orange `#D2601A` and muted teal `#2F6F6A`. Light mode is cream paper with a
   light peach bar, burnt-orange accents and a teal secondary; dark mode is
   navy night with cream type, orange accents and a teal highlight.
+- **Blueprint** uses drafting paper `#F1F6FA`, Prussian ink `#12324F`,
+  construction cyan `#0B5FA5` and red-pencil markup `#B23A48`. Light mode is
+  a pale drawing sheet with a blue-grey bar, ink-blue accents and a red
+  selection; dark mode is a cyanotype `#071A2B` with white hairlines, cyan
+  accents and coral markup. The four wallpapers are original vector drafting
+  sheets — an orrery, an escapement, a celestial chart and a radial turbine —
+  drawn by `themes/blueprint/wallpapers.py` and labelled with title blocks,
+  dimensions and red-pencil notes.
 - **Brawn GP** uses white `#F7F7F2`, black `#111111` and radioactive
   chartreuse `#C6F000`/`#536400`. Light mode is white paper with a pale green
   bar, olive accents and a chartreuse selection; dark mode is black carbon
@@ -314,6 +323,7 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/bauhaus/{light,dark}`,
 `~/Pictures/walls/blade-runner-2049/{light,dark}`,
 `~/Pictures/walls/blue-note/{light,dark}`,
+`~/Pictures/walls/blueprint/{light,dark}`,
 `~/Pictures/walls/brawn-gp/{light,dark}`,
 `~/Pictures/walls/dune/{light,dark}`,
 `~/Pictures/walls/gruvbox/{light,dark}`,
@@ -323,9 +333,9 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
 `~/Pictures/walls/vermeer/{light,dark}`. The `01-`/`02-` prefixes in the
-Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Brawn, Dune, Gruvbox, Gulf,
-Sumi, Syntax and Vermeer trees pin `theme-set` and `wall next` order to the
-intended hero first.
+Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
+Gruvbox, Gulf, Sumi, Syntax and Vermeer trees pin `theme-set` and `wall next`
+order to the intended hero first.
 
 ### Contrast and transparency
 
