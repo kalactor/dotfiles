@@ -95,7 +95,7 @@ OtherIconSetting=keep
             self.kde.write_kdeglobals(PALETTE, "light")
             text = target.read_text(encoding="utf-8")
             self.assertIn("[UserOwned]\nDoNotDelete=true", text)
-            self.assertIn("[Icons]\nTheme=Papirus", text)
+            self.assertIn("[Icons]\nTheme=Papirus-Light", text)
             self.assertEqual(text.count("[General]"), 1)
             self.assertEqual(text.count("[Colors:Header][Inactive]"), 1)
             self.assertNotIn("Theme=Papirus-Dark", text)

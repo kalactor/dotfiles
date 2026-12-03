@@ -199,7 +199,7 @@ if command -v gsettings >/dev/null 2>&1; then
   gtk_failed=0
   if [ "$mode" = "light" ]; then
     gsettings set org.gnome.desktop.interface gtk-theme Adwaita 2>/dev/null || gtk_failed=1
-    gsettings set org.gnome.desktop.interface icon-theme Papirus 2>/dev/null || gtk_failed=1
+    gsettings set org.gnome.desktop.interface icon-theme Papirus-Light 2>/dev/null || gtk_failed=1
     gsettings set org.gnome.desktop.interface color-scheme default 2>/dev/null || gtk_failed=1
   else
     gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || gtk_failed=1
@@ -213,7 +213,7 @@ fi
 # current style until reopened.
 qt_conf="$HOME/.config/qt6ct/qt6ct.conf"
 if [ "$mode" = "light" ]; then
-  qt_icon="Papirus"
+  qt_icon="Papirus-Light"
 else
   qt_icon="Papirus-Dark"
 fi

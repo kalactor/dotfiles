@@ -379,7 +379,7 @@ def write_kdeglobals(palette: dict[str, str], mode: str) -> None:
     button_alt = mix(c0, bg, 0.35)
     header = mix(c0, bg, 0.25)
     disabled_bg = mix(c0, bg, 0.45)
-    icon_theme = "Papirus" if mode == "light" else "Papirus-Dark"
+    icon_theme = "Papirus-Light" if mode == "light" else "Papirus-Dark"
 
     sections = {
         "ColorEffects:Disabled": {

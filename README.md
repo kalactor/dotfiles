@@ -393,11 +393,13 @@ three signals/updates for you. GTK apps cannot reload `gtk.css` in place, so
 `theme-apply` restarts the common settings apps (`pavucontrol`,
 `nm-connection-editor`, `blueman-manager`, `nwg-look`) automatically; set
 `RICE_GTK_RESTART=0` to disable that. GTK theme, icon theme and colour scheme
-are switched through `gsettings`; Qt uses `qt6ct` + a generated Kvantum theme
-(`WallustFlat`, based on `KvFlat` for dark and `KvArc` for light, with the
-active palette baked into the SVG), and vim's `background` is set to match. `kde-theme` also writes
-`~/.config/kdeglobals`, so Dolphin's tooltips, icons, selection and view
-surfaces follow the same palette.
+are switched through `gsettings`: light mode uses `Papirus-Light`, whose panel
+glyphs are dark, and dark mode uses `Papirus-Dark`, whose panel glyphs are
+light, so tray icons stay legible against either bar. Qt uses `qt6ct` + a
+generated Kvantum theme (`WallustFlat`, based on `KvFlat` for dark and `KvArc`
+for light, with the active palette baked into the SVG), and vim's `background`
+is set to match. `kde-theme` also writes `~/.config/kdeglobals`, so Dolphin's
+tooltips, icons, selection and view surfaces follow the same palette.
 
 ### What reloads automatically
 
@@ -533,7 +535,9 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `XF86MonBrightness*` | DP-3 brightness over DDC/CI |
 
 Waybar runs **only on `DP-3`**. Workspaces stay strictly numeric: 1–5 live
-there; 6–10 on `HDMI-A-1`.
+there; 6–10 on `HDMI-A-1`. Occupied workspaces keep the bar foreground at full
+strength, empty ones are dimmed, the visible one gets a subtle chip, and the
+focused one uses the theme selection colours.
 
 ### Screenshots and OCR
 

@@ -205,7 +205,7 @@ kv_theme=$(sed -n 's/^theme=//p' "$HOME/.config/Kvantum/kvantum.kvconfig" 2>/dev
 [ "$kv_theme" = "WallustFlat" ] && ok "Kvantum theme WallustFlat" || bad "Kvantum theme=${kv_theme:-missing}"
 kde_icon=$(sed -n '/^\[Icons\]/,/^\[/s/^Theme=//p' "$HOME/.config/kdeglobals" 2>/dev/null | head -1)
 case "$effective_now" in
-    light) [ "$kde_icon" = "Papirus" ] && ok "KDE icons Papirus" || bad "KDE icons=${kde_icon:-missing} for light" ;;
+    light) [ "$kde_icon" = "Papirus-Light" ] && ok "KDE icons Papirus-Light" || bad "KDE icons=${kde_icon:-missing} for light" ;;
     dark)  [ "$kde_icon" = "Papirus-Dark" ] && ok "KDE icons Papirus-Dark" || bad "KDE icons=${kde_icon:-missing} for dark" ;;
 esac
 
