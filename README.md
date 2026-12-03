@@ -218,6 +218,7 @@ theme-set brawn-gp
 theme-set bauhaus
 theme-set blue-note
 theme-set blueprint
+theme-set karesansui
 theme-set phosphor
 theme-set marginalia
 theme-set zellige
@@ -239,7 +240,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Eighteen themes ship by default:
+Nineteen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -294,6 +295,13 @@ Eighteen themes ship by default:
   warm paper `#F4F1EA`. Light mode has a powder-blue-tinted bar, an orange
   selection and accents, plus a powder-blue secondary; dark mode moves to a
   night-stint petrol bar with orange selection and powder-blue accents.
+- **Karesansui** uses warm sand `#F2EEE3`, ink `#2B312B`, weathered stone
+  `#7E8272`, moss `#3F6B4A` and clay `#80513C`. Light mode is a raked-sand
+  garden with a limewash bar, a moss accent and a slate selection; dark mode
+  is a moonlit garden with warm paper type, a sage accent and a sand
+  secondary. The four wallpapers are original dry-garden drawings — a raked
+  panel with stone and moss, a shoji screen with a branch shadow, a moonlit
+  garden and a stone lantern — made by `themes/karesansui/wallpapers.py`.
 - **Marginalia** uses cream paper `#F6F0E2`, iron-gall ink `#2A2118`,
   oxblood rubric `#7A1F2B`, bottle green `#1F5C4D` and gilt tooling
   `#B08A3E`. Light mode is a reading room page with a tape-grey bar, a green
@@ -355,6 +363,7 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/dune/{light,dark}`,
 `~/Pictures/walls/gruvbox/{light,dark}`,
 `~/Pictures/walls/gulf/{light,dark}`,
+`~/Pictures/walls/karesansui/{light,dark}`,
 `~/Pictures/walls/marginalia/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
@@ -364,8 +373,9 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
-Gruvbox, Gulf, Marginalia, Phosphor, Sumi, Syntax, Vermeer and Zellige trees
-pin `theme-set` and `wall next` order to the intended hero first.
+Gruvbox, Gulf, Karesansui, Marginalia, Phosphor, Sumi, Syntax, Vermeer and
+Zellige trees pin `theme-set` and `wall next` order to the intended hero
+first.
 
 ### Contrast and transparency
 
