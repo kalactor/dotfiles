@@ -218,6 +218,7 @@ theme-set brawn-gp
 theme-set bauhaus
 theme-set blue-note
 theme-set blueprint
+theme-set alpenglow
 theme-set karesansui
 theme-set phosphor
 theme-set marginalia
@@ -240,7 +241,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Nineteen themes ship by default:
+Twenty themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -249,6 +250,13 @@ Nineteen themes ship by default:
   teal accents and a coral secondary. The wallpapers are a lion's mane
   jellyfish, a NOAA deep-sea lightfall, a white-sand palm shore and an aerial
   swimmer in turquoise shallows.
+- **Alpenglow** uses glacier paper `#F3F1EC`, granite ink `#232A33`, pine
+  `#3F6B52`, glacier blue `#3E6480` and rose `#8A5A5E`. Light mode is first
+  light on a granite ridgeline with a pale stone bar, pine accents and a
+  glacier-blue selection; dark mode is a moonlit snowfield with a night-blue
+  bar, sage accents and a rose secondary. The four wallpapers are original
+  alpine drawings — a dawn ridgeline, a glacier-ice study, a moonrise and
+  aurora curtains — made by `themes/alpenglow/wallpapers.py`.
 - **Aston Martini** uses British racing green `#1F5C43`/`#10231B`, ivory
   `#F3F1E6` and lime `#A3BE12`/`#C6E82E`. Light mode is ivory with a light
   sage bar, BRG accents and a lime selection; dark mode is emerald night with
@@ -354,6 +362,7 @@ Nineteen themes ship by default:
 All palettes pass the contrast policy, and the test suite globs every
 `theme.conf` directory so a new theme is checked automatically. The
 wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
+`~/Pictures/walls/alpenglow/{light,dark}`,
 `~/Pictures/walls/aston-martin/{light,dark}`,
 `~/Pictures/walls/bauhaus/{light,dark}`,
 `~/Pictures/walls/blade-runner-2049/{light,dark}`,
@@ -372,9 +381,9 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/syntax/{light,dark}` and
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
-Abyssal, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn, Dune,
-Gruvbox, Gulf, Karesansui, Marginalia, Phosphor, Sumi, Syntax, Vermeer and
-Zellige trees pin `theme-set` and `wall next` order to the intended hero
+Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn,
+Dune, Gruvbox, Gulf, Karesansui, Marginalia, Phosphor, Sumi, Syntax, Vermeer
+and Zellige trees pin `theme-set` and `wall next` order to the intended hero
 first.
 
 ### Contrast and transparency
