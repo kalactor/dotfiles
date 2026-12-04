@@ -254,9 +254,9 @@ Twenty themes ship by default:
   `#3F6B52`, glacier blue `#3E6480` and rose `#8A5A5E`. Light mode is first
   light on a granite ridgeline with a pale stone bar, pine accents and a
   glacier-blue selection; dark mode is a moonlit snowfield with a night-blue
-  bar, sage accents and a rose secondary. The four wallpapers are original
-  alpine drawings — a dawn ridgeline, a glacier-ice study, a moonrise and
-  aurora curtains — made by `themes/alpenglow/wallpapers.py`.
+  bar, sage accents and a rose secondary. The four wallpapers are alpine
+  photographs — first light on a snow massif, a blue glacier wall, a full moon
+  over a snowy peak and aurora over ridgelines.
 - **Aston Martini** uses British racing green `#1F5C43`/`#10231B`, ivory
   `#F3F1E6` and lime `#A3BE12`/`#C6E82E`. Light mode is ivory with a light
   sage bar, BRG accents and a lime selection; dark mode is emerald night with
@@ -280,10 +280,9 @@ Twenty themes ship by default:
   construction cyan `#0B5FA5` and red-pencil markup `#B23A48`. Light mode is
   a pale drawing sheet with a blue-grey bar, ink-blue accents and a red
   selection; dark mode is a cyanotype `#071A2B` with white hairlines, cyan
-  accents and coral markup. The four wallpapers are original vector drafting
-  sheets — an orrery, an escapement, a celestial chart and a radial turbine —
-  drawn by `themes/blueprint/wallpapers.py` and labelled with title blocks,
-  dimensions and red-pencil notes.
+  accents and coral markup. The four wallpapers are photographs of drafting
+  work — a blueprint desk, curved stair drawings, a hand-drawn wireframe and a
+  cyanotype elevation.
 - **Brawn GP** uses white `#F7F7F2`, black `#111111` and radioactive
   chartreuse `#C6F000`/`#536400`. Light mode is white paper with a pale green
   bar, olive accents and a chartreuse selection; dark mode is black carbon
@@ -307,17 +306,16 @@ Twenty themes ship by default:
   `#7E8272`, moss `#3F6B4A` and clay `#80513C`. Light mode is a raked-sand
   garden with a limewash bar, a moss accent and a slate selection; dark mode
   is a moonlit garden with warm paper type, a sage accent and a sand
-  secondary. The four wallpapers are original dry-garden drawings — a raked
-  panel with stone and moss, a shoji screen with a branch shadow, a moonlit
-  garden and a stone lantern — made by `themes/karesansui/wallpapers.py`.
+  secondary. The four wallpapers are photographs of a real dry garden — raked
+  gravel and stones, a shoji room, a shrine entrance at night and a stone
+  lantern under leaves.
 - **Marginalia** uses cream paper `#F6F0E2`, iron-gall ink `#2A2118`,
   oxblood rubric `#7A1F2B`, bottle green `#1F5C4D` and gilt tooling
   `#B08A3E`. Light mode is a reading room page with a tape-grey bar, a green
   accent and an oxblood selection; dark mode is a bottle-green leather
   binding with parchment type, a pale green accent and rose rubric. The four
-  wallpapers are original bookish drawings — a combed endpaper, an ex libris
-  bookplate, a gilt-tooled binding and a shelf of spines — made by
-  `themes/marginalia/wallpapers.py`.
+  wallpapers are photographs of a scholar's library — stacked shelves, an open
+  book, gilt-tooled spines and a lamplit reading room.
 - **McLaren F1** uses papaya `#FF8000` with carbon `#17171A` and anthracite
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
@@ -327,9 +325,9 @@ Twenty themes ship by default:
   mode is a four-pen chart recorder on cream paper with a tape-grey bar,
   teal accents and a red-pencil selection; dark mode is a phosphor
   oscilloscope screen with graphite glass, green traces and cyan/magenta
-  secondaries. The four wallpapers are original instrument plots — a chart
-  recorder, a 1/3-octave spectrum, a spectral waterfall and an oscilloscope —
-  drawn by `themes/phosphor/wallpapers.py`.
+  secondaries. The four wallpapers are photographs of signal instruments — an
+  oscillograph panel, a Tektronix plug-in, green trace patterns and RGB sine
+  waves.
 - **Red Bull Racing** uses navy `#121F45`, race red `#C8102E`/`#E8002D` and
   yellow `#FFCC00`. Light mode has a silver bar with red accents, a yellow
   selection and a livery-blue secondary; dark mode has a navy-carbon bar with
@@ -355,9 +353,8 @@ Twenty themes ship by default:
   Light mode is a plaster riad courtyard with a warm limewash bar, emerald
   accents and a cobalt selection; dark mode is an indigo night with warm
   plaster type, a pale mint accent and a brass secondary. The four wallpapers
-  are original tilework — a star-and-cross panel, a tiled arch with a hanging
-  lantern, a pierced brass lantern and a night-glaze rosette — made by
-  `themes/zellige/wallpapers.py`.
+  are photographs of Moroccan tilework — a zellige star panel, a tiled arch,
+  pierced lanterns and a courtyard at night.
 
 All palettes pass the contrast policy, and the test suite globs every
 `theme.conf` directory so a new theme is checked automatically. The
@@ -384,7 +381,7 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn,
 Dune, Gruvbox, Gulf, Karesansui, Marginalia, Phosphor, Sumi, Syntax, Vermeer
 and Zellige trees pin `theme-set` and `wall next` order to the intended hero
-first.
+first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
 
 ### Contrast and transparency
 
