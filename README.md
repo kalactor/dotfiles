@@ -27,7 +27,7 @@ rice-mode status
 | `chrome/.config/chrome-flags.conf` | Chrome Wayland/keyring flags |
 | `vim/.vimrc` | vim + vim-plug + coc.nvim (generated colorscheme) |
 | `fastfetch/.config/fastfetch/` | minimal kitty startup summary |
-| `dolphin/.config/dolphinrc` | minimal Dolphin (Details view, compact rows, no status bar) |
+| `dolphin/.config/dolphinrc` | minimal Dolphin (Icons view, previews on, no status bar) |
 | `telegram/.local/share/rice/` | upstream Telegram palette snapshot for theme generation |
 | `matugen/.config/matugen/` | Material You engine config + base palette template |
 | `hellwal/.config/hellwal/` | default engine config + base palette template |
@@ -94,8 +94,8 @@ default is 12 characters with every set enabled. Preferences live in
 `secrets` and are never written to disk or shown in notifications.
 `passgen-waybar print` writes one password to stdout without copying it.
 
-`theme-apply` seeds Dolphin's global Details view on first run (stored in an
-xattr); it never overwrites a view mode you have already chosen.
+`theme-apply` seeds Dolphin's global Icons view with previews on first run
+(stored in an xattr); it never overwrites a view mode you have already chosen.
 
 `system/` is deliberately not stowed; see `system/README.md`.
 

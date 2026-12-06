@@ -196,8 +196,9 @@ class DolphinDefaultsTests(unittest.TestCase):
             dolphin.DOT_DIR = dolphin.BASE / ".directory"
             self.assertEqual(dolphin.main(), 0)
             value = os.getxattr(dolphin.BASE, dolphin.XATTR).decode()
-            self.assertIn("ViewMode=1", value)
-            changed = value.replace("ViewMode=1", "ViewMode=0")
+            self.assertIn("ViewMode=0", value)
+            self.assertIn("PreviewsShown=true", value)
+            changed = value.replace("ViewMode=0", "ViewMode=1")
             os.setxattr(dolphin.BASE, dolphin.XATTR, changed.encode())
             self.assertEqual(dolphin.main(), 0)
             self.assertEqual(os.getxattr(dolphin.BASE, dolphin.XATTR).decode(), changed)

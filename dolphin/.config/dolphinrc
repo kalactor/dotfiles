@@ -23,7 +23,7 @@ Version=202
 CompactSpacing=true
 IconSize=80
 MaximumTextLines=1
-PreviewSize=112
+PreviewSize=96
 
 [InformationPanel]
 dateFormat=ShortFormat

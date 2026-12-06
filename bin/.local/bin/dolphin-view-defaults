@@ -3,8 +3,8 @@
 
 Dolphin stores global view properties in the `user.kde.fm.viewproperties#1`
 xattr of ~/.local/share/dolphin/view_properties/global (falling back to a
-`.directory` file when xattrs are unavailable). A fresh profile defaults to
-Icons view; the rice wants a compact Details view.
+`.directory` file when xattrs are unavailable). The rice wants the Icons view
+with previews enabled.
 
 This script never overwrites a view mode the user has already chosen.
 """
@@ -29,13 +29,13 @@ def properties() -> str:
     )
     return (
         "[Dolphin]\n"
-        "PreviewsShown=false\n"
+        "PreviewsShown=true\n"
         "SortFoldersFirst=true\n"
         "SortOrder=0\n"
         "SortRole=text\n"
         f"Timestamp={timestamp}\n"
         "Version=4\n"
-        "ViewMode=1\n"
+        "ViewMode=0\n"
         "VisibleRoles=text,size,modificationtime\n"
     )
 
