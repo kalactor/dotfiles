@@ -209,6 +209,7 @@ Press **`Super+Shift+T`** for the rofi theme picker, or apply a theme directly:
 theme-set abyssal
 theme-set gulf
 theme-set mclaren
+theme-set mercedes
 theme-set redbull
 theme-set sumi
 theme-set dune
@@ -241,7 +242,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Twenty themes ship by default:
+Twenty-one themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -320,6 +321,13 @@ Twenty themes ship by default:
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
   chrome highlights.
+- **Mercedes-AMG Petronas** uses brushed silver `#F4F6F7`/`#C8CCCE`, carbon
+  black `#0A0D0E` and Petronas teal `#00A19C`/`#6CD3BF`. Light mode is
+  Silverstone daylight with a silver bar, deep-teal accents and a pale-teal
+  selection; dark mode is Las Vegas night with a carbon bar, Petronas-teal
+  accents and a brushed-silver secondary. The four wallpapers are race
+  photographs — Hamilton and Russell at the 2024 British Grand Prix, plus two
+  floodlit Las Vegas laps.
 - **Phosphor** uses warm chart paper `#F7F3E8`, ink `#16241F`, phosphor
   green `#6EF2C0`, signal cyan `#5AD8F0` and magenta `#FF6B8A` peaks. Light
   mode is a four-pen chart recorder on cream paper with a tape-grey bar,
@@ -372,6 +380,7 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/karesansui/{light,dark}`,
 `~/Pictures/walls/marginalia/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
+`~/Pictures/walls/mercedes/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}` and
 `~/Pictures/walls/sumi/{light,dark}`,
@@ -379,9 +388,10 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn,
-Dune, Gruvbox, Gulf, Karesansui, Marginalia, Phosphor, Sumi, Syntax, Vermeer
-and Zellige trees pin `theme-set` and `wall next` order to the intended hero
-first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
+Dune, Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Phosphor, Sumi, Syntax,
+Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
+intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the
+images.
 
 ### Contrast and transparency
 

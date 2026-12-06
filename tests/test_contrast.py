@@ -186,6 +186,7 @@ class PaletteTests(unittest.TestCase):
                 "karesansui",
                 "gulf",
                 "marginalia",
+                "mercedes",
                 "phosphor",
                 "sumi",
                 "dune",
