@@ -103,8 +103,11 @@ hl.window_rule({
 -- transcript into the pill instead of the app the user was typing in.
 hl.window_rule({
     name = "voiceflow-overlay",
-    match = { class = "^voiceflow-tauri$", title = "^VoiceFlow Overlay$" },
+    -- Match the title only: the overlay and Settings share the app class,
+    -- and the class changed when the executable was renamed to voiceflow.
+    match = { title = "^VoiceFlow Overlay$" },
     float = true,
+    pin = true,
     no_focus = true,
     size = "200 44",
     move = "(monitor_w*0.5-window_w*0.5) (monitor_h-window_h-48)",
