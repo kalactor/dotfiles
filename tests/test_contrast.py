@@ -192,12 +192,10 @@ class PaletteTests(unittest.TestCase):
                 "dune",
                 "blade-runner-2049",
                 "aston-martin",
-                "brawn-gp",
                 "bauhaus",
                 "blue-note",
                 "vermeer",
                 "gruvbox",
-                "syntax",
                 "zellige",
             }
             <= set(themes)

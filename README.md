@@ -215,7 +215,6 @@ theme-set sumi
 theme-set dune
 theme-set blade-runner-2049
 theme-set aston-martin
-theme-set brawn-gp
 theme-set bauhaus
 theme-set blue-note
 theme-set blueprint
@@ -225,7 +224,6 @@ theme-set phosphor
 theme-set marginalia
 theme-set zellige
 theme-set gruvbox
-theme-set syntax
 theme-set vermeer
 theme-set sumi dark
 rice-theme --list
@@ -242,7 +240,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Twenty-one themes ship by default:
+Nineteen themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -284,11 +282,6 @@ Twenty-one themes ship by default:
   accents and coral markup. The four wallpapers are photographs of drafting
   work — a blueprint desk, curved stair drawings, a hand-drawn wireframe and a
   cyanotype elevation.
-- **Brawn GP** uses white `#F7F7F2`, black `#111111` and radioactive
-  chartreuse `#C6F000`/`#536400`. Light mode is white paper with a pale green
-  bar, olive accents and a chartreuse selection; dark mode is black carbon
-  with chartreuse accents and selection. Chartreuse is a fill colour only; the
-  cursor and accent text use darkened chartreuse.
 - **Dune** uses sand `#EFE3D0`, copper `#A94A1B` and petrol `#2F5D5A`. Light
   mode keeps warm paper with a sand bar, copper accents and a copper
   selection; dark mode is desert night with sand text, copper accents and a
@@ -344,13 +337,6 @@ Twenty-one themes ship by default:
   indigo `#2B4C6F`. Light mode is warm paper with a light washi bar,
   vermilion accents and a vermilion selection; dark mode is indigo night with
   warm text and the same vermilion accent.
-- **Syntax** uses daylight editor paper `#F6F8FA`, ink `#24292F`, keyword
-  blue `#0969DA`/`#61AFEF`, function violet `#804DDC`/`#C678DD`, string green
-  `#187D36`/`#98C379` and amber `#946200`/`#E5C07B`. Light mode is cool
-  editor paper with a pale blue-grey bar, blue accents and a blue selection;
-  dark mode is editor charcoal with cyan-blue keywords, violet functions and
-  green strings. Both modes pair an abstract syntax-highlighted code block
-  with a typographic brace frame, so the wallpaper stays calm behind windows.
 - **Vermeer** uses lead white `#F1EBDD`, umber `#241C16`, ultramarine
   `#2B4C8C` and ochre `#C99A3E`. Light mode is lead-white paper with a pale
   lead-white bar, ultramarine accents and an ochre selection; dark mode is
@@ -373,7 +359,6 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/blade-runner-2049/{light,dark}`,
 `~/Pictures/walls/blue-note/{light,dark}`,
 `~/Pictures/walls/blueprint/{light,dark}`,
-`~/Pictures/walls/brawn-gp/{light,dark}`,
 `~/Pictures/walls/dune/{light,dark}`,
 `~/Pictures/walls/gruvbox/{light,dark}`,
 `~/Pictures/walls/gulf/{light,dark}`,
@@ -382,16 +367,14 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
 `~/Pictures/walls/mercedes/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
-`~/Pictures/walls/redbull/{light,dark}` and
+`~/Pictures/walls/redbull/{light,dark}`,
 `~/Pictures/walls/sumi/{light,dark}`,
-`~/Pictures/walls/syntax/{light,dark}` and
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
-Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Brawn,
-Dune, Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Phosphor, Sumi, Syntax,
-Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
-intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the
-images.
+Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Dune,
+Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Phosphor, Sumi, Vermeer and
+Zellige trees pin `theme-set` and `wall next` order to the intended hero
+first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
 
 ### Contrast and transparency
 
