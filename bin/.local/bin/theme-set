@@ -6,6 +6,7 @@ set -uo pipefail
 
 CACHE="$HOME/.cache/rice"
 THEMES="$HOME/.config/rice/themes"
+mkdir -p "$CACHE"
 
 die() { printf 'theme-set: %s\n' "$*" >&2; exit 1; }
 
@@ -103,11 +104,54 @@ root=$(expand_path "$root")
 
 wallpaper=$(pick_wall "$mode" "$root") || die "no wallpapers in $root/$mode"
 
+# Optional per-theme geometry and motion profile read by look.lua.  Removing
+# the file when a theme has no look_* keys restores the global defaults.
+look_tmp="$CACHE/look.env.tmp"
+look_count=0
+: > "$look_tmp"
+for key in gaps_in gaps_out border_size rounding active_opacity \
+           inactive_opacity shadow_range blur_size anim_scale; do
+    value=$(theme_conf_value "$theme" "look_$key" 2>/dev/null || true)
+    [ -n "$value" ] || continue
+    printf '%s=%s\n' "$key" "$value" >> "$look_tmp"
+    look_count=$((look_count + 1))
+done
+if [ "$look_count" -gt 0 ]; then
+    mv -f "$look_tmp" "$CACHE/look.env"
+else
+    rm -f "$look_tmp" "$CACHE/look.env"
+fi
+
+# Optional per-theme Waybar module overrides.  Night Riviera relabels the
+# workspaces as platforms without changing the labels of every other theme.
+override="$CACHE/waybar-overrides.json"
+prefix=$(theme_conf_value "$theme" waybar_workspace_prefix 2>/dev/null || true)
+if [ -n "$prefix" ]; then
+    {
+        printf '{\n  "hyprland/workspaces": {\n    "format-icons": {\n'
+        for index in $(seq 1 10); do
+            comma=","
+            [ "$index" -eq 10 ] && comma=""
+            printf '      "%s": "%s%s"%s\n' "$index" "$prefix" "$index" "$comma"
+        done
+        printf '    }\n  }\n}\n'
+    } > "$override.tmp"
+    mv -f "$override.tmp" "$override"
+else
+    rm -f "$override.tmp" "$override"
+fi
+
 # Let wall handle the hyprpaper update, mode bookkeeping, and theme-apply.
 # theme-apply reads the static palette and renders it without re-adjusting it.
 if ! RICE_THEME_ENGINE=static RICE_THEME_NAME="$theme" \
         "$HOME/.local/bin/wall" set "$wallpaper"; then
     die "could not apply theme: $theme"
+fi
+
+# Restart Waybar so theme-specific module overrides and layout geometry apply
+# immediately; the saved layout is preserved.
+if command -v rice-bar >/dev/null 2>&1; then
+    rice-bar restore >/dev/null 2>&1 || true
 fi
 
 name=$(theme_conf_value "$theme" name 2>/dev/null || printf '%s\n' "$theme")

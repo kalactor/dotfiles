@@ -70,6 +70,17 @@
     "tooltip": false
   },
 
+  // Night Riviera signature: a small enamel departure board.
+  "custom/board-clock": {
+    "exec": "$HOME/.local/bin/rice-board-clock",
+    "return-type": "json",
+    "interval": 1,
+    "tooltip": true,
+    "format": "{}",
+    "on-click": "$HOME/.local/bin/rice-bar next",
+    "on-click-right": "$HOME/.local/bin/rice-bar set timetable"
+  },
+
   "custom/weather": {
     "format": "{}°",
     "tooltip": true,

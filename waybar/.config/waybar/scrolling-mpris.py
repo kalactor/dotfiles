@@ -73,11 +73,13 @@ if __name__ == "__main__":
                 else:
                     song_text = song.ljust(SCROLL_TEXT_LENGTH)  # Ensure the song title is padded
                     scroll_generator = None
+                # Combine glyph and song text with a fixed space
+                output['text'] = f"<span font_family='{GLYPH_FONT_FAMILY}'>{glyph}</span> {song_text}"
             else:
-                song_text = TEXT_WHEN_STOPPED.ljust(SCROLL_TEXT_LENGTH)  # Ensure fixed length when stopped
-
-            # Combine glyph and song text with a fixed space
-            output['text'] = f"<span font_family='{GLYPH_FONT_FAMILY}'>{glyph}</span> {song_text}"
+                # No player, or a player with no title: leave the bar quiet
+                # instead of printing a fixed-width placeholder.
+                output['text'] = ""
+                output['class'] = "empty"
 
         except Exception as e:
             output['text'] = f" Error: {str(e)}".ljust(SCROLL_TEXT_LENGTH + 2)  # Show error with stop symbol

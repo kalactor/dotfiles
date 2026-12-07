@@ -1,0 +1,100 @@
+@import "style.css";
+
+/* Night Riviera — Board: a flush enamel station sign across the top. */
+
+window#waybar {
+    background: transparent;
+}
+
+#waybar > box {
+    margin: 0;
+    padding: 0;
+    min-height: 40px;
+    border-radius: 0;
+    background-color: @bar_bg;
+    border: none;
+    border-bottom: 1px solid alpha(@border, 0.85);
+    box-shadow: 0 1px 0 alpha(@foreground, 0.08);
+}
+
+.modules-left,
+.modules-right {
+    padding: 0 10px;
+}
+
+#custom-board-clock {
+    margin: 2px 0;
+    padding: 0 4px;
+    background-color: #0a0f14;
+    border: 1px solid alpha(@border, 0.9);
+    border-radius: 2px;
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0;
+}
+
+#custom-board-clock.light {
+    border-color: alpha(@bar_accent, 0.55);
+}
+
+#custom-board-clock.dark {
+    border-color: alpha(@bar_accent_alt, 0.55);
+}
+
+#workspaces {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    margin: 4px 0;
+}
+
+#workspaces button {
+    min-height: 22px;
+    padding: 0 9px;
+    margin: 0 1px;
+    border: 1px solid alpha(@border, 0.45);
+    border-radius: 2px;
+    background: transparent;
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#workspaces button.visible {
+    background: alpha(@bar_fg, 0.08);
+    border-color: alpha(@border, 0.8);
+    border-radius: 2px;
+}
+
+#workspaces button.active,
+#workspaces button.active.empty {
+    background: @selection_bg;
+    color: @selection_fg;
+    border-color: @selection_bg;
+    border-radius: 2px;
+}
+
+#workspaces button:hover {
+    background: alpha(@bar_accent, 0.18);
+    color: @bar_accent;
+    border-color: @bar_accent;
+    border-radius: 2px;
+}
+
+#custom-mpris {
+    margin: 5px 2px;
+    border-radius: 2px;
+    background: alpha(@bar_fg, 0.06);
+}
+
+#custom-sep-dot {
+    color: alpha(@bar_fg, 0.35);
+}
+
+#custom-sep {
+    color: alpha(@bar_fg, 0.25);
+}

@@ -1,0 +1,86 @@
+{
+  "default": "board",
+  "order": ["board", "timetable", "minimal"],
+  "layouts": {
+    "board": {
+      "position": "top",
+      "height": null,
+      "width": null,
+      "spacing": 0,
+      "margin-top": 0,
+      "margin-bottom": 0,
+      "margin-left": 0,
+      "margin-right": 0,
+      "modules-left": [
+        "hyprland/workspaces",
+        "custom/mpris"
+      ],
+      "modules-center": ["custom/board-clock"],
+      "modules-right": [
+        "custom/weather",
+        "custom/mode",
+        "custom/notification",
+        "pulseaudio",
+        "network",
+        "cpu",
+        "bluetooth",
+        "custom/recorder",
+        "idle_inhibitor",
+        "custom/sep",
+        "group/tray-expander",
+        "custom/power"
+      ]
+    },
+    "timetable": {
+      "position": "right",
+      "width": 270,
+      "height": 640,
+      "spacing": 4,
+      "margin-top": 8,
+      "margin-bottom": 8,
+      "margin-right": 8,
+      "margin-left": 0,
+      "modules-left": [
+        "clock",
+        "clock#date",
+        "custom/weather",
+        "custom/mpris",
+        "hyprland/workspaces",
+        "custom/mode",
+        "custom/notification",
+        "custom/tempmail",
+        "custom/password",
+        "pulseaudio",
+        "network",
+        "cpu",
+        "bluetooth",
+        "custom/updates",
+        "custom/recorder",
+        "idle_inhibitor",
+        "power-profiles-daemon",
+        "group/tray-expander"
+      ],
+      "modules-center": [],
+      "modules-right": ["custom/power"]
+    },
+    "minimal": {
+      "position": "bottom",
+      "height": null,
+      "width": null,
+      "spacing": 2,
+      "margin-top": 0,
+      "margin-bottom": 0,
+      "margin-left": 0,
+      "margin-right": 0,
+      "modules-left": ["hyprland/workspaces"],
+      "modules-center": ["clock"],
+      "modules-right": [
+        "custom/mode",
+        "pulseaudio",
+        "network",
+        "custom/notification",
+        "custom/power"
+      ]
+    }
+  }
+}

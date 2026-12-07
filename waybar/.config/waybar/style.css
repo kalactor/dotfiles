@@ -300,6 +300,13 @@ tooltip label {
     color: @fg;
 }
 
+#custom-mpris.empty {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    min-width: 0;
+}
+
 #network.disconnected {
     color: @bar_accent_alt;
 }

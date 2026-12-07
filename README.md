@@ -16,7 +16,7 @@ rice-mode status
 | Path | Contents |
 |---|---|
 | `hypr/.config/hypr/` | modular Lua config (`hyprland.lua` + `monitors`, `env`, `look`, `input`, `autostart`, `binds`, `rules`, `workspaces`), `hyprlock.conf`, `hyprpaper.conf` |
-| `waybar/.config/waybar/` | bar config + CSS (imports generated `colors.css`) |
+| `waybar/.config/waybar/` | bar config, three switchable layouts (`layouts.json`, `rice-bar`) + CSS (imports generated `colors.css`) |
 | `swaync/.config/swaync/` | notification daemon + CSS |
 | `rofi/.config/rofi/` | launcher (imports generated `colors.rasi`) |
 | `wlogout/.config/wlogout/` | Ten selectable power-menu layouts (`rice-logout`, imports generated `colors.css`) |
@@ -185,7 +185,8 @@ palette per mode:
 
 ```text
 themes/<name>/
-├── theme.conf     # name, description, wallpaper_root, default_light/dark
+├── theme.conf     # name, description, wallpaper_root, default_light/dark,
+│                  # optional look_* values and waybar_workspace_prefix
 ├── light.env      # full palette, contrast-checked once
 └── dark.env
 ```
@@ -210,6 +211,7 @@ theme-set abyssal
 theme-set gulf
 theme-set mclaren
 theme-set mercedes
+theme-set night-riviera
 theme-set redbull
 theme-set sumi
 theme-set dune
@@ -240,7 +242,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Nineteen themes ship by default:
+Twenty themes ship by default:
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -321,6 +323,16 @@ Nineteen themes ship by default:
   accents and a brushed-silver secondary. The four wallpapers are race
   photographs — Hamilton and Russell at the 2024 British Grand Prix, plus two
   floodlit Las Vegas laps.
+- **Night Riviera** uses Paddington cream `#F3EDDE`, iron-gall ink `#1A2430`,
+  sleeper navy `#24384F`, signal red `#A8342A` and brass `#C9A25A`. Light
+  mode is a cream timetable sheet with a warm paper bar, navy accents and a
+  signal-red secondary; dark mode is an enamel platform sign with cream type,
+  signal-red accents and a steel-blue secondary. Brass stays in rules and
+  fills. The four wallpapers are photographs of the Night Riviera sleeper —
+  the train at Lostwithiel and its first-night nameplate in light mode, and
+  Paddington at night plus the Penzance departure board in dark mode. Its
+  signature is a split-flap departure-board clock in the bar, with workspaces
+  labelled `P1`–`P10`.
 - **Phosphor** uses warm chart paper `#F7F3E8`, ink `#16241F`, phosphor
   green `#6EF2C0`, signal cyan `#5AD8F0` and magenta `#FF6B8A` peaks. Light
   mode is a four-pen chart recorder on cream paper with a tape-grey bar,
@@ -366,15 +378,46 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/marginalia/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
 `~/Pictures/walls/mercedes/{light,dark}`,
+`~/Pictures/walls/night-riviera/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}`,
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Dune,
-Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Phosphor, Sumi, Vermeer and
-Zellige trees pin `theme-set` and `wall next` order to the intended hero
-first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
+Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Night Riviera, Phosphor,
+Sumi, Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
+intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
+
+### Bar layouts
+
+Waybar ships with three switchable layouts:
+
+| Layout | Shape |
+|---|---|
+| `board` | flush top station sign with the split-flap clock centred |
+| `timetable` | centred vertical station card on the right |
+| `minimal` | a single hairline along the bottom |
+
+`rice-bar next` cycles them, `rice-bar set <layout>` selects one, and
+`rice-bar restore` reapplies the saved layout at login. **`Super+Shift+B`**
+cycles layouts. Clicking the split-flap clock cycles too; right-clicking it
+jumps to the timetable. The selection is stored in
+`~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
+`~/.cache/rice/waybar/`.
+
+A static theme can also tune geometry and motion from `theme.conf` with
+optional `look_gaps_in`, `look_gaps_out`, `look_border_size`, `look_rounding`,
+`look_active_opacity`, `look_inactive_opacity`, `look_shadow_range`,
+`look_blur_size` and `look_anim_scale` keys. `theme-set` writes them to
+`~/.cache/rice/look.env`, which `look.lua` reads on every reload. Switching
+away from a static theme removes the file and restores the global defaults.
+Night Riviera uses tighter 6/10 px gaps, 2 px rounding and slightly slower
+motion; other themes keep the values in `vars.lua`. A theme can also set
+`waybar_workspace_prefix=P` to relabel workspaces (Night Riviera uses
+`P1`–`P10`); `theme-set` writes the override to
+`~/.cache/rice/waybar-overrides.json` and restarts Waybar without changing
+the labels for any other theme.
 
 ### Contrast and transparency
 
@@ -535,6 +578,7 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+G` / `Super+Ctrl+G` | toggle / lock window group |
 | `Super+Ctrl+W` | reveal a swallowed terminal |
 | `Super+Shift+R` | reload Hyprland config |
+| `Super+Shift+B` | next Waybar layout (board / timetable / minimal) |
 | `Print` / `Shift+Print` | screenshot region / all screens |
 | `Super+Print` / `Super+Shift+Print` | screenshot output-or-region / window |
 | `Super+Shift+X` | OCR a region into the clipboard |
@@ -628,6 +672,7 @@ rice-doctor                       # health check; exits nonzero on required fail
 rice-mode status                  # current mode + sunrise/sunset
 systemctl --user list-timers rice-sun.timer
 rice-restart                      # restart waybar + swaync + hyprpaper
+rice-bar status                   # current Waybar layout + generated files
 rice-resume                       # verify/rebuild wallpaper, palette and Waybar
 rice-gtk-reload                   # restart running GTK settings apps after a palette change
 rice-contrast --check             # verify the generated palette's contrast ratios

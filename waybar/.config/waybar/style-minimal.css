@@ -1,0 +1,82 @@
+@import "style.css";
+
+/* Night Riviera — Minimal: a thin hairline along the bottom. */
+
+window#waybar {
+    background: transparent;
+}
+
+#waybar > box {
+    margin: 0;
+    padding: 0 8px;
+    min-height: 30px;
+    border: none;
+    border-top: 1px solid alpha(@border, 0.85);
+    border-radius: 0;
+    background-color: @bar_bg;
+    box-shadow: none;
+}
+
+* {
+    font-size: 11px;
+}
+
+#workspaces {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+#workspaces button {
+    min-height: 20px;
+    margin: 0 1px;
+    padding: 0 6px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#workspaces button.visible {
+    background: transparent;
+    color: @bar_fg;
+    border-bottom-color: alpha(@bar_fg, 0.25);
+}
+
+#workspaces button.active,
+#workspaces button.active.empty {
+    background: transparent;
+    color: @bar_accent;
+    border-bottom-color: @bar_accent;
+}
+
+#workspaces button:hover {
+    background: transparent;
+    color: @bar_accent;
+    border-bottom-color: @bar_accent;
+}
+
+#clock {
+    color: @bar_accent;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+#custom-mode,
+#pulseaudio,
+#network,
+#custom-notification,
+#custom-power {
+    margin: 0 1px;
+    padding: 0 4px;
+}
+
+#custom-power {
+    color: @bar_danger;
+}

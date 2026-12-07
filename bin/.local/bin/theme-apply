@@ -347,4 +347,13 @@ if [ "$engine" = static ]; then
   mv -f "$HOME/.cache/rice/theme-name.tmp" "$HOME/.cache/rice/theme-name"
 else
   rm -f "$HOME/.cache/rice/theme-name"
+  # Leaving a static theme also leaves its per-theme geometry/motion profile
+  # and Waybar module overrides.
+  rm -f "$HOME/.cache/rice/look.env"
+  if [ -f "$HOME/.cache/rice/waybar-overrides.json" ]; then
+    rm -f "$HOME/.cache/rice/waybar-overrides.json"
+    if command -v rice-bar >/dev/null 2>&1; then
+      rice-bar restore >/dev/null 2>&1 || true
+    fi
+  fi
 fi
