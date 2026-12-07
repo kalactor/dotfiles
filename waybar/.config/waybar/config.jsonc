@@ -78,11 +78,11 @@
     "tooltip": true,
     "format": "{}",
     "on-click": "$HOME/.local/bin/rice-bar next",
-    "on-click-right": "$HOME/.local/bin/rice-bar set timetable"
+    "on-click-right": "$HOME/.local/bin/rice-bar set island"
   },
 
-  "custom/timetable-clock": {
-    "exec": "$HOME/.local/bin/rice-board-clock timetable",
+  "custom/island-clock": {
+    "exec": "$HOME/.local/bin/rice-board-clock island",
     "return-type": "json",
     "interval": 1,
     "tooltip": true,
@@ -99,39 +99,74 @@
     "tooltip": false
   },
 
-  "custom/nr-timetable-head": {
-    "exec": "$HOME/.local/bin/rice-nr-sign timetable-head",
+  "custom/nr-island-caption": {
+    "exec": "$HOME/.local/bin/rice-nr-sign departures",
     "return-type": "json",
     "interval": 0,
     "tooltip": false
   },
 
-  "custom/nr-timetable-date": {
-    "exec": "$HOME/.local/bin/rice-nr-sign date",
-    "return-type": "json",
-    "interval": 60,
-    "tooltip": false
-  },
-
-  "custom/nr-section-platform": {
+  "custom/nr-platform-caption": {
     "exec": "$HOME/.local/bin/rice-nr-sign platform",
     "return-type": "json",
     "interval": 0,
     "tooltip": false
   },
 
-  "custom/nr-section-onboard": {
-    "exec": "$HOME/.local/bin/rice-nr-sign onboard",
+  "custom/nr-island-date": {
+    "exec": "$HOME/.local/bin/rice-nr-sign date",
     "return-type": "json",
-    "interval": 0,
+    "interval": 60,
     "tooltip": false
   },
 
-  "custom/nr-section-service": {
-    "exec": "$HOME/.local/bin/rice-nr-sign service",
-    "return-type": "json",
-    "interval": 0,
-    "tooltip": false
+  // The island is a two-tier departure podium: station identity, split-flap
+  // clock and platforms on top; the live service strip underneath.
+  "group/island": {
+    "orientation": "vertical",
+    "modules": ["group/island-top", "group/island-status"]
+  },
+
+  "group/island-top": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/nr-board-wordmark",
+      "group/island-clock",
+      "group/island-platform",
+      "custom/nr-island-date"
+    ]
+  },
+
+  "group/island-clock": {
+    "orientation": "vertical",
+    "modules": ["custom/nr-island-caption", "custom/island-clock"]
+  },
+
+  "group/island-platform": {
+    "orientation": "vertical",
+    "modules": ["custom/nr-platform-caption", "hyprland/workspaces"]
+  },
+
+  "group/island-status": {
+    "orientation": "horizontal",
+    "modules": [
+      "pulseaudio",
+      "network",
+      "custom/seed4",
+      "cpu",
+      "bluetooth",
+      "custom/recorder",
+      "custom/sep-dot",
+      "custom/mode",
+      "custom/notification",
+      "custom/tempmail",
+      "custom/password",
+      "custom/updates",
+      "idle_inhibitor",
+      "power-profiles-daemon",
+      "group/tray-expander",
+      "custom/power"
+    ]
   },
 
   "custom/weather": {

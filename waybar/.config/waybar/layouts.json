@@ -1,6 +1,6 @@
 {
   "default": "board",
-  "order": ["board", "timetable", "minimal"],
+  "order": ["board", "island", "minimal"],
   "layouts": {
     "board": {
       "position": "top",
@@ -34,84 +34,66 @@
         "custom/power"
       ]
     },
-    "timetable": {
-      "position": "right",
-      "width": 360,
-      "height": 860,
+    "island": {
+      "position": "bottom",
+      "width": 960,
+      "height": 110,
       "spacing": 0,
-      "margin-top": 110,
-      "margin-bottom": 110,
-      "margin-right": 12,
+      "margin-top": 0,
+      "margin-bottom": 14,
       "margin-left": 0,
-      "modules-left": [
-        "custom/nr-timetable-head",
-        "custom/timetable-clock",
-        "custom/nr-timetable-date",
-        "custom/nr-section-platform",
-        "hyprland/workspaces",
-        "custom/nr-section-onboard",
-        "custom/mpris",
-        "pulseaudio",
-        "network",
-        "custom/seed4",
-        "cpu",
-        "bluetooth",
-        "custom/nr-section-service",
-        "custom/mode",
-        "custom/notification",
-        "custom/tempmail",
-        "custom/password",
-        "custom/updates",
-        "idle_inhibitor",
-        "power-profiles-daemon",
-        "group/tray-expander"
-      ],
-      "modules-center": [],
-      "modules-right": ["custom/power"],
+      "margin-right": 0,
+      "modules-left": [],
+      "modules-center": ["group/island"],
+      "modules-right": [],
       "module-overrides": {
         "pulseaudio": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOLUME    </span>{icon} {volume}%",
-          "format-muted": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOLUME    </span>{icon} muted"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOL  </span>{icon} {volume}%",
+          "format-muted": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOL  </span> muted"
         },
         "network": {
-          "format-wifi": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NETWORK   </span>{essid}",
-          "format-ethernet": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NETWORK   </span>ethernet",
-          "format-disconnected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NETWORK   </span>offline"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>{icon}",
+          "format-wifi": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>{essid}",
+          "format-ethernet": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>eth",
+          "format-disconnected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>off"
         },
         "custom/seed4": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VPN       </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VPN  </span>{}"
         },
         "cpu": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>CPU       </span>{usage}%"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>CPU  </span>{usage}%"
         },
         "bluetooth": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT        </span>{num_connections}",
-          "format-connected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT        </span>{num_connections}",
-          "format-disabled": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT        </span>off"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>{num_connections}",
+          "format-connected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>{num_connections}",
+          "format-disabled": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>off"
+        },
+        "custom/recorder": {
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>REC  </span>{}"
         },
         "custom/mode": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MODE      </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MODE </span>{}"
         },
         "custom/notification": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NOTIFY    </span>{icon} {text}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NOTIF</span> {icon} {text}"
         },
         "custom/tempmail": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MAIL      </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MAIL </span>{}"
         },
         "custom/password": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PASS      </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PASS </span>{}"
         },
         "custom/updates": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>UPDATES   </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>UPD  </span>{}"
         },
         "idle_inhibitor": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>AWAKE     </span>{icon}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>WAKE </span>{icon}"
         },
         "power-profiles-daemon": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PROFILE   </span>{icon}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PROF </span>{icon}"
         },
         "custom/power": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>SIGN OFF  </span>"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PWR  </span>"
         }
       }
     },

@@ -2,18 +2,19 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import load_script
+from helpers import ROOT, load_script
 
 
 LAYOUTS = {
     "default": "board",
-    "order": ["board", "timetable", "minimal"],
-    "layouts": {"board": {}, "timetable": {}, "minimal": {}},
+    "order": ["board", "island", "minimal"],
+    "layouts": {"board": {}, "island": {}, "minimal": {}},
 }
 
 
@@ -59,12 +60,12 @@ class RiceBarTests(unittest.TestCase):
 
     def test_restore_for_night_riviera_uses_the_saved_layout(self):
         self.set_theme("night-riviera")
-        (self.cache / "bar-layout").write_text("timetable\n", encoding="utf-8")
+        (self.cache / "bar-layout").write_text("island\n", encoding="utf-8")
         with mock.patch.object(self.bar, "load_layouts", return_value=LAYOUTS), \
                 mock.patch.object(self.bar, "launch_default", return_value=0) as default, \
                 mock.patch.object(self.bar, "launch", return_value=0) as themed:
             self.assertEqual(self.bar.main(["restore"]), 0)
-        themed.assert_called_once_with("timetable", LAYOUTS, notify_user=False)
+        themed.assert_called_once_with("island", LAYOUTS, notify_user=False)
         default.assert_not_called()
 
     def test_layout_module_overrides_merge_without_leaking_the_key(self):
@@ -82,6 +83,15 @@ class RiceBarTests(unittest.TestCase):
         self.assertNotIn("module-overrides", config)
         self.assertEqual(config["network"]["format"], "NET {essid}")
         self.assertTrue(config["network"]["tooltip"])
+
+    def test_repository_ships_the_board_island_and_minimal_layouts(self):
+        layouts = json.loads(
+            (ROOT / "waybar" / ".config" / "waybar" / "layouts.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(layouts["order"], ["board", "island", "minimal"])
+        self.assertEqual(set(layouts["layouts"]), {"board", "island", "minimal"})
+        self.assertTrue((ROOT / "waybar" / ".config" / "waybar" / "style-island.css").is_file())
+        self.assertNotIn("timetable", layouts["layouts"])
 
     def test_set_and_next_do_nothing_for_another_theme(self):
         self.set_theme("mercedes")

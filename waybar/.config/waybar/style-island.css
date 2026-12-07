@@ -1,0 +1,274 @@
+@import "style.css";
+
+/* Night Riviera — Island: a floating departure podium along the bottom.
+ *
+ * The old tall card used height and left the desktop empty.  The island uses
+ * width instead: a two-tier ticket that hugs the bottom edge, with the station
+ * identity and split-flap clock on top and a live service strip underneath.
+ * It is deliberately a physical object — cream stock, a brass top rule and a
+ * signal-red ticket edge — rather than another widget strip.
+ */
+
+window#waybar {
+    background: transparent;
+    margin: 0;
+    padding: 0;
+}
+
+#waybar > box {
+    margin: 0;
+    padding: 0;
+    min-height: 106px;
+    background-color: @surface;
+    border: 1px solid alpha(@border, 0.8);
+    border-top: 3px solid #b08d57;
+    border-left: 3px solid @bar_accent;
+    border-radius: 4px;
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.30),
+        0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+/* Top tier: identity, clock, platforms ---------------------------------- */
+
+#waybar #group-island-top {
+    margin: 10px 20px 0;
+    padding: 0 0 10px;
+    border-bottom: 1px dashed alpha(@border, 0.7);
+}
+
+#waybar #custom-nr-board-wordmark {
+    min-width: 250px;
+    margin: 0;
+    padding: 0 22px 0 0;
+    border: none;
+    border-right: 1px solid alpha(@border, 0.45);
+    color: @bar_fg;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+}
+
+#waybar #custom-nr-board-wordmark span {
+    color: inherit;
+}
+
+#waybar #group-island-clock {
+    min-width: 240px;
+    padding: 0 22px;
+    border-right: 1px solid alpha(@border, 0.45);
+}
+
+#waybar #custom-nr-island-caption,
+#waybar #custom-nr-platform-caption {
+    color: alpha(@bar_fg, 0.52);
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+#waybar #custom-island-clock {
+    margin: 2px 0 0;
+    padding: 3px 8px;
+    background-color: alpha(#0a0f14, 0.05);
+    border: 1px solid alpha(#b08d57, 0.45);
+    border-radius: 2px;
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+#waybar #group-island-platform {
+    min-width: 270px;
+    padding: 0 0 0 22px;
+}
+
+#waybar #group-island-platform #workspaces {
+    margin: 3px 0 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+}
+
+#waybar #group-island-platform #workspaces button {
+    min-width: 17px;
+    min-height: 18px;
+    margin: 0 1px;
+    padding: 0 1px;
+    border: 1px solid alpha(@bar_fg, 0.22);
+    border-radius: 2px;
+    background: transparent;
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0;
+    transition: 0.15s ease-in-out;
+}
+
+#waybar #group-island-platform #workspaces button.visible {
+    background: alpha(@bar_fg, 0.08);
+    border-color: alpha(@bar_fg, 0.32);
+}
+
+#waybar #group-island-platform #workspaces button.active,
+#waybar #group-island-platform #workspaces button.active.empty {
+    background: @bar_accent;
+    border-color: @bar_accent;
+    color: #f3edde;
+}
+
+#waybar #group-island-platform #workspaces button:hover {
+    background: alpha(@bar_accent, 0.12);
+    border-color: @bar_accent;
+    color: @bar_accent;
+}
+
+/* Date stamp ------------------------------------------------------------ */
+
+#waybar #custom-nr-island-date {
+    min-width: 160px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    border: none;
+    border-left: 1px solid alpha(@border, 0.45);
+    color: @bar_accent;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+/* Lower tier: the live service strip ------------------------------------ */
+
+#waybar #group-island-status {
+    margin: 9px 18px 14px;
+    padding: 0;
+}
+
+#waybar #group-island-status #custom-sep-dot {
+    padding: 0 5px;
+    color: alpha(@bar_fg, 0.28);
+    font-size: 10px;
+}
+
+#waybar #pulseaudio,
+#waybar #network,
+#waybar #custom-seed4,
+#waybar #cpu,
+#waybar #bluetooth,
+#waybar #custom-recorder,
+#waybar #custom-mode,
+#waybar #custom-notification,
+#waybar #custom-tempmail,
+#waybar #custom-password,
+#waybar #custom-updates,
+#waybar #idle_inhibitor,
+#waybar #power-profiles-daemon,
+#waybar #custom-power {
+    margin: 0;
+    padding: 0 8px;
+    border-right: 1px solid alpha(@bar_fg, 0.13);
+    color: @bar_fg;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 10px;
+}
+
+#waybar #custom-power {
+    border-right: none;
+    color: @bar_danger;
+    font-size: 12px;
+}
+
+#waybar #custom-sep-dot {
+    border-right: none;
+}
+
+#waybar #pulseaudio.muted {
+    color: @bar_danger;
+}
+
+#waybar #network.disconnected {
+    color: @bar_danger;
+}
+
+#waybar #custom-recorder.recording {
+    color: @bar_danger;
+}
+
+#waybar #custom-seed4.connected {
+    color: @bar_success;
+}
+
+#waybar #custom-seed4.connecting {
+    color: @bar_info;
+}
+
+#waybar #custom-seed4.disconnected {
+    color: alpha(@bar_fg, 0.45);
+}
+
+#waybar #custom-seed4.cookie-expired,
+#waybar #custom-seed4.error {
+    color: @bar_danger;
+}
+
+#waybar #custom-mode {
+    color: @bar_accent;
+}
+
+#waybar #custom-notification.notification,
+#waybar #custom-notification.dnd-notification,
+#waybar #custom-notification.dnd-inhibited-notification {
+    color: @bar_accent;
+}
+
+#waybar #custom-notification.none,
+#waybar #custom-notification.dnd-none,
+#waybar #custom-notification.inhibited-none,
+#waybar #custom-notification.dnd-inhibited-none {
+    color: alpha(@bar_fg, 0.45);
+}
+
+#waybar #custom-tempmail,
+#waybar #custom-password {
+    color: alpha(@bar_fg, 0.72);
+}
+
+#waybar #custom-tempmail.has-mail,
+#waybar #custom-updates.has-updates {
+    color: @bar_accent;
+}
+
+#waybar #idle_inhibitor.activated {
+    color: @bar_accent;
+}
+
+#waybar #idle_inhibitor.deactivated {
+    color: alpha(@bar_fg, 0.45);
+}
+
+#waybar #power-profiles-daemon.performance {
+    color: @bar_accent;
+}
+
+#waybar #power-profiles-daemon.power-saver {
+    color: @bar_success;
+}
+
+/* Tray ------------------------------------------------------------------ */
+
+#waybar #custom-expand-icon {
+    padding: 0 6px;
+    color: alpha(@bar_fg, 0.45);
+    font-size: 10px;
+}
+
+#waybar #tray {
+    padding: 0 4px;
+}
+
+tooltip {
+    border-radius: 2px;
+    border: 1px solid alpha(@border, 0.8);
+}

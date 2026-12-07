@@ -5,7 +5,7 @@ Outputs Pango markup: cream-on-enamel digit tiles with a signal-red colon.
 The optional first argument selects the layout palette:
 
   board      dark enamel tiles for the top departure board
-  timetable  sleeper-navy tiles for the printed timetable card
+  island     dark tiles for the floating departure island
   (none)     the original dark tiles
 
 The tooltip carries the next departure time.  This is intentionally tiny and
@@ -43,10 +43,12 @@ def main() -> None:
         tile, ink, colon = "#1a2430", "#f3edde", "#d9604b"
         caption = "<span foreground='#b08d57' size='x-small'>DEPARTURES</span>  "
         prefix = caption
-    elif layout == "timetable":
-        tile, ink, colon = "#24384f", "#f3edde", "#a8342a"
-        caption = "<span foreground='#b08d57' size='x-small'>LOCAL TIME</span>"
-        prefix = caption + "\n"
+    elif layout == "island":
+        if mode == "dark":
+            tile, ink, colon = "#0a0f14", "#f3edde", "#d9604b"
+        else:
+            tile, ink, colon = "#1a2430", "#f3edde", "#d9604b"
+        prefix = ""
     else:
         tile, ink, colon = "#0a0f14", "#f3edde", "#d9604b" if mode == "dark" else "#a8342a"
         prefix = ""

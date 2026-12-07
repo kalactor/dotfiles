@@ -22,6 +22,8 @@ stow --dir="$ROOT" --target="$target" --no-folding --restow systemd
 for path in \
     .config/hypr \
     .config/waybar \
+    .config/waybar/layouts.json \
+    .config/waybar/style-island.css \
     .config/kitty \
     .config/matugen/config.toml \
     .config/matugen/templates/palette.env \

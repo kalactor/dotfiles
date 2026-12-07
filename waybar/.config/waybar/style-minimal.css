@@ -78,7 +78,7 @@ window#waybar {
 }
 
 /* Tray support: the compact expander keeps the hairline bar thin until the
-   tray is opened, matching the board and timetable layouts. */
+   tray is opened, matching the board and island layouts. */
 #custom-expand-icon {
     margin: 0 1px;
     padding: 0 3px;

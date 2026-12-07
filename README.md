@@ -325,7 +325,7 @@ Twenty themes ship by default:
   floodlit Las Vegas laps.
 - **Night Riviera** uses Paddington cream `#F3EDDE`, iron-gall ink `#1A2430`,
   sleeper navy `#24384F`, signal red `#A8342A` and brass `#C9A25A`. Light
-  mode is a cream timetable sheet with a warm paper bar, navy accents and a
+  mode is cream ticket stock with a warm paper bar, navy accents and a
   signal-red secondary; dark mode is an enamel platform sign with cream type,
   signal-red accents and a steel-blue secondary. Brass stays in rules and
   fills. The four wallpapers are photographs of the Night Riviera sleeper —
@@ -396,8 +396,11 @@ Waybar ships with three switchable layouts:
 | Layout | Shape |
 |---|---|
 | `board` | dark enamel departure board: station wordmark, platform tiles, split-flap clock and a compact status cluster |
-| `timetable` | printed sleeper-service sheet: navy header, hero split-flap clock, then PLATFORM, ONBOARD and SERVICE tables |
+| `island` | floating departure podium at the bottom: station identity, split-flap clock, platform tiles and a compact service strip |
 | `minimal` | a single hairline along the bottom, with the expandable tray |
+
+The `island` layout is the compact alternative to the board: a floating bottom
+card that uses width rather than height, so the desktop stays open.
 
 All three layouts share the same compact tray expander (`«`); click it to
 reveal the tray icons. These layouts belong to Night Riviera: switching to
@@ -406,12 +409,12 @@ inactive there. Night Riviera remembers its last layout when you return.
 `rice-bar next` cycles them, `rice-bar set <layout>` selects one, and
 `rice-bar restore` reapplies the saved layout at login.
 **`Super+Shift+B`** cycles layouts. Clicking the split-flap clock cycles too;
-right-clicking it jumps to the timetable. The selection is stored in
+right-clicking it toggles between the top board and the bottom island. The selection is stored in
 `~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
 `~/.cache/rice/waybar/`. A layout may carry a `module-overrides` object in
 `layouts.json`; `rice-bar` deep-merges it into that layout's generated module
-config. The timetable uses this to give VOLUME, NETWORK, VPN and the other
-status rows a shared monospaced label column.
+config. The island uses this to give VOLUME, NETWORK, VPN and the other
+status modules a shared compact label column.
 
 A static theme can also tune geometry and motion from `theme.conf` with
 optional `look_gaps_in`, `look_gaps_out`, `look_border_size`, `look_rounding`,
@@ -585,7 +588,7 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+G` / `Super+Ctrl+G` | toggle / lock window group |
 | `Super+Ctrl+W` | reveal a swallowed terminal |
 | `Super+Shift+R` | reload Hyprland config |
-| `Super+Shift+B` | next Waybar layout (board / timetable / minimal) |
+| `Super+Shift+B` | next Waybar layout (board / island / minimal) |
 | `Print` / `Shift+Print` | screenshot region / all screens |
 | `Super+Print` / `Super+Shift+Print` | screenshot output-or-region / window |
 | `Super+Shift+X` | OCR a region into the clipboard |

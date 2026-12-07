@@ -3,7 +3,7 @@
 
 Each mode prints one Pango-markup label.  Keeping the words in a script means
 the Waybar config stays readable and the same station-sign voice is used by
-both the top board and the timetable card.
+both the top board and the floating departure island.
 """
 
 from __future__ import annotations
@@ -17,14 +17,8 @@ SIGNS = {
         "<span weight='bold'>NIGHT RIVIERA</span>\n"
         "<span size='x-small' alpha='70%'>PADDINGTON → PENZANCE</span>"
     ),
-    "timetable-head": (
-        "<span weight='bold'>NIGHT RIVIERA</span>\n"
-        "<span size='x-small' alpha='80%'>THE SLEEPER · PADDINGTON → PENZANCE</span>"
-    ),
+    "departures": "<span alpha='70%'>DEPARTURES</span>",
     "platform": "<span alpha='70%'>PLATFORM</span>",
-    "onboard": "<span alpha='70%'>ONBOARD</span>",
-    "service": "<span alpha='70%'>SERVICE</span>",
-    "foot": "<span size='x-small' alpha='60%'>LONDON PADDINGTON · PLATFORM 1</span>",
 }
 
 
