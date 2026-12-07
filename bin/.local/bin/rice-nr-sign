@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Typographic signage for the Night Riviera Waybar layouts.
+
+Each mode prints one Pango-markup label.  Keeping the words in a script means
+the Waybar config stays readable and the same station-sign voice is used by
+both the top board and the timetable card.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime
+
+SIGNS = {
+    "wordmark": (
+        "<span weight='bold'>NIGHT RIVIERA</span>\n"
+        "<span size='x-small' alpha='70%'>PADDINGTON → PENZANCE</span>"
+    ),
+    "timetable-head": (
+        "<span weight='bold'>NIGHT RIVIERA</span>\n"
+        "<span size='x-small' alpha='80%'>THE SLEEPER · PADDINGTON → PENZANCE</span>"
+    ),
+    "platform": "<span alpha='70%'>PLATFORM</span>",
+    "onboard": "<span alpha='70%'>ONBOARD</span>",
+    "service": "<span alpha='70%'>SERVICE</span>",
+    "foot": "<span size='x-small' alpha='60%'>LONDON PADDINGTON · PLATFORM 1</span>",
+}
+
+
+def main() -> None:
+    mode = sys.argv[1] if len(sys.argv) > 1 else "wordmark"
+    if mode == "date":
+        stamp = datetime.now().strftime("%a %d %b").upper()
+        text = f"<span alpha='75%'>{stamp}</span>"
+    else:
+        text = SIGNS.get(mode, "")
+    print(json.dumps({"text": text, "tooltip": "", "class": mode}))
+
+
+if __name__ == "__main__":
+    main()

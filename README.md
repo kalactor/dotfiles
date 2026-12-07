@@ -395,8 +395,8 @@ Waybar ships with three switchable layouts:
 
 | Layout | Shape |
 |---|---|
-| `board` | flush top station sign with the split-flap clock centred |
-| `timetable` | centred vertical station card on the right |
+| `board` | dark enamel departure board: station wordmark, platform tiles, split-flap clock and a compact status cluster |
+| `timetable` | printed sleeper-service sheet: navy header, hero split-flap clock, then PLATFORM, ONBOARD and SERVICE tables |
 | `minimal` | a single hairline along the bottom, with the expandable tray |
 
 All three layouts share the same compact tray expander (`«`); click it to
@@ -408,7 +408,10 @@ inactive there. Night Riviera remembers its last layout when you return.
 **`Super+Shift+B`** cycles layouts. Clicking the split-flap clock cycles too;
 right-clicking it jumps to the timetable. The selection is stored in
 `~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
-`~/.cache/rice/waybar/`.
+`~/.cache/rice/waybar/`. A layout may carry a `module-overrides` object in
+`layouts.json`; `rice-bar` deep-merges it into that layout's generated module
+config. The timetable uses this to give VOLUME, NETWORK, VPN and the other
+status rows a shared monospaced label column.
 
 A static theme can also tune geometry and motion from `theme.conf` with
 optional `look_gaps_in`, `look_gaps_out`, `look_border_size`, `look_rounding`,

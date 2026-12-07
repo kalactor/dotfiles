@@ -67,6 +67,22 @@ class RiceBarTests(unittest.TestCase):
         themed.assert_called_once_with("timetable", LAYOUTS, notify_user=False)
         default.assert_not_called()
 
+    def test_layout_module_overrides_merge_without_leaking_the_key(self):
+        layouts = {
+            "layouts": {
+                "board": {
+                    "modules-right": ["network"],
+                    "module-overrides": {"network": {"format": "NET {essid}"}},
+                }
+            }
+        }
+        base = {"modules-right": [], "network": {"format": "old", "tooltip": True}}
+        with mock.patch.object(self.bar, "load_jsonc", return_value=base):
+            config = self.bar.build_config("board", layouts)
+        self.assertNotIn("module-overrides", config)
+        self.assertEqual(config["network"]["format"], "NET {essid}")
+        self.assertTrue(config["network"]["tooltip"])
+
     def test_set_and_next_do_nothing_for_another_theme(self):
         self.set_theme("mercedes")
         with mock.patch.object(self.bar, "load_layouts", return_value=LAYOUTS), \

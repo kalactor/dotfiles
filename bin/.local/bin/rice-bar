@@ -105,13 +105,22 @@ def build_config(layout: str, layouts: dict) -> dict:
         else:
             if isinstance(extra, dict):
                 deep_merge(base, extra)
-    spec = layouts["layouts"][layout]
+    spec = dict(layouts["layouts"][layout])
+    module_overrides = spec.pop("module-overrides", {})
     config = dict(base)
     for key, value in spec.items():
         if value is None:
             config.pop(key, None)
         else:
             config[key] = value
+    for name, extra in module_overrides.items():
+        if not isinstance(extra, dict):
+            continue
+        target = config.get(name)
+        if isinstance(target, dict):
+            deep_merge(target, extra)
+        else:
+            config[name] = dict(extra)
     return config
 
 

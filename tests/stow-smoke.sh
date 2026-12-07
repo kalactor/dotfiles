@@ -37,6 +37,7 @@ for path in \
     .local/bin/rice-contrast \
     .local/bin/rice-bar \
     .local/bin/rice-board-clock \
+    .local/bin/rice-nr-sign \
     .local/bin/theme-set \
     .local/bin/rice-theme \
     .local/bin/passgen-waybar \

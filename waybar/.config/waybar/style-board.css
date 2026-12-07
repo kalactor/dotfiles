@@ -1,6 +1,12 @@
 @import "style.css";
 
-/* Night Riviera — Board: a flush enamel station sign across the top. */
+/* Night Riviera — Board: a dark enamel departure board across the top.
+ *
+ * The whole strip is the sign: cream lettering on enamel black, a brass rule
+ * along the bottom, platform tiles on the left and the split-flap clock in
+ * the centre.  It is deliberately darker than the paper layouts so the board
+ * reads as a lit station sign rather than another system bar.
+ */
 
 window#waybar {
     background: transparent;
@@ -9,92 +15,225 @@ window#waybar {
 #waybar > box {
     margin: 0;
     padding: 0;
-    min-height: 40px;
+    min-height: 48px;
     border-radius: 0;
-    background-color: @bar_bg;
-    border: none;
-    border-bottom: 1px solid alpha(@border, 0.85);
-    box-shadow: 0 1px 0 alpha(@foreground, 0.08);
-}
-
-.modules-left,
-.modules-right {
-    padding: 0 10px;
-}
-
-#custom-board-clock {
-    margin: 2px 0;
-    padding: 0 4px;
     background-color: #0a0f14;
-    border: 1px solid alpha(@border, 0.9);
-    border-radius: 2px;
-    color: @bar_fg;
-    font-family: "JetBrainsMono Nerd Font";
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0;
+    border: none;
+    border-bottom: 2px solid #b08d57;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
-#custom-board-clock.light {
-    border-color: alpha(@bar_accent, 0.55);
+.modules-left {
+    padding: 0 8px 0 16px;
 }
 
-#custom-board-clock.dark {
-    border-color: alpha(@bar_accent_alt, 0.55);
+.modules-right {
+    padding: 0 12px 0 8px;
 }
 
-#workspaces {
+/* Station wordmark ------------------------------------------------------- */
+
+#waybar #custom-nr-board-wordmark {
+    margin: 0 16px 0 0;
+    padding: 0 16px 0 0;
+    border-right: 1px solid rgba(176, 141, 87, 0.55);
+    color: #f3edde;
+    font-size: 14px;
+    letter-spacing: 1.6px;
+}
+
+#waybar #custom-nr-board-wordmark span {
+    color: inherit;
+}
+
+/* Platform tiles -------------------------------------------------------- */
+
+#waybar #workspaces {
+    margin: 8px 0 0;
+    padding: 0;
     background: transparent;
     border-radius: 0;
-    padding: 0;
-    margin: 4px 0;
 }
 
-#workspaces button {
-    min-height: 22px;
-    padding: 0 9px;
-    margin: 0 1px;
-    border: 1px solid alpha(@border, 0.45);
+#waybar #workspaces button {
+    min-height: 26px;
+    padding: 0 10px;
+    margin: 0 2px;
+    border: 1px solid rgba(243, 237, 222, 0.22);
     border-radius: 2px;
-    background: transparent;
-    color: @bar_fg;
+    background: rgba(243, 237, 222, 0.04);
+    color: #f3edde;
     font-family: "JetBrainsMono Nerd Font";
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
+    transition: 0.15s ease-in-out;
 }
 
-#workspaces button.visible {
-    background: alpha(@bar_fg, 0.08);
-    border-color: alpha(@border, 0.8);
+#waybar #workspaces button.visible {
+    background: rgba(243, 237, 222, 0.11);
+    border-color: rgba(243, 237, 222, 0.35);
     border-radius: 2px;
 }
 
-#workspaces button.active,
-#workspaces button.active.empty {
-    background: @selection_bg;
-    color: @selection_fg;
-    border-color: @selection_bg;
+#waybar #workspaces button.active,
+#waybar #workspaces button.active.empty {
+    background: #f3edde;
+    color: #0a0f14;
+    border-color: #f3edde;
     border-radius: 2px;
 }
 
-#workspaces button:hover {
-    background: alpha(@bar_accent, 0.18);
-    color: @bar_accent;
-    border-color: @bar_accent;
+#waybar #workspaces button:hover {
+    background: rgba(217, 96, 75, 0.18);
+    color: #f3edde;
+    border-color: #d9604b;
     border-radius: 2px;
 }
 
-#custom-mpris {
-    margin: 5px 2px;
+/* Split-flap clock ------------------------------------------------------ */
+
+#waybar #custom-board-clock {
+    margin: 5px 0;
+    padding: 2px 10px;
+    background-color: #05080b;
+    border: 1px solid rgba(176, 141, 87, 0.8);
     border-radius: 2px;
-    background: alpha(@bar_fg, 0.06);
+    color: #f3edde;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 19px;
+    font-weight: 800;
 }
 
-#custom-sep-dot {
-    color: alpha(@bar_fg, 0.35);
+/* Status cluster -------------------------------------------------------- */
+
+#waybar #custom-weather,
+#waybar #custom-mode,
+#waybar #custom-notification,
+#waybar #pulseaudio,
+#waybar #network,
+#waybar #custom-seed4,
+#waybar #cpu,
+#waybar #bluetooth,
+#waybar #custom-recorder,
+#waybar #idle_inhibitor,
+#waybar #custom-expand-icon,
+#waybar #tray,
+#waybar #custom-power {
+    color: #f3edde;
+    margin: 0 1px;
+    padding: 0 4px;
 }
 
-#custom-sep {
-    color: alpha(@bar_fg, 0.25);
+#waybar #custom-weather {
+    color: #d8b36a;
+}
+
+#waybar #custom-mode {
+    color: #d9604b;
+}
+
+#waybar #custom-mode.dark {
+    color: #9db8d4;
+}
+
+#waybar #custom-notification.notification,
+#waybar #custom-notification.dnd-notification,
+#waybar #custom-notification.dnd-inhibited-notification {
+    color: #d9604b;
+}
+
+#waybar #custom-notification.none,
+#waybar #custom-notification.dnd-none,
+#waybar #custom-notification.inhibited-none,
+#waybar #custom-notification.dnd-inhibited-none {
+    color: rgba(243, 237, 222, 0.4);
+}
+
+#waybar #pulseaudio.muted {
+    color: #e06a55;
+}
+
+#waybar #network.disconnected {
+    color: #e06a55;
+}
+
+#waybar #custom-seed4.connected {
+    color: #8fbf9a;
+}
+
+#waybar #custom-seed4.connecting {
+    color: #9db8d4;
+}
+
+#waybar #custom-seed4.disconnected {
+    color: rgba(243, 237, 222, 0.4);
+}
+
+#waybar #custom-seed4.cookie-expired,
+#waybar #custom-seed4.error {
+    color: #e06a55;
+}
+
+#waybar #cpu.warning {
+    color: #d8b36a;
+}
+
+#waybar #cpu.critical {
+    color: #e06a55;
+}
+
+#waybar #bluetooth.disabled,
+#waybar #bluetooth.off {
+    color: rgba(243, 237, 222, 0.4);
+}
+
+#waybar #idle_inhibitor.activated {
+    color: #d9604b;
+}
+
+#waybar #idle_inhibitor.deactivated {
+    color: rgba(243, 237, 222, 0.4);
+}
+
+#waybar #custom-recorder.recording {
+    color: #e06a55;
+}
+
+#waybar #custom-power {
+    color: #e06a55;
+    font-size: 15px;
+}
+
+#waybar #custom-mpris {
+    margin: 6px 4px;
+    padding: 0 10px;
+    background: rgba(243, 237, 222, 0.06);
+    border-left: 2px solid #d9604b;
+    border-radius: 2px;
+    color: #f3edde;
+}
+
+#waybar #custom-sep {
+    color: rgba(243, 237, 222, 0.18);
+    opacity: 1;
+}
+
+#waybar #custom-sep-dot {
+    color: rgba(243, 237, 222, 0.28);
+    opacity: 1;
+}
+
+#waybar #custom-expand-icon {
+    color: rgba(243, 237, 222, 0.45);
+}
+
+tooltip {
+    border-radius: 2px;
+    border: 1px solid #b08d57;
+    background: #0a0f14;
+}
+
+tooltip label {
+    color: #f3edde;
 }
