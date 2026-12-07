@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import struct
 import tempfile
 import unittest
@@ -429,6 +430,32 @@ class DownloadHostTests(unittest.TestCase):
         self.assertEqual(names, ["chrome", "firefox"])
         records = self.status.load_records(cache=cache, now=100.0)
         self.assertEqual({record["filename"] for record in records}, {"a.iso", "b.iso"})
+
+
+class DownloadExtensionTests(unittest.TestCase):
+    """Chrome's downloads.onChanged never reports bytesReceived, so the bridge
+    must poll downloads.search while a transfer is active."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (EXTENSION / "background.js").read_text(encoding="utf-8")
+
+    def test_heartbeat_polls_the_downloads_search_api(self):
+        self.assertIn("setInterval(syncFromBrowser, HEARTBEAT_MS)", self.source)
+        self.assertNotIn("setInterval(sendSnapshot, HEARTBEAT_MS)", self.source)
+        self.assertIn('call("downloads.search"', self.source)
+
+    def test_heartbeat_is_lively_enough_for_progress(self):
+        match = re.search(r"const HEARTBEAT_MS = (\d+);", self.source)
+        self.assertIsNotNone(match)
+        self.assertLessEqual(int(match.group(1)), 1000)
+
+    def test_both_manifests_request_downloads_and_storage(self):
+        for name in ("manifest.chrome.json", "manifest.firefox.json"):
+            manifest = json.loads((EXTENSION / name).read_text(encoding="utf-8"))
+            self.assertIn("downloads", manifest["permissions"])
+            self.assertIn("nativeMessaging", manifest["permissions"])
+            self.assertIn("storage", manifest["permissions"])
 
 
 class DownloadInstallTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Rice Downloads",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Relays Chrome download progress to the Waybar download module.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiySfPHQRukj0iGLyG0ZuQp0mQFDyPMuz9rZj2kgmqT0nRxuaHv54Co4JT803le3EJ5WEpJ0FTMEh03K9haVNpSnfLroM7dYnLSP5vxIufCNP/m8UlrzO9I83V3MhdvCAfETA/+L9bih7l1s3cN0KkassH0ujXj1g1F4eFA7fbRhpIwdSTdSYqGXnUPPUHbjr8J5H5Kek6BZ05VWCEbteRQACbIV6cxMjlpflR1CDtWb44wIlx6bpTPPyoxLJon+0EiXGp2XsIFVc8ytPGd5C5HrB+GDDuWYp97bXeFRMZ0wDzX7CJ9nBJK0jUv6cPcIkdsfYT06X25zq1ftrOhqGNQIDAQAB",
   "permissions": ["downloads", "nativeMessaging", "storage"],

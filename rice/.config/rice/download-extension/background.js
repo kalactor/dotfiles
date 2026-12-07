@@ -15,7 +15,7 @@ const HOST_NAME = "com.rice.downloads";
 const BROWSER = api.runtime.getURL("").startsWith("moz-extension://")
   ? "firefox"
   : "chrome";
-const HEARTBEAT_MS = 2000;
+const HEARTBEAT_MS = 1000;
 const SEND_DELAY_MS = 250;
 const IDLE_DISCONNECT_MS = 1500;
 
@@ -200,7 +200,8 @@ function scheduleSend() {
 
 function startHeartbeat() {
   if (heartbeatTimer) return;
-  heartbeatTimer = setInterval(sendSnapshot, HEARTBEAT_MS);
+  // onChanged never reports bytesReceived, so progress has to be polled.
+  heartbeatTimer = setInterval(syncFromBrowser, HEARTBEAT_MS);
 }
 
 function stopHeartbeat() {
@@ -276,6 +277,7 @@ async function syncFromBrowser() {
     scheduleSend();
   } catch (error) {
     /* Downloads permission or search can fail on a locked-down profile. */
+    scheduleSend();
   } finally {
     syncing = false;
   }
