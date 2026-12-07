@@ -301,10 +301,8 @@ tooltip label {
 }
 
 #custom-mpris.empty {
-    margin: 0;
-    padding: 0;
-    background-color: transparent;
-    min-width: 0;
+    padding: 0 9px;
+    opacity: 0.45;
 }
 
 #network.disconnected {

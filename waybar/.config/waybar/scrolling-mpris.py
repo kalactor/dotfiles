@@ -12,7 +12,8 @@ GLYPHS = {
     "stopped": ""
 }
 DEFAULT_GLYPH = ""  # Glyph when status is unknown or default
-TEXT_WHEN_STOPPED = "Nothing playing right now"  # Text to display when nothing is playing
+EMPTY_GLYPH = ""  # Dimmed play glyph when no player is active
+EMPTY_TOOLTIP = "Nothing playing"
 SCROLL_TEXT_LENGTH = 25  # Length of the song title part (excludes glyph and space)
 REFRESH_INTERVAL = 0.4  # How often the script updates (in seconds)
 PLAYERCTL_PATH = "/usr/bin/playerctl" # Path to playerctl, use which playerctl to find yours.
@@ -47,6 +48,16 @@ def scroll_text(text, length=SCROLL_TEXT_LENGTH):
     for i in range(len(scrolling_text) - length):
         yield scrolling_text[i:i + length]  # Use a generator to yield scrolling parts
 
+
+def empty_output():
+    """A dimmed play glyph keeps the module visible when nothing is playing."""
+    return {
+        "text": f"<span font_family='{GLYPH_FONT_FAMILY}'>{EMPTY_GLYPH}</span>",
+        "tooltip": EMPTY_TOOLTIP,
+        "class": "empty",
+    }
+
+
 if __name__ == "__main__":
     scroll_generator = None
     
@@ -75,14 +86,16 @@ if __name__ == "__main__":
                     scroll_generator = None
                 # Combine glyph and song text with a fixed space
                 output['text'] = f"<span font_family='{GLYPH_FONT_FAMILY}'>{glyph}</span> {song_text}"
+                output['tooltip'] = f"{status.title()}: {song}"
             else:
-                # No player, or a player with no title: leave the bar quiet
-                # instead of printing a fixed-width placeholder.
-                output['text'] = ""
-                output['class'] = "empty"
+                # No player, or a player with no title: keep a dimmed play
+                # glyph in the bar so the music controls never vanish.
+                output = empty_output()
 
         except Exception as e:
             output['text'] = f" Error: {str(e)}".ljust(SCROLL_TEXT_LENGTH + 2)  # Show error with stop symbol
+            output['tooltip'] = str(e)
+            output['class'] = "error"
 
         # Print the JSON-like output
         print(json.dumps(output), end='\n')
