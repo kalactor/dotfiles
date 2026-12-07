@@ -79,6 +79,7 @@
         "pulseaudio",
         "network",
         "custom/notification",
+        "group/tray-expander",
         "custom/power"
       ]
     }

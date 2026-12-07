@@ -397,12 +397,13 @@ Waybar ships with three switchable layouts:
 |---|---|
 | `board` | flush top station sign with the split-flap clock centred |
 | `timetable` | centred vertical station card on the right |
-| `minimal` | a single hairline along the bottom |
+| `minimal` | a single hairline along the bottom, with the expandable tray |
 
-`rice-bar next` cycles them, `rice-bar set <layout>` selects one, and
-`rice-bar restore` reapplies the saved layout at login. **`Super+Shift+B`**
-cycles layouts. Clicking the split-flap clock cycles too; right-clicking it
-jumps to the timetable. The selection is stored in
+All three layouts share the same compact tray expander (`«`); click it to
+reveal the tray icons. `rice-bar next` cycles them, `rice-bar set <layout>`
+selects one, and `rice-bar restore` reapplies the saved layout at login.
+**`Super+Shift+B`** cycles layouts. Clicking the split-flap clock cycles too;
+right-clicking it jumps to the timetable. The selection is stored in
 `~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
 `~/.cache/rice/waybar/`.
 
