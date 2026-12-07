@@ -22,6 +22,7 @@
         "custom/notification",
         "pulseaudio",
         "network",
+        "custom/seed4",
         "cpu",
         "bluetooth",
         "custom/recorder",
@@ -52,6 +53,7 @@
         "custom/password",
         "pulseaudio",
         "network",
+        "custom/seed4",
         "cpu",
         "bluetooth",
         "custom/updates",
@@ -78,6 +80,7 @@
         "custom/mode",
         "pulseaudio",
         "network",
+        "custom/seed4",
         "custom/notification",
         "group/tray-expander",
         "custom/power"
