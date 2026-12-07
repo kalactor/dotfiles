@@ -18,6 +18,7 @@
     "clock#date",
     "custom/sep-dot",
     "custom/mpris",
+    "custom/downloads",
     "custom/sep-dot",
     "hyprland/workspaces"
   ],
@@ -156,6 +157,7 @@
       "cpu",
       "bluetooth",
       "custom/recorder",
+      "custom/downloads",
       "custom/sep-dot",
       "custom/mode",
       "custom/notification",
@@ -329,6 +331,15 @@
     "format": "{text}",
     "return-type": "json",
     "on-click": "playerctl play-pause",
+    "tooltip": true
+  },
+
+  "custom/downloads": {
+    "exec": "$HOME/.local/bin/rice-downloads-status",
+    "format": "{text}",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "$HOME/.local/bin/rice-downloads-open",
     "tooltip": true
   },
 

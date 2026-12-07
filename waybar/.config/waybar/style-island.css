@@ -158,6 +158,7 @@ window#waybar {
 #waybar #cpu,
 #waybar #bluetooth,
 #waybar #custom-recorder,
+#waybar #custom-downloads,
 #waybar #custom-mode,
 #waybar #custom-notification,
 #waybar #custom-tempmail,
@@ -194,6 +195,21 @@ window#waybar {
 
 #waybar #custom-recorder.recording {
     color: @bar_danger;
+}
+
+#waybar #custom-downloads {
+    color: @bar_info;
+}
+
+#waybar #custom-downloads.paused {
+    color: @bar_warning;
+}
+
+#waybar #custom-downloads.empty {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
 }
 
 #waybar #custom-seed4.connected {

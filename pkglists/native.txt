@@ -117,6 +117,7 @@ weston
 whois
 wireplumber
 wpa_supplicant
+wtype
 xdg-desktop-portal-hyprland
 xdg-user-dirs
 xorg-server-xvfb

@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Waybar module: show live browser downloads, hidden when the queue is empty.
+
+Reads the per-session snapshots written by ``rice-download-host`` and emits the
+JSON object Waybar's custom module expects.  ``--browser`` prints the browser
+that owns the freshest download, which ``rice-downloads-open`` uses to decide
+where to send Ctrl+J.
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+CACHE = (
+    Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    / "rice"
+    / "downloads"
+)
+STALE_AFTER = 20.0
+CLEAN_AFTER = 300.0
+GLYPH = "\U000f01da"  # nf-md-download
+ACTIVE_STATES = {"in_progress", "paused"}
+TOOLTIP_NAME = 38
+
+
+def human_size(value: float) -> str:
+    value = max(0.0, float(value or 0))
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if value < 1000 or unit == "TB":
+            return f"{value:.0f} B" if unit == "B" else f"{value:.1f} {unit}"
+        value /= 1000
+    return f"{value:.1f} TB"
+
+
+def shorten(name: str, limit: int = TOOLTIP_NAME) -> str:
+    if len(name) <= limit:
+        return name
+    keep = max(1, limit - 1)
+    head = (keep + 1) // 2
+    tail = keep - head
+    return name[:head] + "\u2026" + name[-tail:]
+
+
+def percent(record: dict) -> int | None:
+    total = int(record.get("total") or 0)
+    if total <= 0:
+        return None
+    received = max(0, int(record.get("received") or 0))
+    return min(100, int(received * 100 / total))
+
+
+def state_files(cache: Path) -> list[Path]:
+    try:
+        return sorted(Path(cache).glob("*.json"))
+    except OSError:
+        return []
+
+
+def clean_stale_files(cache: Path, now: float) -> None:
+    try:
+        for path in Path(cache).glob("*"):
+            if path.suffix not in (".json", ".tmp"):
+                continue
+            try:
+                age = now - path.stat().st_mtime
+            except OSError:
+                continue
+            if age > CLEAN_AFTER:
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
+def load_records(cache: Path | None = None, now: float | None = None) -> list[dict]:
+    cache = Path(cache) if cache is not None else CACHE
+    now = time.time() if now is None else now
+    clean_stale_files(cache, now)
+
+    best: dict[tuple[str, str], dict] = {}
+    for path in state_files(cache):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        try:
+            updated = float(data.get("updated") or 0)
+        except (TypeError, ValueError):
+            updated = 0.0
+        if now - updated > STALE_AFTER:
+            continue
+        browser = str(data.get("browser") or path.stem.split("-", 1)[0])
+        profile = str(
+            data.get("profile") or data.get("session") or path.stem
+        )
+        downloads = data.get("downloads")
+        if not isinstance(downloads, list):
+            continue
+        for item in downloads:
+            if not isinstance(item, dict):
+                continue
+            if str(item.get("state") or "") not in ACTIVE_STATES:
+                continue
+            record = dict(item)
+            record["browser"] = browser
+            record["_profile"] = profile
+            record["_updated"] = updated
+            record["filename"] = str(item.get("filename") or "download")
+            try:
+                record["received"] = max(0, int(item.get("received") or 0))
+            except (TypeError, ValueError):
+                record["received"] = 0
+            try:
+                total = int(item.get("total") or 0)
+            except (TypeError, ValueError):
+                total = 0
+            record["total"] = total if total > 0 and total >= record["received"] else 0
+            record["paused"] = bool(item.get("paused")) or item.get("state") == "paused"
+            try:
+                record["speed"] = max(0.0, float(item.get("speed") or 0))
+            except (TypeError, ValueError):
+                record["speed"] = 0.0
+            key = (
+                browser,
+                profile,
+                str(item.get("id") or record["filename"]),
+            )
+            if key not in best or updated >= best[key]["_updated"]:
+                best[key] = record
+
+    records = list(best.values())
+    records.sort(key=lambda record: (
+        str(record.get("started") or ""),
+        record["filename"],
+    ))
+    return records
+
+
+def summary(records: list[dict]) -> str:
+    count = len(records)
+    known = [record for record in records if record["total"]]
+    if known and len(known) == count:
+        received = sum(record["received"] for record in records)
+        total = sum(record["total"] for record in records)
+        detail = f"{min(100, int(received * 100 / total))}%" if total else "0%"
+    else:
+        detail = human_size(sum(record["received"] for record in records))
+    return f"{GLYPH} {count} \u00b7 {detail}" if count > 1 else f"{GLYPH} {detail}"
+
+
+def tooltip(records: list[dict]) -> str:
+    lines = []
+    for record in records:
+        parts = []
+        value = percent(record)
+        parts.append(f"{value}%" if value is not None else human_size(record["received"]))
+        if record["total"]:
+            parts.append(f"{human_size(record['received'])} / {human_size(record['total'])}")
+        if record["paused"]:
+            parts.append("paused")
+        elif record["speed"] >= 1:
+            parts.append(f"{human_size(record['speed'])}/s")
+        name = html.escape(shorten(record["filename"]), quote=False)
+        lines.append(f"{name}  {' \u00b7 '.join(parts)}")
+    return "\n".join(lines)
+
+
+def render(records: list[dict]) -> dict:
+    if not records:
+        return {"text": "", "tooltip": "", "class": "empty"}
+    classes = "paused" if all(record["paused"] for record in records) else "active"
+    return {
+        "text": summary(records),
+        "tooltip": tooltip(records),
+        "class": classes,
+    }
+
+
+def newest_browser(records: list[dict]) -> str:
+    if not records:
+        return ""
+    record = max(records, key=lambda item: item.get("_updated") or 0)
+    return str(record.get("browser") or "")
+
+
+def main(argv: list[str]) -> int:
+    records = load_records()
+    if "--browser" in argv:
+        print(newest_browser(records))
+        return 0
+    print(json.dumps(render(records), separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

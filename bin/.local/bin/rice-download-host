@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Native messaging host for the browser download bridge.
+
+The browser extension sends download snapshots over stdin; this host keeps one
+JSON file per browser session under ``~/.cache/rice/downloads/``.  The Waybar
+module (``rice-downloads-status``) merges those files, so Chrome and Firefox can
+download at the same time without overwriting each other.
+
+Nothing is logged about the files themselves: the log only records protocol
+errors, and it is capped at 64 KiB.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import struct
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import BinaryIO, Iterable
+
+CACHE = (
+    Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    / "rice"
+    / "downloads"
+)
+MAX_MESSAGE = 4 * 1024 * 1024
+LOG_LIMIT = 64 * 1024
+ACTIVE_STATES = {"in_progress", "paused", "interrupted"}
+
+
+def clean_browser(value: object) -> str:
+    """Keep a browser name safe to use as part of a file name."""
+    safe = re.sub(r"[^a-z0-9_-]", "", str(value or "").lower())[:16]
+    return safe or "browser"
+
+
+def download_name(value: object) -> str:
+    name = os.path.basename(str(value or "").strip())
+    return name or "download"
+
+
+def read_message(stream: BinaryIO) -> dict | None:
+    header = stream.read(4)
+    if len(header) < 4:
+        return None
+    (size,) = struct.unpack("=I", header)
+    if size == 0 or size > MAX_MESSAGE:
+        raise ValueError(f"invalid native message size {size}")
+    payload = stream.read(size)
+    if len(payload) < size:
+        return None
+    message = json.loads(payload.decode("utf-8"))
+    if not isinstance(message, dict):
+        raise ValueError("native message is not an object")
+    return message
+
+
+def write_message(stream: BinaryIO, message: dict) -> None:
+    payload = json.dumps(message, separators=(",", ":")).encode("utf-8")
+    stream.write(struct.pack("=I", len(payload)))
+    stream.write(payload)
+    stream.flush()
+
+
+def normalise(item: dict, browser: str) -> dict | None:
+    """Turn one extension record into the compact shape the bar consumes."""
+    if not isinstance(item, dict):
+        return None
+    ident = item.get("id")
+    if ident is None or ident == "":
+        return None
+    state = str(item.get("state") or "in_progress")
+    if state not in ACTIVE_STATES:
+        return None
+
+    try:
+        received = max(0, int(item.get("received") or 0))
+    except (TypeError, ValueError):
+        received = 0
+    try:
+        total = int(item.get("total") or 0)
+    except (TypeError, ValueError):
+        total = 0
+    if total <= 0 or total < received:
+        total = None
+
+    paused = bool(item.get("paused")) or state == "paused"
+    return {
+        "id": str(ident),
+        "filename": download_name(item.get("filename")),
+        "url": str(item.get("url") or ""),
+        "state": "paused" if paused else state,
+        "received": received,
+        "total": total,
+        "paused": paused,
+        "started": item.get("started"),
+        "browser": browser,
+        "speed": 0.0,
+    }
+
+
+def apply_speed(records: Iterable[dict], previous: dict, now: float) -> None:
+    """Compute a smoothed bytes/second value from consecutive snapshots."""
+    for record in records:
+        key = (record["browser"], record["id"])
+        last = previous.get(key)
+        speed = 0.0
+        if last and now > last["time"]:
+            delta = record["received"] - last["received"]
+            if delta > 0:
+                instant = delta / (now - last["time"])
+                speed = last["speed"] * 0.4 + instant * 0.6 if last["speed"] else instant
+        if record["paused"]:
+            speed = 0.0
+        record["speed"] = round(speed, 1)
+        previous[key] = {
+            "received": record["received"],
+            "time": now,
+            "speed": speed,
+        }
+
+
+def log(message: str, cache: Path | None = None) -> None:
+    directory = Path(cache) if cache is not None else CACHE
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / "host.log"
+        if path.exists() and path.stat().st_size > LOG_LIMIT:
+            path.write_text("", encoding="utf-8")
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}\n")
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
+class Host:
+    def __init__(
+        self,
+        cache: Path | None = None,
+        stdin: BinaryIO | None = None,
+        stdout: BinaryIO | None = None,
+        clock=time.time,
+    ) -> None:
+        self.cache = Path(cache) if cache is not None else CACHE
+        self.stdin = stdin if stdin is not None else sys.stdin.buffer
+        self.stdout = stdout if stdout is not None else sys.stdout.buffer
+        self.clock = clock
+        self.session = uuid.uuid4().hex[:12]
+        self.browser = "browser"
+        self.profile = ""
+        self.records: dict[tuple[str, str], dict] = {}
+        self.previous: dict[tuple[str, str], dict] = {}
+
+    def state_path(self) -> Path:
+        return self.cache / f"{self.browser}-{self.session}.json"
+
+    def handle(self, message: dict) -> None:
+        kind = str(message.get("type") or "snapshot")
+        browser = clean_browser(message.get("browser") or self.browser)
+        if browser != self.browser:
+            self.browser = browser
+        self.profile = re.sub(
+            r"[^a-zA-Z0-9_-]", "", str(message.get("profile") or "")
+        )[:64]
+
+        if kind in ("snapshot", "hello"):
+            raw = message.get("downloads") if kind == "snapshot" else []
+            records: dict[tuple[str, str], dict] = {}
+            for item in raw if isinstance(raw, list) else []:
+                record = normalise(item, browser)
+                if record is not None:
+                    records[(browser, record["id"])] = record
+            now = self.clock()
+            apply_speed(records.values(), self.previous, now)
+            self.records = records
+            self.save(now)
+
+        self.acknowledge(len(self.records))
+
+    def acknowledge(self, count: int) -> None:
+        try:
+            write_message(self.stdout, {"ok": True, "count": count})
+        except (BrokenPipeError, OSError):
+            pass
+
+    def save(self, now: float) -> None:
+        try:
+            self.cache.mkdir(parents=True, exist_ok=True)
+            os.chmod(self.cache, 0o700)
+        except OSError:
+            pass
+        payload = {
+            "browser": self.browser,
+            "profile": self.profile,
+            "session": self.session,
+            "updated": now,
+            "downloads": list(self.records.values()),
+        }
+        path = self.state_path()
+        temporary = path.with_name(path.name + ".tmp")
+        try:
+            temporary.write_text(
+                json.dumps(payload, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+            os.chmod(temporary, 0o600)
+            os.replace(temporary, path)
+        except OSError as exc:
+            log(f"cannot write state: {exc}", self.cache)
+
+    def run(self) -> int:
+        try:
+            self.cache.mkdir(parents=True, exist_ok=True)
+            os.chmod(self.cache, 0o700)
+        except OSError:
+            pass
+        try:
+            while True:
+                try:
+                    message = read_message(self.stdin)
+                except (ValueError, UnicodeDecodeError) as exc:
+                    log(f"bad message: {exc}", self.cache)
+                    continue
+                if message is None:
+                    break
+                self.handle(message)
+        except (BrokenPipeError, OSError):
+            pass
+        except Exception as exc:  # keep the pipe quiet, leave a breadcrumb
+            log(f"host error: {exc!r}", self.cache)
+            return 1
+        return 0
+
+
+def main() -> int:
+    return Host().run()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

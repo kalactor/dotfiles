@@ -14,7 +14,8 @@
       "modules-left": [
         "custom/nr-board-wordmark",
         "hyprland/workspaces",
-        "custom/mpris"
+        "custom/mpris",
+        "custom/downloads"
       ],
       "modules-center": ["custom/board-clock"],
       "modules-right": [

@@ -97,6 +97,47 @@ default is 12 characters with every set enabled. Preferences live in
 `theme-apply` seeds Dolphin's global Icons view with previews on first run
 (stored in an xattr); it never overwrites a view mode you have already chosen.
 
+### Browser downloads in the bar
+
+The optional `custom/downloads` module shows live Chrome and Firefox download
+progress. It appears only while something is downloading, for example
+`󰇚 2 · 64%`, and its tooltip lists every active file with percentage, size and
+speed. Clicking it opens the downloads view of the browser with the newest
+download.
+
+Progress comes from a small browser extension, not from watching
+`~/Downloads`: browsers do not expose live totals, paused state or multiple
+files somewhere the bar can read. The extension talks to the
+`com.rice.downloads` native messaging host, which writes snapshots under
+`~/.cache/rice/downloads/`; `rice-downloads-status` merges them for Waybar.
+
+Install the native host manifests and copy the extension into place:
+
+```bash
+rice-downloads-install
+```
+
+Then load the unpacked extension once per browser:
+
+- **Chrome**: `chrome://extensions` → *Developer mode* → *Load unpacked* →
+  `~/.local/share/rice/download-extension/chrome`
+- **Firefox**: `about:debugging#/runtime/this-firefox` → *Load Temporary
+  Add-on* → `~/.local/share/rice/download-extension/firefox/manifest.json`
+
+Firefox forgets temporary add-ons when it restarts, so load it again after a
+restart or sign the extension for a permanent install. The Chrome manifest
+carries a fixed public key, so its extension ID stays stable and matches the
+native host manifest. Everything installs under the home directory; no sudo is
+needed. `rice-downloads-install --check` shows the paths and
+`rice-downloads-install --uninstall` removes them.
+
+The module is part of the default bar, the Night Riviera `board` and the
+`island` service strip; `minimal` leaves it out. Downloads started in
+private/incognito windows are only visible when the extension is allowed to run
+in those windows. Clicking the module focuses that browser and sends `Ctrl+J`
+with `wtype`, which is in `pkglists/native.txt`; without it the bar falls back
+to launching the browser's downloads URL.
+
 `system/` is deliberately not stowed; see `system/README.md`.
 
 A minimal fastfetch summary is printed once per kitty window (the `.zshrc` and

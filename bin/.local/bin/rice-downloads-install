@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Install the Rice Downloads browser bridge.
+
+Copies the extension into ``~/.local/share/rice/download-extension`` and writes
+the native messaging host manifests for every Chrome-family browser and Firefox
+that is present.  Everything lives in the user's home directory; no sudo.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+HOST_NAME = "com.rice.downloads"
+FIREFOX_ID = "rice-downloads@rice.local"
+DESCRIPTION = "Rice download progress bridge for Waybar"
+
+HOME = Path.home()
+SOURCE = Path(
+    os.environ.get("RICE_DOWNLOAD_EXTENSION")
+    or (HOME / ".config" / "rice" / "download-extension")
+)
+DEST = HOME / ".local" / "share" / "rice" / "download-extension"
+STOWED_HOST = HOME / ".local" / "bin" / "rice-download-host"
+HOST = (
+    STOWED_HOST
+    if STOWED_HOST.exists()
+    else Path(__file__).resolve().parent / "rice-download-host"
+)
+CHROME_ROOTS = (
+    HOME / ".config" / "google-chrome",
+    HOME / ".config" / "chromium",
+    HOME / ".config" / "BraveSoftware" / "Brave-Browser",
+    HOME / ".config" / "microsoft-edge",
+)
+FIREFOX_ROOTS = (
+    HOME / ".mozilla",
+    HOME / ".config" / "mozilla",
+)
+
+
+def chrome_targets() -> list[Path]:
+    return [root / "NativeMessagingHosts" for root in CHROME_ROOTS if root.is_dir()]
+
+
+def firefox_targets() -> list[Path]:
+    present = shutil.which("firefox") or any(root.is_dir() for root in FIREFOX_ROOTS)
+    if not present:
+        return []
+    # Current Firefox keeps its profile under ~/.config/mozilla, while the
+    # documented native-messaging location is still ~/.mozilla. Write both so
+    # either lookup path finds the host.
+    return [root / "native-messaging-hosts" for root in FIREFOX_ROOTS]
+
+
+def load_chrome_key(source: Path) -> str:
+    manifest = json.loads((source / "manifest.chrome.json").read_text(encoding="utf-8"))
+    key = manifest.get("key")
+    if not key:
+        raise ValueError("manifest.chrome.json has no key")
+    base64.b64decode(key, validate=True)
+    return key
+
+
+def chrome_extension_id(key: str) -> str:
+    digest = hashlib.sha256(base64.b64decode(key, validate=True)).hexdigest()[:32]
+    return "".join(chr(ord("a") + int(char, 16)) for char in digest)
+
+
+def native_manifest(browser: str, host: Path, extension_id: str) -> dict:
+    manifest = {
+        "name": HOST_NAME,
+        "description": DESCRIPTION,
+        "path": str(host),
+        "type": "stdio",
+    }
+    if browser == "firefox":
+        manifest["allowed_extensions"] = [FIREFOX_ID]
+    else:
+        manifest["allowed_origins"] = [f"chrome-extension://{extension_id}/"]
+    return manifest
+
+
+def write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    os.chmod(temporary, 0o644)
+    os.replace(temporary, path)
+
+
+def copy_extension() -> None:
+    if not SOURCE.is_dir():
+        raise SystemExit(f"rice-downloads-install: extension source missing: {SOURCE}")
+    for browser, manifest_name in (
+        ("chrome", "manifest.chrome.json"),
+        ("firefox", "manifest.firefox.json"),
+    ):
+        target = DEST / browser
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SOURCE / "background.js", target / "background.js")
+        shutil.copy2(SOURCE / manifest_name, target / "manifest.json")
+
+
+def install() -> int:
+    if not HOST.exists():
+        raise SystemExit(f"rice-downloads-install: host missing: {HOST}")
+    os.chmod(HOST, 0o755)
+    extension_id = chrome_extension_id(load_chrome_key(SOURCE))
+    copy_extension()
+
+    chrome_dirs = chrome_targets()
+    for directory in chrome_dirs:
+        write_json(
+            directory / f"{HOST_NAME}.json",
+            native_manifest("chrome", HOST, extension_id),
+        )
+    firefox_dirs = firefox_targets()
+    for directory in firefox_dirs:
+        write_json(
+            directory / f"{HOST_NAME}.json",
+            native_manifest("firefox", HOST, extension_id),
+        )
+
+    print("Rice Downloads installed.")
+    print(f"  host:        {HOST}")
+    print(f"  extension:   {DEST}")
+    print(f"  Chrome ID:   {extension_id}")
+    for directory in chrome_dirs:
+        print(f"  Chrome host: {directory / f'{HOST_NAME}.json'}")
+    for directory in firefox_dirs:
+        print(f"  Firefox host:{directory / f'{HOST_NAME}.json'}")
+    if not chrome_dirs:
+        print("  Chrome:      no Chrome profile found; load the extension later and rerun.")
+    if not firefox_dirs:
+        print("  Firefox:     not found; skipping its native host.")
+    print()
+    print("Load the unpacked extension once in each browser:")
+    print(f"  Chrome   chrome://extensions -> Developer mode -> Load unpacked -> {DEST / 'chrome'}")
+    print(
+        "  Firefox  about:debugging#/runtime/this-firefox -> Load Temporary Add-on -> "
+        f"{DEST / 'firefox' / 'manifest.json'}"
+    )
+    print("Firefox drops temporary add-ons on restart; load it again after a restart.")
+    return 0
+
+
+def uninstall() -> int:
+    removed = 0
+    for directory in chrome_targets() + firefox_targets():
+        path = directory / f"{HOST_NAME}.json"
+        if path.exists():
+            path.unlink()
+            removed += 1
+    if DEST.exists():
+        shutil.rmtree(DEST)
+    print(f"Removed {removed} native messaging manifest(s) and {DEST}.")
+    return 0
+
+
+def check() -> int:
+    extension_id = chrome_extension_id(load_chrome_key(SOURCE))
+    print(f"source:      {SOURCE}")
+    print(f"installed:   {DEST} ({'present' if DEST.exists() else 'missing'})")
+    print(f"host:        {HOST} ({'present' if HOST.exists() else 'missing'})")
+    print(f"Chrome ID:   {extension_id}")
+    for directory in chrome_targets():
+        path = directory / f"{HOST_NAME}.json"
+        print(f"chrome host: {path} ({'present' if path.exists() else 'missing'})")
+    for directory in firefox_targets():
+        path = directory / f"{HOST_NAME}.json"
+        print(f"firefox host:{path} ({'present' if path.exists() else 'missing'})")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Install the Rice Downloads bridge")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="show installed paths without changing anything",
+    )
+    parser.add_argument(
+        "--uninstall",
+        action="store_true",
+        help="remove the native messaging manifests and copied extension",
+    )
+    args = parser.parse_args(argv)
+    if args.uninstall:
+        return uninstall()
+    if args.check:
+        return check()
+    return install()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

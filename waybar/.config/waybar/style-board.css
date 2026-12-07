@@ -214,6 +214,27 @@ window#waybar {
     color: #f3edde;
 }
 
+#waybar #custom-downloads {
+    margin: 6px 4px;
+    padding: 0 10px;
+    background: rgba(243, 237, 222, 0.06);
+    border-left: 2px solid #b08d57;
+    border-radius: 2px;
+    color: #f3edde;
+}
+
+#waybar #custom-downloads.paused {
+    color: #d9a441;
+}
+
+#waybar #custom-downloads.empty {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    background: transparent;
+    border: none;
+}
+
 #waybar #custom-sep {
     color: rgba(243, 237, 222, 0.18);
     opacity: 1;

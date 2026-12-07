@@ -305,6 +305,26 @@ tooltip label {
     opacity: 0.45;
 }
 
+/* Browser downloads: a quiet chip that disappears when the queue is empty. */
+#custom-downloads {
+    margin: 5px 4px;
+    padding: 0 10px;
+    background-color: alpha(@fg, 0.05);
+    border-radius: 99px;
+    color: @bar_info;
+}
+
+#custom-downloads.paused {
+    color: @bar_warning;
+}
+
+#custom-downloads.empty {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    background-color: transparent;
+}
+
 #network.disconnected {
     color: @bar_accent_alt;
 }

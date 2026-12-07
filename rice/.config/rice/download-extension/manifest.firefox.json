@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Rice Downloads",
+  "version": "1.0.0",
+  "description": "Relays Firefox download progress to the Waybar download module.",
+  "permissions": ["downloads", "nativeMessaging", "storage"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rice-downloads@rice.local",
+      "strict_min_version": "128.0"
+    }
+  }
+}

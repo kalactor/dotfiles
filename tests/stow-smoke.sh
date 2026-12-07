@@ -40,6 +40,13 @@ for path in \
     .local/bin/rice-bar \
     .local/bin/rice-board-clock \
     .local/bin/rice-nr-sign \
+    .local/bin/rice-download-host \
+    .local/bin/rice-downloads-status \
+    .local/bin/rice-downloads-open \
+    .local/bin/rice-downloads-install \
+    .config/rice/download-extension/background.js \
+    .config/rice/download-extension/manifest.chrome.json \
+    .config/rice/download-extension/manifest.firefox.json \
     .local/bin/theme-set \
     .local/bin/rice-theme \
     .local/bin/passgen-waybar \

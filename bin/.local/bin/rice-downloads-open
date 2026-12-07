@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Open the downloads view of the browser with the freshest active download.
+#
+# Chrome refuses to open chrome://downloads from its command line, so the
+# reliable path is Hyprland focus + Ctrl+J through wtype.  The browser launch is
+# only a fallback for systems without the Wayland typing helper.
+set -uo pipefail
+
+STATUS="${RICE_DOWNLOADS_STATUS:-$HOME/.local/bin/rice-downloads-status}"
+WANTED="${1:-}"
+
+if [ -z "$WANTED" ]; then
+    WANTED=$("$STATUS" --browser 2>/dev/null || true)
+fi
+case "$WANTED" in
+    firefox) class="firefox" ;;
+    *)       class="google-chrome" ;;
+esac
+
+if command -v hyprctl >/dev/null 2>&1; then
+    hyprctl dispatch "hl.dsp.focus({ window = \"class:$class\" })" >/dev/null 2>&1 \
+        || hyprctl dispatch focuswindow "class:$class" >/dev/null 2>&1 \
+        || true
+    sleep 0.25
+    active=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // ""' 2>/dev/null || true)
+    if [ "$active" = "$class" ] && command -v wtype >/dev/null 2>&1; then
+        wtype -M ctrl -k j -m ctrl
+        exit 0
+    fi
+fi
+
+case "$WANTED" in
+    firefox) exec firefox about:downloads ;;
+    *)       exec google-chrome-stable --new-tab 'chrome://downloads/' ;;
+esac
