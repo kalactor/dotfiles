@@ -22,6 +22,8 @@ BASE = HOME / ".config" / "waybar"
 CACHE = HOME / ".cache" / "rice"
 STATE = CACHE / "bar-layout"
 LOG_DIR = CACHE / "waybar"
+THEME_NAME = CACHE / "theme-name"
+LAYOUT_THEME = "night-riviera"
 
 
 def strip_jsonc(text: str) -> str:
@@ -132,17 +134,20 @@ def notify(message: str) -> None:
         )
 
 
-def launch(layout: str, layouts: dict, notify_user: bool = False) -> int:
-    config_path = LOG_DIR / f"config-{layout}.json"
-    log_path = LOG_DIR / f"waybar-{layout}.log"
+def theme_name() -> str:
+    try:
+        return THEME_NAME.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def layouts_enabled() -> bool:
+    return theme_name() == LAYOUT_THEME
+
+
+def start_waybar(config_path: Path, style_path: Path, log_path: Path) -> int:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(json.dumps(build_config(layout, layouts), indent=2) + "\n", encoding="utf-8")
-
-    style_path = BASE / f"style-{layout}.css"
-    if not style_path.is_file():
-        style_path = BASE / "style.css"
     waybar = shutil.which("waybar") or "waybar"
-
     stop_waybar()
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
@@ -156,12 +161,35 @@ def launch(layout: str, layouts: dict, notify_user: bool = False) -> int:
     if process.poll() is not None:
         print(f"rice-bar: waybar exited with {process.returncode}; see {log_path}", file=sys.stderr)
         return 1
+    return 0
+
+
+def launch(layout: str, layouts: dict, notify_user: bool = False) -> int:
+    config_path = LOG_DIR / f"config-{layout}.json"
+    log_path = LOG_DIR / f"waybar-{layout}.log"
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(json.dumps(build_config(layout, layouts), indent=2) + "\n", encoding="utf-8")
+
+    style_path = BASE / f"style-{layout}.css"
+    if not style_path.is_file():
+        style_path = BASE / "style.css"
+    if start_waybar(config_path, style_path, log_path) != 0:
+        return 1
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(layout + "\n", encoding="utf-8")
     if notify_user:
         notify(f"Waybar layout: {layout}")
     return 0
+
+
+def launch_default() -> int:
+    """Restore the standard single Waybar used by every other theme."""
+    return start_waybar(
+        BASE / "config.jsonc",
+        BASE / "style.css",
+        LOG_DIR / "waybar-default.log",
+    )
 
 
 def current_layout(layouts: dict) -> str:
@@ -186,21 +214,39 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "list":
+        enabled = layouts_enabled()
         for name in layouts["order"]:
-            marker = " *" if name == current_layout(layouts) else ""
+            marker = " *" if enabled and name == current_layout(layouts) else ""
             print(f"{name}{marker}")
+        if not enabled:
+            print("note: Night Riviera layouts are inactive for the current theme")
         return 0
 
     if args.command == "status":
-        current = current_layout(layouts)
-        print(f"layout: {current}")
-        print(f"config: {LOG_DIR / f'config-{current}.json'}")
-        print(f"style:  {BASE / f'style-{current}.css'}")
+        enabled = layouts_enabled()
+        print(f"theme:  {theme_name() or '(none)'}")
+        if enabled:
+            current = current_layout(layouts)
+            print(f"layout: {current}")
+            config_path = LOG_DIR / f"config-{current}.json"
+            style_path = BASE / f"style-{current}.css"
+            if not style_path.is_file():
+                style_path = BASE / "style.css"
+        else:
+            print("layout: default")
+            config_path = BASE / "config.jsonc"
+            style_path = BASE / "style.css"
+        print(f"config: {config_path}")
+        print(f"style:  {style_path}")
         running = subprocess.run(["pgrep", "-x", "waybar"], capture_output=True, check=False)
         print(f"running: {'yes' if running.returncode == 0 else 'no'}")
         return 0
 
     if args.command == "next":
+        if not layouts_enabled():
+            notify("Switch to the Night Riviera theme to use these layouts")
+            print("rice-bar: layouts are inactive for the current theme", file=sys.stderr)
+            return 0
         current = current_layout(layouts)
         order = layouts["order"]
         index = order.index(current) if current in order else 0
@@ -211,8 +257,14 @@ def main(argv: list[str] | None = None) -> int:
         target = args.layout or ""
         if target not in layouts["layouts"]:
             parser.error(f"unknown layout: {target or '(missing)'}")
+        if not layouts_enabled():
+            notify("Switch to the Night Riviera theme to use these layouts")
+            print("rice-bar: layouts are inactive for the current theme", file=sys.stderr)
+            return 0
         return launch(target, layouts, notify_user=True)
 
+    if not layouts_enabled():
+        return launch_default()
     return launch(current_layout(layouts), layouts, notify_user=False)
 
 

@@ -400,8 +400,11 @@ Waybar ships with three switchable layouts:
 | `minimal` | a single hairline along the bottom, with the expandable tray |
 
 All three layouts share the same compact tray expander (`«`); click it to
-reveal the tray icons. `rice-bar next` cycles them, `rice-bar set <layout>`
-selects one, and `rice-bar restore` reapplies the saved layout at login.
+reveal the tray icons. These layouts belong to Night Riviera: switching to
+another theme restores the standard single top bar, and the layout keybind is
+inactive there. Night Riviera remembers its last layout when you return.
+`rice-bar next` cycles them, `rice-bar set <layout>` selects one, and
+`rice-bar restore` reapplies the saved layout at login.
 **`Super+Shift+B`** cycles layouts. Clicking the split-flap clock cycles too;
 right-clicking it jumps to the timetable. The selection is stored in
 `~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
