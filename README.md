@@ -663,7 +663,7 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+Print` / `Super+Shift+Print` | screenshot output-or-region / window |
 | `Super+Shift+X` | OCR a region into the clipboard |
 | `Super+Shift+V` | clipboard history |
-| `Super+Shift+O` | open the newest clipboard entry as a file |
+| `Super+Shift+A` | open the newest clipboard entry as a file |
 | `Super+Shift+C` | color picker |
 | `Super+L` | lock (hyprlock) |
 | `Super+Backspace` | power menu (wlogout) |
@@ -701,7 +701,7 @@ rice-screenshot ocr
 
 ### Open a file from the clipboard
 
-`Super+Shift+O` runs `rice-open-clipboard`, which decodes the newest `cliphist`
+`Super+Shift+A` runs `rice-open-clipboard`, which decodes the newest `cliphist`
 entry. Copied image or PDF bytes open in `swayimg` or `zathura`; text is treated
 as a path (`~`, quotes and `file://` URIs work). When the entry is not an
 existing file, a rofi prompt asks for a path and opens it with the same rules.

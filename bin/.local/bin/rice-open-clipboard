@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Open the newest clipboard entry as a file.
 
-A Super+Shift+O keybind calls this.  The newest ``cliphist`` entry is decoded:
+A Super+Shift+A keybind calls this.  The newest ``cliphist`` entry is decoded:
 
 * image bytes open in the image viewer (swayimg by default);
 * PDF bytes open in the PDF viewer (zathura by default);
