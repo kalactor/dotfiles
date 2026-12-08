@@ -87,6 +87,7 @@ bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"), "Notification cente
 bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d"), "Toggle do not disturb")
 bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("swaync-client -C"), "Clear notifications")
 bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.local/bin/rice-clipboard"), "Clipboard history")
+bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("$HOME/.local/bin/rice-open-clipboard"), "Open file from clipboard")
 bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"), "Color picker")
 bind(mainMod .. " + SHIFT + F10", hl.dsp.exec_cmd("$HOME/.local/bin/rice-nightlight"), "Toggle night light")
 bind(mainMod .. " + F9", hl.dsp.exec_cmd("$HOME/.local/bin/gsr-toggle"), "Toggle screen recording")

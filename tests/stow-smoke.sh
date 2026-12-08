@@ -36,6 +36,7 @@ for path in \
     .local/bin/rice-calculator \
     .local/bin/rice-emoji \
     .local/bin/rice-screenshot \
+    .local/bin/rice-open-clipboard \
     .local/bin/rice-contrast \
     .local/bin/rice-bar \
     .local/bin/rice-board-clock \
@@ -74,6 +75,7 @@ for workspace in $(seq 1 10); do
     grep -q "\"$workspace\": \"$workspace\"" "$target/.config/waybar/config.jsonc"
 done
 grep -q 'rice-screenshot' "$target/.config/hypr/binds.lua"
+grep -q 'rice-open-clipboard' "$target/.config/hypr/binds.lua"
 grep -q '"custom/notification"' "$target/.config/waybar/config.jsonc"
 grep -q '"custom/password"' "$target/.config/waybar/config.jsonc"
 

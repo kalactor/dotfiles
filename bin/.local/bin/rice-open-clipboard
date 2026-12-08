@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Open the newest clipboard entry as a file.
+
+A Super+Shift+O keybind calls this.  The newest ``cliphist`` entry is decoded:
+
+* image bytes open in the image viewer (swayimg by default);
+* PDF bytes open in the PDF viewer (zathura by default);
+* text is treated as a path (``~``, quotes and ``file://`` URIs work);
+* anything else opens a small rofi prompt to type a path, which then follows
+  the same rules.
+
+Binary clipboard images are staged under ``~/.cache/rice/clipboard-open`` so
+the viewer can keep reading them after this helper exits; old files are pruned.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import time
+import urllib.parse
+from pathlib import Path
+
+CACHE = (
+    Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    / "rice"
+    / "clipboard-open"
+)
+MAX_AGE = 24 * 60 * 60
+APP = "Open from clipboard"
+PROMPT = "Open file"
+
+# Raw clipboard payloads are recognised by their magic bytes, not by the file
+# name, because cliphist stores the copied bytes without a path.
+MAGIC = (
+    (b"\x89PNG\r\n\x1a\n", ".png"),
+    (b"\xff\xd8\xff", ".jpg"),
+    (b"GIF87a", ".gif"),
+    (b"GIF89a", ".gif"),
+    (b"%PDF-", ".pdf"),
+)
+
+
+def notify(body: str, urgency: str = "normal") -> None:
+    if not shutil.which("notify-send"):
+        return
+    subprocess.run(
+        ["notify-send", "-a", APP, "-u", urgency, APP, body],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def read_entry() -> str | None:
+    """Return the id of the newest cliphist entry, or None when it is empty."""
+    try:
+        result = subprocess.run(
+            ["cliphist", "list"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        ident = line.split("\t", 1)[0].strip()
+        return ident if ident.isdigit() else None
+    return None
+
+
+def decode_entry(ident: str) -> bytes | None:
+    try:
+        result = subprocess.run(
+            ["cliphist", "decode", ident],
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def sniff(data: bytes) -> tuple[str, str] | None:
+    """Return (suffix, mime) for image/PDF bytes, else None."""
+    for signature, suffix in MAGIC:
+        if data.startswith(signature):
+            return suffix, {
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".gif": "image/gif",
+                ".pdf": "application/pdf",
+            }[suffix]
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp", "image/webp"
+    if data[:4] in (b"II*\x00", b"MM\x00*"):
+        return ".tiff", "image/tiff"
+    if len(data) >= 14 and data[:2] == b"BM":
+        if data[6:10] == b"\x00\x00\x00\x00":
+            return ".bmp", "image/bmp"
+    return None
+
+
+def text_of(data: bytes) -> str | None:
+    """Decode a text clipboard entry; binary data returns None."""
+    if b"\x00" in data[:4096]:
+        return None
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return text.lstrip("\ufeff")
+
+
+def clean_path(value: str | None) -> str | None:
+    """Normalise one path from clipboard text (quotes, URIs, ~, $VARS)."""
+    text = (value or "").strip()
+    if not text:
+        return None
+
+    line = ""
+    for raw in text.splitlines():
+        raw = raw.strip()
+        if raw and not raw.startswith("#"):
+            line = raw
+            break
+    if not line:
+        return None
+
+    if len(line) >= 2 and line[0] == line[-1] and line[0] in "'\"":
+        line = line[1:-1].strip()
+    if line.lower().startswith("file:"):
+        parsed = urllib.parse.urlparse(line)
+        line = urllib.parse.unquote(parsed.path)
+    line = os.path.expandvars(os.path.expanduser(line))
+    return line or None
+
+
+def resolve_path(value: str | None) -> Path | None:
+    """Turn a clipboard path into an existing file or directory."""
+    if not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute():
+        path = Path.home() / path
+    try:
+        return path if path.exists() else None
+    except OSError:
+        return None
+
+
+def looks_like_path(value: str | None) -> bool:
+    if not value:
+        return False
+    return (
+        "/" in value
+        or value.startswith(("~", "file:", "./", "../"))
+        or bool(re.search(r"\.[A-Za-z0-9]{1,8}$", value))
+    )
+
+
+def prune(cache: Path, now: float | None = None) -> None:
+    now = time.time() if now is None else now
+    try:
+        entries = list(Path(cache).iterdir())
+    except OSError:
+        return
+    for path in entries:
+        try:
+            if path.is_file() and now - path.stat().st_mtime > MAX_AGE:
+                path.unlink()
+        except OSError:
+            pass
+
+
+def cache_file(data: bytes, suffix: str, cache: Path | None = None) -> Path | None:
+    """Stage binary clipboard data in a file the viewer may keep using."""
+    cache = Path(cache) if cache is not None else CACHE
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        os.chmod(cache, 0o700)
+    except OSError:
+        pass
+    prune(cache)
+    path = cache / (
+        time.strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}{suffix}"
+    )
+    try:
+        path.write_bytes(data)
+        os.chmod(path, 0o600)
+    except OSError as error:
+        notify(f"Could not stage the clipboard image: {error}", "critical")
+        return None
+    return path
+
+
+def opener() -> list[str] | None:
+    if shutil.which("xdg-open"):
+        return ["xdg-open"]
+    if shutil.which("gio"):
+        return ["gio", "open"]
+    return None
+
+
+def open_path(path: Path) -> bool:
+    command = opener()
+    if command is None:
+        notify("No file opener found (install xdg-utils)", "critical")
+        return False
+    try:
+        subprocess.Popen(
+            [*command, str(path)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    except OSError as error:
+        notify(f"Could not open {path.name}: {error}", "critical")
+        return False
+
+
+def prompt_path(initial: str = "") -> str | None:
+    """Ask rofi for a path, prefilled when the clipboard looked path-like."""
+    if not shutil.which("rofi"):
+        notify("rofi is not installed", "critical")
+        return None
+    command = [
+        "rofi",
+        "-dmenu",
+        "-i",
+        "-p",
+        PROMPT,
+        "-mesg",
+        "Enter a file path; images and PDFs use their viewer",
+    ]
+    if initial:
+        command += ["-filter", initial]
+    try:
+        result = subprocess.run(
+            command,
+            input=(initial + "\n") if initial else "",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        notify("Could not start rofi", "critical")
+        return None
+    answer = result.stdout.strip()
+    return answer or None
+
+
+def main() -> int:
+    if not shutil.which("cliphist"):
+        notify("cliphist is not installed", "critical")
+        return 1
+
+    ident = read_entry()
+    if ident is None:
+        notify("Clipboard history is empty")
+        return 0
+
+    data = decode_entry(ident)
+    if data is None:
+        notify("Could not read the clipboard entry", "critical")
+        return 1
+
+    media = sniff(data)
+    if media:
+        suffix, _mime = media
+        staged = cache_file(data, suffix)
+        if staged is None:
+            return 1
+        open_path(staged)
+        return 0
+
+    text = text_of(data)
+    candidate = clean_path(text) if text else None
+    path = resolve_path(candidate)
+    if path is not None:
+        open_path(path)
+        return 0
+
+    initial = candidate if looks_like_path(candidate) else ""
+    answer = prompt_path(initial)
+    if answer is None:
+        return 0
+
+    chosen = resolve_path(clean_path(answer))
+    if chosen is not None:
+        open_path(chosen)
+        return 0
+
+    notify(f"File not found: {answer}", "critical")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
