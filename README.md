@@ -32,7 +32,7 @@ rice-mode status
 | `matugen/.config/matugen/` | Material You engine config + base palette template |
 | `hellwal/.config/hellwal/` | default engine config + base palette template |
 | `wallust/.config/wallust/` | legacy engine config + shared application templates |
-| `bin/.local/bin/` | `wall`, `theme-apply`, `rice-contrast`, `rice-mode`, `kde-theme`, `telegram-theme`, `rice-*` helpers |
+| `bin/.local/bin/` | `wall`, `theme-apply`, `rice-contrast`, `rice-theme-audit`, `rice-walls`, `rice-mode`, `kde-theme`, `telegram-theme`, `rice-*` helpers |
 | `gtk/.config/gtk-{3,4}.0/` | GTK settings + generated `gtk.css` |
 | `rice/.config/rice/hooks/` | optional `theme-set.d/` hooks |
 | `systemd/.config/systemd/user/` | `rice-sun.service` + `rice-sun.timer` |
@@ -256,7 +256,6 @@ theme-set night-riviera
 theme-set redbull
 theme-set sumi
 theme-set dune
-theme-set blade-runner-2049
 theme-set aston-martin
 theme-set bauhaus
 theme-set blue-note
@@ -264,6 +263,7 @@ theme-set blueprint
 theme-set alpenglow
 theme-set karesansui
 theme-set phosphor
+theme-set provence
 theme-set marginalia
 theme-set zellige
 theme-set gruvbox
@@ -290,45 +290,46 @@ Twenty themes ship by default:
   is midnight water with cyan accents, coral warnings and a violet secondary;
   light mode is sunlit lagoon sand `#EEF7F6` with deep teal ink `#0B2B33`,
   teal accents and a coral secondary. The wallpapers are a lion's mane
-  jellyfish, a NOAA deep-sea lightfall, a white-sand palm shore and an aerial
-  swimmer in turquoise shallows.
-- **Alpenglow** uses glacier paper `#F3F1EC`, granite ink `#232A33`, pine
-  `#3F6B52`, glacier blue `#3E6480` and rose `#8A5A5E`. Light mode is first
-  light on a granite ridgeline with a pale stone bar, pine accents and a
-  glacier-blue selection; dark mode is a moonlit snowfield with a night-blue
-  bar, sage accents and a rose secondary. The four wallpapers are alpine
+  jellyfish, a whale shark in deep blue water, a white-sand palm shore and an
+  aerial turquoise lagoon island.
+- **Alpenglow** uses pearl paper `#F5F0EE`, granite ink `#232A33`, rose-gold
+  `#A45C58`/`#E8A59C` and glacier blue `#2B6689`/`#8FC8E6`. Light mode is
+  first light on a granite ridgeline with a rose-grey bar, rose-gold accents
+  and a glacier-blue selection; dark mode is a moonlit snowfield with a
+  night-blue bar, rose-gold accents, an ice-blue secondary and a coral
+  danger colour. Pine green stays as the success colour. The four wallpapers
+  are alpine
   photographs — first light on a snow massif, a blue glacier wall, a full moon
   over a snowy peak and aurora over ridgelines.
 - **Aston Martini** uses British racing green `#1F5C43`/`#10231B`, ivory
   `#F3F1E6` and lime `#A3BE12`/`#C6E82E`. Light mode is ivory with a light
   sage bar, BRG accents and a lime selection; dark mode is emerald night with
   lime accents, mint highlights and a lime selection. Text roles use darkened
-  olive, since lime is a fill colour only.
+  olive, since lime is a fill colour only. The dark wallpapers are an onboard
+  AMR night lap and a Vulcan on a floodlit track.
 - **Bauhaus** uses paper `#F2EFE6`, ink `#111111`, vermilion `#A8261D`,
   ultramarine `#1F4E9C` and mustard `#E3B23C`. Light mode is paper with a
   light blush bar, vermilion accents and a mustard selection; dark mode is
   charcoal with mustard as the accent and selection plus vermilion and
   ultramarine secondaries. Mustard is fill-only, so text roles use a darkened
   mustard.
-- **Blade Runner 2049** uses amber `#A85115`/`#E08A2E`, teal `#24575A` and
-  concrete `#EDE6DA`. Light mode is amber haze with a warm concrete bar,
-  amber accents and a teal secondary; dark mode is teal rain with warm paper
-  text and an amber accent.
 - **Blue Note** uses midnight `#0E1B2A`/`#0B1420`, cream `#EFE6D2`, burnt
   orange `#D2601A` and muted teal `#2F6F6A`. Light mode is cream paper with a
-  light peach bar, burnt-orange accents and a teal secondary; dark mode is
-  navy night with cream type, orange accents and a teal highlight.
+  light peach bar, midnight-blue accents, a burnt-orange secondary and an
+  orange selection; dark mode is navy night with cream type, orange accents
+  and a teal highlight.
 - **Blueprint** uses drafting paper `#F1F6FA`, Prussian ink `#12324F`,
   construction cyan `#0B5FA5` and red-pencil markup `#B23A48`. Light mode is
   a pale drawing sheet with a blue-grey bar, ink-blue accents and a red
   selection; dark mode is a cyanotype `#071A2B` with white hairlines, cyan
-  accents and coral markup. The four wallpapers are photographs of drafting
-  work — a blueprint desk, curved stair drawings, a hand-drawn wireframe and a
-  cyanotype elevation.
+  accents and coral markup. The four wallpapers are drafting work — a
+  blueprint desk, curved stair drawings, a hand-drawn wireframe and a
+  submarine blueprint.
 - **Dune** uses sand `#EFE3D0`, copper `#A94A1B` and petrol `#2F5D5A`. Light
   mode keeps warm paper with a sand bar, copper accents and a copper
   selection; dark mode is desert night with sand text, copper accents and a
-  petrol-teal secondary.
+  petrol-teal secondary. The wallpapers are sunlit and pale dunes in light
+  mode, and the Milky Way over dunes plus a badlands night sky in dark mode.
 - **Gruvbox** uses cream `#FBF1C7`, charcoal `#282828`, burnt orange
   `#AF3A03`/`#FE8019`, mustard `#D79921`/`#FABD2F` and olive/teal
   secondaries. Light mode is cream paper with a warm cream bar, an orange
@@ -336,23 +337,23 @@ Twenty themes ship by default:
   an orange accent and a mustard selection. In light mode mustard is
   fill-only, so text roles use a darkened mustard.
 - **Gulf 917** uses Le Mans powder blue `#6E9DB5`, Gulf orange `#E8752B` and
-  warm paper `#F4F1EA`. Light mode has a powder-blue-tinted bar, an orange
-  selection and accents, plus a powder-blue secondary; dark mode moves to a
+  warm paper `#F4F1EA`. Light mode has a powder-blue-tinted bar, powder-blue
+  ink accents, an orange selection and an orange secondary; dark mode moves to a
   night-stint petrol bar with orange selection and powder-blue accents.
 - **Karesansui** uses warm sand `#F2EEE3`, ink `#2B312B`, weathered stone
   `#7E8272`, moss `#3F6B4A` and clay `#80513C`. Light mode is a raked-sand
   garden with a limewash bar, a moss accent and a slate selection; dark mode
   is a moonlit garden with warm paper type, a sage accent and a sand
-  secondary. The four wallpapers are photographs of a real dry garden — raked
-  gravel and stones, a shoji room, a shrine entrance at night and a stone
-  lantern under leaves.
+  secondary. The four wallpapers are photographs of Japanese gardens — raked
+  gravel and stones, a temple veranda over moss, a shrine entrance at night
+  and a stone lantern under leaves.
 - **Marginalia** uses cream paper `#F6F0E2`, iron-gall ink `#2A2118`,
   oxblood rubric `#7A1F2B`, bottle green `#1F5C4D` and gilt tooling
   `#B08A3E`. Light mode is a reading room page with a tape-grey bar, a green
   accent and an oxblood selection; dark mode is a bottle-green leather
   binding with parchment type, a pale green accent and rose rubric. The four
-  wallpapers are photographs of a scholar's library — stacked shelves, an open
-  book, gilt-tooled spines and a lamplit reading room.
+  wallpapers are photographs of a scholar's library — a daylit reading room,
+  an open book, candlelit shelves and a lamplit library.
 - **McLaren F1** uses papaya `#FF8000` with carbon `#17171A` and anthracite
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
@@ -368,8 +369,8 @@ Twenty themes ship by default:
   sleeper navy `#24384F`, signal red `#A8342A` and brass `#C9A25A`. Light
   mode is cream ticket stock with a warm paper bar, navy accents and a
   signal-red secondary; dark mode is an enamel platform sign with cream type,
-  signal-red accents and a steel-blue secondary. Brass stays in rules and
-  fills. The four wallpapers are photographs of the Night Riviera sleeper —
+  brass accents and a steel-blue secondary, with signal red kept for alerts.
+  In light mode brass stays in rules and fills. The four wallpapers are photographs of the Night Riviera sleeper —
   the train at Lostwithiel and its first-night nameplate in light mode, and
   Paddington at night plus the Penzance departure board in dark mode. Its
   signature is a split-flap departure-board clock in the bar, with workspaces
@@ -382,6 +383,15 @@ Twenty themes ship by default:
   secondaries. The four wallpapers are photographs of signal instruments — an
   oscillograph panel, a Tektronix plug-in, green trace patterns and RGB sine
   waves.
+- **Provence** uses lilac limestone `#F4F0F7`, lavender ink `#1F1A2B`,
+  violet `#5A3A9A`, sage `#366745` and honey `#E2B866`. Light mode is a
+  sunlit lavender field with a pale lilac bar, a violet accent and a sage
+  secondary; dark mode is aubergine dusk `#130F1D` with warm lilac type, a
+  lavender accent and a honey secondary. Honey is dark-mode only, so light
+  mode keeps its text roles on the deeper sage and ochre. The four
+  wallpapers are photographs of lavender and heath — a field under a snowy
+  mountain and rows under a bright cloudy sky in light mode, a violet
+  twilight and a misty sunrise in dark mode.
 - **Red Bull Racing** uses navy `#121F45`, race red `#C8102E`/`#E8002D` and
   yellow `#FFCC00`. Light mode has a silver bar with red accents, a yellow
   selection and a livery-blue secondary; dark mode has a navy-carbon bar with
@@ -404,12 +414,30 @@ Twenty themes ship by default:
   pierced lanterns and a courtyard at night.
 
 All palettes pass the contrast policy, and the test suite globs every
-`theme.conf` directory so a new theme is checked automatically. The
-wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
+`theme.conf` directory so a new theme is checked automatically. The stored
+`effective_background` is only a baseline: at runtime the terminal background
+blends with the wallpaper, so `rice-theme-audit` recomputes that blend for
+every wallpaper a theme ships and checks the palette against it (it also
+warns about images under 2560×1440 or not 16:9). Run it after adding or
+swapping a wallpaper, and use `--fix` to re-validate a palette against the
+worst-case image: it moves only the colours that fail and keeps hand-picked
+selection and fill-text colours.
+
+```bash
+rice-theme-audit                  # every theme against its real wallpapers
+rice-theme-audit --theme sumi --fix
+rice-walls --check                # are all manifest wallpapers present?
+rice-walls --fetch                # re-download the ones with a recipe
+```
+
+Wallpapers are not in the repository. `rice/.config/rice/walls.manifest`
+lists every expected image, its size and, for images fetched from Wallhaven,
+the id and crop that `rice-walls --fetch` uses to rebuild it. Images from
+Wikimedia, Unsplash or team press sites are marked `manual`; their URLs are in
+each folder's `CREDITS.txt`. The wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/alpenglow/{light,dark}`,
 `~/Pictures/walls/aston-martin/{light,dark}`,
 `~/Pictures/walls/bauhaus/{light,dark}`,
-`~/Pictures/walls/blade-runner-2049/{light,dark}`,
 `~/Pictures/walls/blue-note/{light,dark}`,
 `~/Pictures/walls/blueprint/{light,dark}`,
 `~/Pictures/walls/dune/{light,dark}`,
@@ -421,13 +449,14 @@ wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
 `~/Pictures/walls/mercedes/{light,dark}`,
 `~/Pictures/walls/night-riviera/{light,dark}`,
 `~/Pictures/walls/phosphor/{light,dark}`,
+`~/Pictures/walls/provence/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}`,
 `~/Pictures/walls/sumi/{light,dark}`,
 `~/Pictures/walls/vermeer/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
-Abyssal, Alpenglow, Aston, Bauhaus, Blade Runner, Blue Note, Blueprint, Dune,
+Abyssal, Alpenglow, Aston, Bauhaus, Blue Note, Blueprint, Dune,
 Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Night Riviera, Phosphor,
-Sumi, Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
+Provence, Sumi, Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
 intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
 
 ### Bar layouts

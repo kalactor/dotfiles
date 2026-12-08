@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Check or restore the wallpapers that static themes expect.
+
+usage: rice-walls [--check | --fetch] [--theme NAME ...] [--walls-root DIR]
+
+Wallpapers are not part of the repository.  ``walls.manifest`` lists every image
+a theme expects, its shipped size, and, where possible, a recipe to download and
+crop it again.  Entries without a recipe came from sources that need a manual
+download; their credits URL is printed instead.
+
+  --check   (default) report missing files and size mismatches; exit 1 if any
+  --fetch   download missing images that have a ``wallhaven:ID:cx:cy`` recipe
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MANIFEST_CANDIDATES = (
+    HERE.parents[2] / "rice" / ".config" / "rice" / "walls.manifest",
+    Path.home() / ".config" / "rice" / "walls.manifest",
+)
+
+
+def manifest_path() -> Path:
+    for path in MANIFEST_CANDIDATES:
+        if path.is_file():
+            return path
+    raise SystemExit("rice-walls: walls.manifest not found")
+
+
+def read_manifest(path: Path) -> list[dict[str, str]]:
+    entries = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        rel, size, recipe, source = (line.split("\t") + ["-", "-", "-"])[:4]
+        entries.append({"rel": rel, "size": size, "recipe": recipe, "source": source})
+    return entries
+
+
+def image_size(path: Path) -> str | None:
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    with Image.open(path) as image:
+        return f"{image.size[0]}x{image.size[1]}"
+
+
+def fetch(entry: dict[str, str], target: Path) -> str | None:
+    """Download and 16:9-crop a Wallhaven image; return an error message or None."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return "Pillow is required to fetch"
+    _, wid, cx, cy = entry["recipe"].split(":")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    for ext in ("jpg", "png"):
+        tmp = target.with_suffix(f".download.{ext}")
+        url = f"https://w.wallhaven.cc/full/{wid[:2]}/wallhaven-{wid}.{ext}"
+        result = subprocess.run(["curl", "-fsSL", "-m", "300", "-o", str(tmp), url])
+        if result.returncode != 0:
+            continue
+        try:
+            with Image.open(tmp) as source:
+                image = source.convert("RGB")
+        except OSError:
+            continue
+        finally:
+            tmp.unlink(missing_ok=True)
+        width, height = image.size
+        want = 16 / 9
+        new_w, new_h = (round(height * want), height) if width / height > want else (width, round(width / want))
+        left, top = int((width - new_w) * float(cx)), int((height - new_h) * float(cy))
+        image = image.crop((left, top, left + new_w, top + new_h))
+        if new_w > 3840:
+            image = image.resize((3840, 2160), Image.Resampling.LANCZOS)
+        image.save(target, quality=92, optimize=True)
+        return None
+    return f"could not download wallhaven:{wid}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--fetch", action="store_true")
+    parser.add_argument("--theme", action="append")
+    parser.add_argument("--walls-root", type=Path, default=Path.home() / "Pictures" / "walls")
+    parser.add_argument("--manifest", type=Path)
+    args = parser.parse_args(argv)
+
+    entries = read_manifest(args.manifest or manifest_path())
+    if args.theme:
+        entries = [e for e in entries if e["rel"].split("/")[0] in args.theme]
+
+    missing = manual = changed = fetched = failed = 0
+    for entry in entries:
+        target = args.walls_root / entry["rel"]
+        if not target.is_file():
+            if args.fetch and entry["recipe"].startswith("wallhaven:"):
+                error = fetch(entry, target)
+                if error:
+                    failed += 1
+                    print(f"failed   {entry['rel']}: {error}")
+                else:
+                    fetched += 1
+                    print(f"fetched  {entry['rel']}")
+                continue
+            missing += 1
+            if entry["recipe"] == "-":
+                manual += 1
+                print(f"manual   {entry['rel']}  <- {entry['source']}")
+            else:
+                print(f"missing  {entry['rel']}  (run with --fetch)")
+            continue
+        size = image_size(target)
+        if size and size != entry["size"]:
+            changed += 1
+            print(f"changed  {entry['rel']}: {size}, manifest says {entry['size']}")
+
+    print(f"rice-walls: {len(entries)} entries, {missing} missing ({manual} manual), "
+          f"{changed} changed, {fetched} fetched, {failed} failed")
+    return 1 if missing or changed or failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

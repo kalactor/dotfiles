@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Audit static themes against the wallpapers they actually ship with.
+
+Static palettes are validated once against a stored ``effective_background``.
+At runtime the terminal background is the palette background blended with the
+wallpaper, so a palette that passes the stored value can still miss the contrast
+policy on a darker (light mode) or lighter (dark mode) image.  This script
+recomputes the real blend for every wallpaper and reports the result.
+
+usage: rice-theme-audit [--theme NAME ...] [--walls-root DIR] [--fix] [--strict]
+
+  --fix     re-validate each palette against the worst-case wallpaper and
+            rewrite light.env/dark.env (only colours that fail are moved)
+  --strict  treat image warnings (resolution, aspect ratio) as failures
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MIN_WIDTH, MIN_HEIGHT = 2560, 1440
+RATIO_TOLERANCE = 0.02
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def load_contrast():
+    loader = SourceFileLoader("rice_contrast_audit", str(HERE / "rice-contrast"))
+    spec = spec_from_loader(loader.name, loader)
+    module = module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+rc = load_contrast()
+
+
+def theme_root() -> Path:
+    repo = HERE.parents[2] / "rice" / ".config" / "rice" / "themes"
+    return repo if repo.is_dir() else Path.home() / ".config" / "rice" / "themes"
+
+
+def wallpapers(walls_root: Path, theme: str, mode: str) -> list[Path]:
+    folder = walls_root / theme / mode
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+
+
+def image_warnings(path: Path) -> list[str]:
+    try:
+        from PIL import Image
+    except ImportError:
+        return []
+    with Image.open(path) as image:
+        width, height = image.size
+    notes = []
+    if width < MIN_WIDTH or height < MIN_HEIGHT:
+        notes.append(f"{width}x{height} is below {MIN_WIDTH}x{MIN_HEIGHT}")
+    if abs(width / height - 16 / 9) > RATIO_TOLERANCE * (16 / 9):
+        notes.append(f"aspect {width / height:.2f} is not 16:9")
+    return notes
+
+
+def blends(palette: dict[str, str], images: list[Path], opacity: float) -> list[tuple[Path, str]]:
+    out = []
+    for image in images:
+        sample = rc.sample_wallpaper(image)
+        if sample is None:
+            continue
+        out.append((image, rc.effective_background(palette["background"], sample, opacity)))
+    return out
+
+
+def worst_case(palette: dict[str, str], blended: list[tuple[Path, str]]) -> str:
+    """Darkest blend for light palettes, lightest for dark palettes."""
+    light = rc.rel_lum(palette["background"]) > 0.4
+    pick = min if light else max
+    return pick((eff for _, eff in blended), key=rc.rel_lum)
+
+
+def leading_comments(path: Path) -> list[str]:
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            break
+        lines.append(line)
+    return lines
+
+
+# compute_palette() derives these as it would for a wallpaper palette (selection
+# follows the accent, text on fills follows the background).  Static themes pick
+# them by hand, so keep the stored value whenever it still passes the policy.
+CURATED_GROUPS = (
+    ("selection_bg", "selection_fg"),
+    ("accent_fg",),
+    ("accent_alt_fg",),
+    ("danger_fg",),
+    ("success_fg",),
+    ("warning_fg",),
+    ("info_fg",),
+    ("muted",),
+    ("border",),
+)
+
+
+def keep_curated(original: dict[str, str], new: dict[str, str], eff: str) -> None:
+    baseline = len(rc.check_palette(new, eff))
+    for group in CURATED_GROUPS:
+        if not all(key in original and key in new for key in group):
+            continue
+        trial = dict(new)
+        trial.update({key: original[key] for key in group})
+        if len(rc.check_palette(trial, eff)) <= baseline:
+            new.update({key: original[key] for key in group})
+
+
+def rewrite(path: Path, palette: dict[str, str], eff: str, mode: str) -> dict[str, tuple[str, str]]:
+    new = rc.compute_palette(dict(palette), None, eff, None, mode)
+    new.pop("accent_source", None)
+    new.pop("accent_alt_source", None)
+    keep_curated(palette, new, eff)
+    changed = {
+        key: (palette[key], new[key])
+        for key in new
+        if key in palette and palette[key] != new[key] and key != "effective_background"
+    }
+    if changed or palette.get("effective_background") != eff:
+        body = rc.palette_text(new, trusted=True).split("\n", 2)[2]
+        rc.write_text_atomic(path, "\n".join(leading_comments(path)) + "\n" + body)
+    return changed
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--theme", action="append", help="limit to a theme (repeatable)")
+    parser.add_argument("--themes-root", type=Path, default=theme_root())
+    parser.add_argument("--walls-root", type=Path, default=Path.home() / "Pictures" / "walls")
+    parser.add_argument("--opacity", type=float, help="terminal opacity stack (default: kitty x Hyprland)")
+    parser.add_argument("--fix", action="store_true", help="rewrite palettes against the worst-case wallpaper")
+    parser.add_argument("--strict", action="store_true", help="fail on image warnings too")
+    parser.add_argument("--quiet", action="store_true", help="only print problems")
+    args = parser.parse_args(argv)
+
+    opacity = args.opacity if args.opacity is not None else rc.kitty_opacity() * rc.hypr_opacity()
+    names = sorted(p.name for p in args.themes_root.iterdir() if (p / "theme.conf").is_file())
+    if args.theme:
+        unknown = sorted(set(args.theme) - set(names))
+        if unknown:
+            print(f"rice-theme-audit: unknown theme(s): {', '.join(unknown)}", file=sys.stderr)
+            return 2
+        names = [n for n in names if n in args.theme]
+
+    failures = warnings = 0
+    for name in names:
+        for mode in ("light", "dark"):
+            env = args.themes_root / name / f"{mode}.env"
+            palette = rc.read_palette(env)
+            images = wallpapers(args.walls_root, name, mode)
+            if not images:
+                print(f"{name:18}{mode:6} no wallpapers found; skipped")
+                continue
+            for image in images:
+                for note in image_warnings(image):
+                    warnings += 1
+                    print(f"{name:18}{mode:6} warn  {image.name}: {note}")
+            blended = blends(palette, images, opacity)
+            if not blended:
+                continue
+            if args.fix:
+                eff = worst_case(palette, blended)
+                changed = rewrite(env, palette, eff, mode)
+                palette = rc.read_palette(env)
+                print(f"{name:18}{mode:6} fixed against {eff}: {len(changed)} colour(s) moved")
+                for key, (before, after) in changed.items():
+                    print(f"    {key}: {before} -> {after}")
+            bad = 0
+            for image, eff in blended:
+                for message in rc.check_palette(palette, eff):
+                    bad += 1
+                    print(f"{name:18}{mode:6} FAIL  {image.name}: {message}")
+            failures += bad
+            if not bad and not args.quiet:
+                print(f"{name:18}{mode:6} ok    {len(blended)} wallpaper(s)")
+    print(f"rice-theme-audit: {failures} failure(s), {warnings} warning(s)")
+    return 1 if failures or (args.strict and warnings) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
