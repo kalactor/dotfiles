@@ -27,6 +27,7 @@
         "network",
         "custom/seed4",
         "cpu",
+        "custom/memory",
         "bluetooth",
         "custom/recorder",
         "idle_inhibitor",
@@ -63,6 +64,9 @@
         },
         "cpu": {
           "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>CPU  </span>{usage}%"
+        },
+        "custom/memory": {
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>RAM  </span>{percentage}%"
         },
         "bluetooth": {
           "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>{num_connections}",

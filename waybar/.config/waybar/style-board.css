@@ -114,6 +114,7 @@ window#waybar {
 #waybar #network,
 #waybar #custom-seed4,
 #waybar #cpu,
+#waybar #custom-memory,
 #waybar #bluetooth,
 #waybar #custom-recorder,
 #waybar #idle_inhibitor,
@@ -180,6 +181,14 @@ window#waybar {
 }
 
 #waybar #cpu.critical {
+    color: #e06a55;
+}
+
+#waybar #custom-memory.warning {
+    color: #d8b36a;
+}
+
+#waybar #custom-memory.critical {
     color: #e06a55;
 }
 

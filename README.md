@@ -138,6 +138,17 @@ in those windows. Clicking the module focuses that browser and sends `Ctrl+J`
 with `wtype`, which is in `pkglists/native.txt`; without it the bar falls back
 to launching the browser's downloads URL.
 
+### RAM in the bar
+
+The `custom/memory` module sits next to the CPU icon and refreshes every
+second. It prints `󰍛 43%`; hovering expands a full breakdown — used, available
+and total memory, page cache, buffers, shared memory, swap and the three
+largest resident processes. The label turns amber from 70% and red from 90%,
+using the same warning palette as the Night Riviera CPU states. Clicking it
+opens btop. `rice-memory` reads `/proc/meminfo` and `/proc/*/statm`; the module
+is part of the default bar, the `board` status cluster and the `island` service
+strip, and is left out of `minimal`.
+
 `system/` is deliberately not stowed; see `system/README.md`.
 
 A minimal fastfetch summary is printed once per kitty window (the `.zshrc` and

@@ -156,6 +156,7 @@ window#waybar {
 #waybar #network,
 #waybar #custom-seed4,
 #waybar #cpu,
+#waybar #custom-memory,
 #waybar #bluetooth,
 #waybar #custom-recorder,
 #waybar #custom-downloads,
@@ -203,6 +204,14 @@ window#waybar {
 
 #waybar #custom-downloads.paused {
     color: @bar_warning;
+}
+
+#waybar #custom-memory.warning {
+    color: @bar_warning;
+}
+
+#waybar #custom-memory.critical {
+    color: @bar_danger;
 }
 
 #waybar #custom-downloads.empty {

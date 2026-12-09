@@ -106,6 +106,7 @@ button:hover {
 #tray,
 #idle_inhibitor,
 #cpu,
+#custom-memory,
 #clock,
 #network,
 #bluetooth,
@@ -331,4 +332,13 @@ tooltip label {
 
 #custom-recorder.recording {
     color: @red;
+}
+
+/* RAM: amber from 70%, red from 90%, matching the board's CPU states. */
+#custom-memory.warning {
+    color: @bar_warning;
+}
+
+#custom-memory.critical {
+    color: @bar_danger;
 }

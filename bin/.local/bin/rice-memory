@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Waybar module: RAM usage with a detailed memory breakdown.
+
+Waybar's built-in ``memory`` module exposes a single percentage.  This module
+keeps the bar label as terse as the CPU indicator, but expands the tooltip into
+a real analysis: used/available/total, page cache, buffers, shared memory,
+swap, and the largest resident processes.  It is polled once a second so short
+spikes are visible.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+MEMINFO = Path("/proc/meminfo")
+PROC = Path("/proc")
+WARNING = 70
+CRITICAL = 90
+TOP_COUNT = 3
+PAGE_SIZE = os.sysconf("SC_PAGE_SIZE")
+
+
+def read_meminfo(path: Path = MEMINFO) -> dict[str, int]:
+    """Return the numeric fields of /proc/meminfo in kibibytes."""
+    values: dict[str, int] = {}
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return values
+    for line in lines:
+        name, separator, rest = line.partition(":")
+        if not separator:
+            continue
+        fields = rest.split()
+        if not fields:
+            continue
+        try:
+            values[name.strip()] = int(fields[0])
+        except ValueError:
+            continue
+    return values
+
+
+def human(kib: float) -> str:
+    """Format a kibibyte count with the largest unit that stays readable."""
+    kib = max(0.0, float(kib))
+    if kib <= 0:
+        return "0 B"
+    if kib >= 1024 * 1024:
+        return f"{kib / (1024 * 1024):.1f} GiB"
+    if kib >= 1024:
+        return f"{kib / 1024:.0f} MiB"
+    return f"{kib:.0f} KiB"
+
+
+def analyze(meminfo: dict[str, int]) -> dict[str, int]:
+    """Turn raw meminfo values into the numbers shown in the tooltip."""
+    total = int(meminfo.get("MemTotal", 0))
+    free = int(meminfo.get("MemFree", 0))
+    buffers = int(meminfo.get("Buffers", 0))
+    cached = int(meminfo.get("Cached", 0)) + int(meminfo.get("SReclaimable", 0))
+    shared = int(meminfo.get("Shmem", 0))
+    available = int(meminfo.get("MemAvailable", 0))
+    if available <= 0:
+        # Kernels before 3.4 lack MemAvailable.
+        available = free + buffers + cached - shared
+    available = max(0, min(available, total))
+    used = max(0, total - available)
+
+    swap_total = int(meminfo.get("SwapTotal", 0))
+    swap_free = int(meminfo.get("SwapFree", 0))
+    swap_used = max(0, swap_total - swap_free)
+
+    percent = int(used * 100 / total) if total > 0 else 0
+    swap_percent = int(swap_used * 100 / swap_total) if swap_total > 0 else 0
+    return {
+        "total": total,
+        "used": used,
+        "available": available,
+        "buffers": buffers,
+        "cached": cached,
+        "shared": shared,
+        "percent": percent,
+        "swap_total": swap_total,
+        "swap_used": swap_used,
+        "swap_percent": swap_percent,
+    }
+
+
+def state(percent: int) -> str:
+    """Map a percentage to the CSS class Waybar applies to the module."""
+    if percent >= CRITICAL:
+        return "critical"
+    if percent >= WARNING:
+        return "warning"
+    return "normal"
+
+
+def top_processes(
+    limit: int = TOP_COUNT,
+    proc: Path = PROC,
+    page_size: int = PAGE_SIZE,
+) -> list[tuple[int, int, str]]:
+    """Return the largest resident processes as (KiB, pid, name)."""
+    entries: list[tuple[int, int, str]] = []
+    try:
+        pids = [entry for entry in Path(proc).iterdir() if entry.name.isdigit()]
+    except OSError:
+        return []
+    for pid_dir in pids:
+        try:
+            fields = (pid_dir / "statm").read_text(encoding="utf-8").split()
+            rss = int(fields[1]) * page_size // 1024
+        except (OSError, ValueError, IndexError):
+            continue
+        if rss <= 0:
+            continue
+        try:
+            name = (pid_dir / "comm").read_text(encoding="utf-8").strip()
+        except OSError:
+            name = ""
+        entries.append((rss, int(pid_dir.name), name or "?"))
+    entries.sort(reverse=True)
+    return entries[:limit]
+
+
+def render(
+    meminfo: dict[str, int],
+    tops: list[tuple[int, int, str]] | None = None,
+    limit: int = TOP_COUNT,
+) -> dict:
+    """Build the JSON object Waybar's custom module expects."""
+    stats = analyze(meminfo)
+    if stats["total"] <= 0:
+        return {
+            "text": "--",
+            "tooltip": "RAM statistics unavailable",
+            "class": "normal",
+            "percentage": 0,
+        }
+
+    percent = stats["percent"]
+    if tops is None:
+        tops = top_processes(limit)
+
+    lines = [
+        f"{'RAM':<9} {human(stats['used'])} / {human(stats['total'])}  ({percent}%)",
+        f"{'Available':<9} {human(stats['available'])}",
+        f"{'Cache':<9} {human(stats['cached'])}",
+        f"{'Buffers':<9} {human(stats['buffers'])}",
+        f"{'Shared':<9} {human(stats['shared'])}",
+    ]
+    if stats["swap_total"] > 0:
+        lines.append(
+            f"{'Swap':<9} {human(stats['swap_used'])} / "
+            f"{human(stats['swap_total'])}  ({stats['swap_percent']}%)"
+        )
+    else:
+        lines.append(f"{'Swap':<9} off")
+
+    if tops:
+        lines.append("")
+        lines.append("Top resident")
+        width = max(len(human(rss)) for rss, _, _ in tops)
+        for rss, pid, name in tops:
+            lines.append(f"  {human(rss):>{width}}  {name} [{pid}]")
+
+    return {
+        "text": f"{percent}%",
+        "tooltip": "\n".join(lines),
+        "class": state(percent),
+        "percentage": percent,
+    }
+
+
+def main() -> int:
+    print(json.dumps(render(read_meminfo()), separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

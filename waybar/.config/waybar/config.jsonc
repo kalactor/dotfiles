@@ -32,6 +32,7 @@
     "network",
     "custom/seed4",
     "cpu",
+    "custom/memory",
     "bluetooth",
     "custom/updates",
     "custom/recorder",
@@ -155,6 +156,7 @@
       "network",
       "custom/seed4",
       "cpu",
+      "custom/memory",
       "bluetooth",
       "custom/recorder",
       "custom/downloads",
@@ -255,6 +257,17 @@
       "warning": 50,
       "critical": 80
     }
+  },
+
+  // Custom so the tooltip can break out cache, swap and the top processes.
+  // One-second polling matches the clock and catches short memory spikes.
+  "custom/memory": {
+    "exec": "$HOME/.local/bin/rice-memory",
+    "return-type": "json",
+    "interval": 1,
+    "format": "󰍛 {percentage}%",
+    "on-click": "kitty -e btop",
+    "tooltip": true
   },
 
   "clock": {

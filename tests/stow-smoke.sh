@@ -45,6 +45,7 @@ for path in \
     .local/bin/rice-downloads-status \
     .local/bin/rice-downloads-open \
     .local/bin/rice-downloads-install \
+    .local/bin/rice-memory \
     .config/rice/download-extension/background.js \
     .config/rice/download-extension/manifest.chrome.json \
     .config/rice/download-extension/manifest.firefox.json \
@@ -78,6 +79,8 @@ grep -q 'rice-screenshot' "$target/.config/hypr/binds.lua"
 grep -q 'rice-open-clipboard' "$target/.config/hypr/binds.lua"
 grep -q '"custom/notification"' "$target/.config/waybar/config.jsonc"
 grep -q '"custom/password"' "$target/.config/waybar/config.jsonc"
+grep -q '"custom/memory"' "$target/.config/waybar/config.jsonc"
+grep -q '"custom/memory"' "$target/.config/waybar/layouts.json"
 
 # Satty must float, and OCR must stay off the workspace-number row.
 grep -Fq 'com\\.gabm\\.satty' "$target/.config/hypr/rules.lua"
