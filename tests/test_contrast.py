@@ -197,6 +197,7 @@ class PaletteTests(unittest.TestCase):
                 "blue-note",
                 "vermeer",
                 "gruvbox",
+                "yozakura",
                 "zellige",
             }
             <= set(themes)

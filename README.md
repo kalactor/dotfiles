@@ -266,6 +266,7 @@ theme-set phosphor
 theme-set provence
 theme-set marginalia
 theme-set zellige
+theme-set yozakura
 theme-set gruvbox
 theme-set vermeer
 theme-set sumi dark
@@ -383,9 +384,9 @@ Twenty themes ship by default:
   mode is a four-pen chart recorder on cream paper with a tape-grey bar,
   teal accents and a red-pencil selection; dark mode is a phosphor
   oscilloscope screen with graphite glass, green traces and cyan/magenta
-  secondaries. The four wallpapers are photographs of signal instruments — an
-  oscillograph panel, a Tektronix plug-in, green trace patterns and RGB sine
-  waves.
+  secondaries. The four wallpapers are a vintage computer on a sunlit lab
+  desk and white sine-wave traces on teal in light mode, green ASCII on
+  phosphor glass and cyan-magenta light trails in dark mode.
 - **Provence** uses lilac limestone `#F4F0F7`, lavender ink `#1F1A2B`,
   violet `#5A3A9A`, sage `#366745` and honey `#E2B866`. Light mode is a
   sunlit lavender field with a pale lilac bar, a violet accent and a sage
@@ -408,6 +409,15 @@ Twenty themes ship by default:
   lead-white bar, ultramarine accents and an ochre selection; dark mode is
   ultramarine night with warm paper type, a gilt accent and blue secondaries.
   Ochre is fill-only, so text roles use a darkened gilt.
+- **Yozakura** uses blush paper `#FDF2F6`, plum ink `#2A1F3A`, sakura rose
+  `#A32B5F`, sky blue `#245B9C`, lantern amber `#F2A65A` and night-sakura pink
+  `#F08FB4`. Light mode is a clear spring day with a pale blush bar, rose
+  accents, a sky-blue secondary and a pink selection; dark mode is midnight
+  indigo `#0C1022` with warm lilac type, a lantern-amber accent, a pink
+  secondary and cherry-red alerts. The wallpapers are anime-style Japan —
+  blossoms and Mount Fuji, a sakura road and a seaside bookshop by day, a
+  cherry tree under stars, sky lanterns, a blue moon and a lamp-lit road at
+  night.
 - **Zellige** uses sunlit plaster `#F4ECDA`, ink `#241F1A`, cobalt
   `#2A4D8F`, emerald `#1D6B57`, terracotta `#9D3F26` and brass `#B08A3E`.
   Light mode is a plaster riad courtyard with a warm limewash bar, emerald
@@ -455,11 +465,12 @@ each folder's `CREDITS.txt`. The wallpapers live in `~/Pictures/walls/abyssal/{l
 `~/Pictures/walls/provence/{light,dark}`,
 `~/Pictures/walls/redbull/{light,dark}`,
 `~/Pictures/walls/sumi/{light,dark}`,
-`~/Pictures/walls/vermeer/{light,dark}` and
+`~/Pictures/walls/vermeer/{light,dark}`,
+`~/Pictures/walls/yozakura/{light,dark}` and
 `~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
 Abyssal, Alpenglow, Aston, Bauhaus, Blue Note, Blueprint, Dune,
 Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Night Riviera, Phosphor,
-Provence, Sumi, Vermeer and Zellige trees pin `theme-set` and `wall next` order to the
+Provence, Sumi, Vermeer, Yozakura and Zellige trees pin `theme-set` and `wall next` order to the
 intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
 
 ### Bar layouts
