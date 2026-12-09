@@ -335,7 +335,10 @@ Twenty themes ship by default:
   secondaries. Light mode is cream paper with a warm cream bar, an orange
   accent and a mustard selection; dark mode is charcoal with warm cream type,
   an orange accent and a mustard selection. In light mode mustard is
-  fill-only, so text roles use a darkened mustard.
+  fill-only, so text roles use a darkened mustard. The wallpapers are warm
+  and in-palette: red autumn trees in mist and a retro cream-and-orange
+  illustration in light mode, a campfire and a flat solar system on charcoal
+  in dark mode.
 - **Gulf 917** uses Le Mans powder blue `#6E9DB5`, Gulf orange `#E8752B` and
   warm paper `#F4F1EA`. Light mode has a powder-blue-tinted bar, powder-blue
   ink accents, an orange selection and an orange secondary; dark mode moves to a
