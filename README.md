@@ -708,6 +708,14 @@ there; 6–10 on `HDMI-A-1`. Occupied workspaces keep the bar foreground at full
 strength, empty ones are dimmed, the visible one gets a subtle chip, and the
 focused one uses the theme selection colours.
 
+### Android emulator
+
+The Android emulator is matched by its `Emulator` window class. The phone
+window and its transient settings/toolbar panel stay floating above the tiled
+app, and opening them does not take focus from the main window. The phone
+parks against the right edge with a 60px strip for the panel; the emulator
+keeps the panel attached when the phone is moved or resized.
+
 ### Screenshots and OCR
 
 `rice-screenshot` saves to `~/Pictures/Screenshots` (override with

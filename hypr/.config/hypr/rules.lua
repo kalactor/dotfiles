@@ -126,6 +126,25 @@ hl.window_rule({
     opacity = "1.0 override 1.0 override",
 })
 
+-- Android emulator: both the phone window and its transient side panel stay
+-- floating above the tiled app.  Neither takes focus on open, so launching the
+-- emulator does not interrupt whatever the user is typing in the main app.
+-- The panel is owned by the emulator, which keeps it attached when the phone
+-- window is moved or resized; only the phone window gets an opening position.
+hl.window_rule({
+    name = "android-emulator",
+    match = { class = "Emulator" },
+    float = true,
+    no_initial_focus = true,
+})
+
+hl.window_rule({
+    name = "android-emulator-phone",
+    match = { class = "Emulator", title = "Android Emulator.*" },
+    -- Leave a 60px strip on the right: 54px panel + 4px gap + 2px margin.
+    move = "(monitor_w-window_w-60) 46",
+})
+
 ---------------------
 ---- Tagged rules ----
 ---------------------
