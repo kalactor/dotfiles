@@ -100,6 +100,12 @@ esac
 root=$(theme_conf_value "$theme" wallpaper_root 2>/dev/null || true)
 [ -n "$root" ] || die "theme has no wallpaper_root: $theme"
 root=$(expand_path "$root")
+# Install both bundled defaults before the first switch, including the one
+# that rice-mode will need at the next sunrise or sunset.
+if [ -d "$THEMES/$theme/wallpapers" ]; then
+    "$HOME/.local/bin/rice-walls" --install-bundled --theme "$theme" \
+        || die "could not restore wallpapers for $theme"
+fi
 [ -d "$root/$mode" ] || die "theme wallpaper directory missing: $root/$mode"
 
 wallpaper=$(pick_wall "$mode" "$root") || die "no wallpapers in $root/$mode"

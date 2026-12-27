@@ -1,5 +1,6 @@
 # Wallpaper manifest: path<TAB>size<TAB>recipe<TAB>source
 # recipe 'wallhaven:ID:cx:cy' is fetched and 16:9-cropped by `rice-walls --fetch`;
+# 'bundled' copies original artwork from themes/<name>/wallpapers/<mode>/.
 # '-' means the image came from a source that needs a manual download (see CREDITS.txt).
 # Sizes are the shipped dimensions; `rice-walls --check` reports anything missing or resized.
 abyssal/light/01-abyssal-shore.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Beach_Life_(Unsplash).jpg
@@ -42,6 +43,8 @@ karesansui/light/01-karesansui-raked.jpg	3840x2160	-	https://unsplash.com/photos
 karesansui/light/02-karesansui-veranda.jpg	2560x1440	wallhaven:g8x5xe:0.5:0.5	https://wallhaven.cc/w/g8x5xe
 karesansui/dark/01-karesansui-shrine.jpg	3840x2160	-	https://unsplash.com/photos/japanese-shrine-entrance-with-glowing-lanterns-L1QC3g8BbsY
 karesansui/dark/02-karesansui-lantern.jpg	3840x2160	-	https://unsplash.com/photos/a-japanese-style-lantern-glows-in-the-dark-garden-xqiRCHc2rqQ
+lamplight/light/01-lamplight-morning.jpg	2560x1440	bundled	Original artwork for Lamplight
+lamplight/dark/01-lamplight-moonrise.jpg	2560x1440	bundled	Original artwork for Lamplight
 marginalia/light/01-marginalia-reading-room.jpg	3840x2160	wallhaven:9m1358:0.5:0.5	https://wallhaven.cc/w/9m1358
 marginalia/light/02-marginalia-open-book.jpg	3840x2160	-	https://unsplash.com/photos/an-open-book-sitting-on-top-of-a-wooden-table--ge8TGfoSk8
 marginalia/dark/01-marginalia-candle-shelves.jpg	2560x1440	wallhaven:1jwoqv:0.5:0.5	https://wallhaven.cc/w/1jwoqv

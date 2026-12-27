@@ -273,6 +273,7 @@ theme-set blue-note
 theme-set blueprint
 theme-set alpenglow
 theme-set karesansui
+theme-set lamplight
 theme-set phosphor
 theme-set provence
 theme-set marginalia
@@ -295,7 +296,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Twenty themes ship by default:
+Twenty-two themes ship by default.
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -362,6 +363,12 @@ Twenty themes ship by default:
   secondary. The four wallpapers are photographs of Japanese gardens — raked
   gravel and stones, a temple veranda over moss, a shrine entrance at night
   and a stone lantern under leaves.
+- **Lamplight** shows the same alpine boathouse in morning mist and by
+  moonlight. Daytime pairs warm paper with spruce ink and terracotta.
+  At night, amber windows and celadon highlights stand out against deep
+  teal. Both original illustrations come with the theme. Select Lamplight
+  in the picker or run `theme-set lamplight` to install both wallpapers
+  offline and follow your existing light/dark schedule.
 - **Marginalia** uses cream paper `#F6F0E2`, iron-gall ink `#2A2118`,
   oxblood rubric `#7A1F2B`, bottle green `#1F5C4D` and gilt tooling
   `#B08A3E`. Light mode is a reading room page with a tape-grey bar, a green
@@ -454,7 +461,8 @@ rice-walls --check                # are all manifest wallpapers present?
 rice-walls --fetch                # re-download the ones with a recipe
 ```
 
-Wallpapers are not in the repository. `rice/.config/rice/walls.manifest`
+Lamplight bundles its artwork in `themes/lamplight/wallpapers/`. Other
+themes use external images. `rice/.config/rice/walls.manifest`
 lists every expected image, its size and, for images fetched from Wallhaven,
 the id and crop that `rice-walls --fetch` uses to rebuild it. Images from
 Wikimedia, Unsplash or team press sites are marked `manual`; their URLs are in
@@ -468,6 +476,7 @@ each folder's `CREDITS.txt`. The wallpapers live in `~/Pictures/walls/abyssal/{l
 `~/Pictures/walls/gruvbox/{light,dark}`,
 `~/Pictures/walls/gulf/{light,dark}`,
 `~/Pictures/walls/karesansui/{light,dark}`,
+`~/Pictures/walls/lamplight/{light,dark}`,
 `~/Pictures/walls/marginalia/{light,dark}`,
 `~/Pictures/walls/mclaren/{light,dark}`,
 `~/Pictures/walls/mercedes/{light,dark}`,

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Check or restore the wallpapers that static themes expect.
 
-usage: rice-walls [--check | --fetch] [--theme NAME ...] [--walls-root DIR]
+usage: rice-walls [--check | --fetch | --install-bundled] [--theme NAME ...] [--walls-root DIR]
 
-Wallpapers are not part of the repository.  ``walls.manifest`` lists every image
-a theme expects, its shipped size, and, where possible, a recipe to download and
-crop it again.  Entries without a recipe came from sources that need a manual
-download; their credits URL is printed instead.
+``walls.manifest`` lists expected images, dimensions and restoration recipes.
+Entries without a recipe need a manual download.
 
   --check   (default) report missing files and size mismatches; exit 1 if any
-  --fetch   download missing images that have a ``wallhaven:ID:cx:cy`` recipe
+  --fetch   restore missing images from bundled artwork or Wallhaven
+  --install-bundled   copy missing bundled images only, without network access
 """
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -51,8 +51,19 @@ def image_size(path: Path) -> str | None:
         return f"{image.size[0]}x{image.size[1]}"
 
 
-def fetch(entry: dict[str, str], target: Path) -> str | None:
-    """Download and 16:9-crop a Wallhaven image; return an error message or None."""
+def fetch(entry: dict[str, str], target: Path, manifest: Path) -> str | None:
+    """Restore a bundled image or download and crop a Wallhaven image."""
+    if entry["recipe"] == "bundled":
+        theme, mode, name = entry["rel"].split("/")
+        source = manifest.parent / "themes" / theme / "wallpapers" / mode / name
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with source.open("rb") as src, target.open("xb") as dest:
+                shutil.copyfileobj(src, dest)
+        except OSError as error:
+            return str(error)
+        return None
+
     try:
         from PIL import Image
     except ImportError:
@@ -89,21 +100,26 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--fetch", action="store_true")
+    mode.add_argument("--install-bundled", action="store_true")
     parser.add_argument("--theme", action="append")
     parser.add_argument("--walls-root", type=Path, default=Path.home() / "Pictures" / "walls")
     parser.add_argument("--manifest", type=Path)
     args = parser.parse_args(argv)
 
-    entries = read_manifest(args.manifest or manifest_path())
+    manifest = args.manifest or manifest_path()
+    entries = read_manifest(manifest)
     if args.theme:
         entries = [e for e in entries if e["rel"].split("/")[0] in args.theme]
 
     missing = manual = changed = fetched = failed = 0
     for entry in entries:
         target = args.walls_root / entry["rel"]
+        if args.install_bundled and (entry["recipe"] != "bundled" or target.is_file()):
+            continue
         if not target.is_file():
-            if args.fetch and entry["recipe"].startswith("wallhaven:"):
-                error = fetch(entry, target)
+            restorable = entry["recipe"] == "bundled" or entry["recipe"].startswith("wallhaven:")
+            if (args.fetch or args.install_bundled) and restorable:
+                error = fetch(entry, target, manifest)
                 if error:
                     failed += 1
                     print(f"failed   {entry['rel']}: {error}")

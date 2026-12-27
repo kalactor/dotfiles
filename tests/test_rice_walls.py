@@ -50,7 +50,7 @@ class ManifestTests(unittest.TestCase):
             self.assertIn(mode, ("light", "dark"))
             self.assertRegex(entry["size"], r"^\d+x\d+$", entry["rel"])
             self.assertTrue(
-                entry["recipe"] == "-" or entry["recipe"].startswith("wallhaven:"), entry["rel"]
+                entry["recipe"] in ("-", "bundled") or entry["recipe"].startswith("wallhaven:"), entry["rel"]
             )
 
     def test_every_theme_has_light_and_dark_wallpapers(self):
@@ -75,6 +75,24 @@ class CheckTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.walls = load_script("rice-walls")
+
+    def test_lamplight_restores_both_modes_offline_and_keeps_existing_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = ["--manifest", str(MANIFEST), "--walls-root", str(root), "--theme", "lamplight"]
+            status, text = run(self.walls, "--install-bundled", *args)
+            self.assertEqual(status, 0, text)
+            self.assertIn("2 fetched", text)
+            status, text = run(self.walls, "--check", *args)
+            self.assertEqual(status, 0, text)
+            day = root / "lamplight/light/01-lamplight-morning.jpg"
+            (root / "lamplight/dark/01-lamplight-moonrise.jpg").unlink()
+            Image.new("RGB", (2560, 1440), "red").save(day)
+            before = day.read_bytes()
+            status, text = run(self.walls, "--fetch", *args)
+            self.assertEqual(status, 0, text)
+            self.assertIn("1 fetched", text)
+            self.assertEqual(day.read_bytes(), before)
 
     def write_manifest(self, root: Path, size: str) -> Path:
         path = root / "walls.manifest"
