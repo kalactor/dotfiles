@@ -50,7 +50,7 @@ def thumbnail(path, width):
 def matching(rows, query):
     """Prefer theme names over matches buried in wallpaper descriptions."""
     words = query.casefold().split()
-    for fields in (2, 3):
+    for fields in (2, 4):
         matches = [i for i, row in enumerate(rows)
                    if all(word in " ".join(row[:fields]).casefold() for word in words)]
         if matches:
@@ -130,12 +130,13 @@ class Picker:
         self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         side.add(self.scroll)
         self.list = Gtk.ListBox(activate_on_single_click=False)
+        self.list.set_header_func(self.header)
         self.scroll.add(self.list)
         empty = label("No matching themes", "hint")
         empty.show()
         self.list.set_placeholder(empty)
         selected = 0
-        for i, (name, slug, _) in enumerate(rows):
+        for i, (name, slug, _, group) in enumerate(rows):
             directory = ROOT / "themes" / slug
             pair = [read_conf(directory / f"{mode}.env") for mode in MODES]
             self.palettes.append(pair)
@@ -182,6 +183,8 @@ class Picker:
             group.add(bar)
             palette.add(group)
         content.add(palette)
+        self.profile = label(name="profile")
+        content.add(self.profile)
         footer = Gtk.Box(name="footer")
         footer.add(label("↑ ↓   Browse       ← →   Compare       Esc   Close", "hint"))
         self.apply = Gtk.Button(label="Apply theme  ↵", name="apply")
@@ -195,6 +198,15 @@ class Picker:
         self.initial = selected
         self.filter(self.search)
         self.compare(0.5)
+
+    def header(self, row, previous):
+        group = self.rows[row.get_index()][3]
+        if previous and self.rows[previous.get_index()][3] == group:
+            row.set_header(None)
+        else:
+            heading = label(group.upper(), "group")
+            heading.show()
+            row.set_header(heading)
 
     def close(self, *_):
         if self.pending:
@@ -247,7 +259,15 @@ class Picker:
     def select(self, _, row):
         if not row:
             return
-        name, slug, description = self.rows[row.get_index()]
+        name, slug, description, group = self.rows[row.get_index()]
+        conf = self.read_conf(ROOT / "themes" / slug / "theme.conf")
+        self.profile.set_text(
+            f"Gaps  {conf.get('look_gaps_in', '4')} / {conf.get('look_gaps_out', '8')} px"
+            f"       Corners  {conf.get('look_rounding', '10')} px"
+            f"       Duration  {conf.get('look_anim_scale', '1')}×"
+            f"       Slide  {conf.get('look_slide', '15')}%"
+        )
+        self.profile.set_tooltip_text("Inner and outer gaps, corner radius, animation duration and workspace travel")
         self.title.set_text(name)
         self.title.set_tooltip_text(description)
         self.pair = self.palettes[row.get_index()]
@@ -258,14 +278,13 @@ class Picker:
         self.jobs.clear()
         if self.pending:
             GLib.source_remove(self.pending)
-        self.pending = GLib.timeout_add(35, self.load, row, slug)
+        self.pending = GLib.timeout_add(35, self.load, row, slug, conf)
 
-    def load(self, row, slug):
+    def load(self, row, slug, conf):
         self.pending = None
         rect = row.get_allocation()
         self.scroll.get_vadjustment().clamp_page(rect.y, rect.y + rect.height)
         directory = ROOT / "themes" / slug
-        conf = self.read_conf(directory / "theme.conf")
         width = self.picture.get_allocated_width()
         # Decode large files off the GTK main loop. Fast navigation must never
         # let an old pair of wallpapers replace the current selection.
@@ -346,7 +365,7 @@ def pick(rows, active, read_conf):
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
     display = Gdk.Display.get_default()
     screens = [display.get_monitor(i).get_geometry() for i in range(display.get_n_monitors())]
-    width = min(720, min(s.width-380 for s in screens), min((s.height-296)*16//9 for s in screens))
+    width = min(720, min(s.width-380 for s in screens), min((s.height-330)*16//9 for s in screens))
     if width < 560:
         raise RuntimeError("Display too small for comparison")
     picker = Picker(rows, active, read_conf, width)

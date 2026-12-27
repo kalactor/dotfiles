@@ -98,6 +98,14 @@ class ThemeAuditTests(unittest.TestCase):
         status, text = run(self.audit, "--theme", "no-such-theme")
         self.assertEqual(status, 2, text)
 
+    def test_audit_uses_lower_window_opacity_for_each_theme(self):
+        for directory in THEMES.glob("*/theme.conf"):
+            values = dict(line.split("=", 1) for line in directory.read_text().splitlines() if "=" in line)
+            active = float(values["look_active_opacity"])
+            inactive = float(values["look_inactive_opacity"])
+            self.assertTrue(0 < inactive <= active <= 1)
+            self.assertAlmostEqual(self.audit.theme_opacity(directory), self.rc.kitty_opacity() * inactive)
+
     def test_shipped_wallpapers_pass_when_present(self):
         walls = Path.home() / "Pictures" / "walls"
         if not walls.is_dir():

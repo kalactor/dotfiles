@@ -68,6 +68,18 @@ class ManifestTests(unittest.TestCase):
             for key in ("default_light", "default_dark"):
                 rel = conf[key].replace("~/Pictures/walls/", "")
                 self.assertIn(rel, listed, f"{theme} {key} is not in walls.manifest")
+                self.assertTrue(Path(rel).name.startswith("01-"), rel)
+
+    def test_all_bundled_art_is_present_and_matches_the_manifest(self):
+        bundled = [entry for entry in self.entries if entry["recipe"] == "bundled"]
+        self.assertEqual({entry["rel"].split("/")[0] for entry in bundled},
+                         {"lamplight", "phosphor", "karesansui"})
+        for entry in bundled:
+            theme, mode, name = entry["rel"].split("/")
+            source = THEMES / theme / "wallpapers" / mode / name
+            self.assertTrue(source.is_file(), entry["rel"])
+            if Image is not None:
+                self.assertEqual(self.walls.image_size(source), entry["size"])
 
 
 @unittest.skipIf(Image is None, "Pillow is required")

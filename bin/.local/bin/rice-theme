@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -24,11 +25,23 @@ def read_conf(path: Path) -> dict[str, str]:
     return data
 
 
-def themes() -> list[tuple[str, str, str]]:
-    rows: list[tuple[str, str, str]] = []
+def themes() -> list[tuple[str, str, str, str]]:
+    rows = []
     if not THEMES.is_dir():
         return rows
-    for directory in sorted(THEMES.iterdir()):
+    try:
+        groups = json.loads((THEMES.parent / "theme-groups.json").read_text())
+    except (OSError, json.JSONDecodeError):
+        groups = {}
+    # Discover unlisted personal themes too. Headers never count as choices.
+    ordered = {}
+    for group, slugs in groups.items():
+        for slug in slugs:
+            ordered.setdefault(slug, group)
+    for slug in sorted(p.name for p in THEMES.iterdir() if p.is_dir()):
+        ordered.setdefault(slug, "Other")
+    for slug, group in ordered.items():
+        directory = THEMES / slug
         conf = directory / "theme.conf"
         if not conf.is_file():
             continue
@@ -38,6 +51,7 @@ def themes() -> list[tuple[str, str, str]]:
                 data.get("name", directory.name),
                 directory.name,
                 data.get("description", ""),
+                group,
             )
         )
     return rows
@@ -80,12 +94,17 @@ def main() -> int:
         print(f"rice-theme: no themes in {THEMES}", file=sys.stderr)
         return 1
 
+    if "--tsv" in sys.argv[1:]:
+        for row in rows:
+            print(*row[:3], sep="\t")
+        return 0
+
     active = current_theme()
     labels = []
-    for name, directory, description in rows:
+    for name, directory, description, group in rows:
         marker = "● " if directory == active else "  "
         suffix = f"  ·  {description}" if description else ""
-        labels.append(f"{marker}{name}{suffix}")
+        labels.append(f"{marker}{name}  ·  {group}{suffix}")
     text = "\n".join(labels)
 
     if "--list" in sys.argv[1:]:

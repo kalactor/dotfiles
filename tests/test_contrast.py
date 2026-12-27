@@ -185,20 +185,19 @@ class PaletteTests(unittest.TestCase):
                 "blueprint",
                 "karesansui",
                 "gulf",
+                "lamplight",
+                "mclaren",
+                "redbull",
                 "marginalia",
-                "mercedes",
                 "night-riviera",
                 "phosphor",
                 "provence",
                 "sumi",
                 "dune",
-                "aston-martin",
                 "bauhaus",
-                "blue-note",
                 "vermeer",
                 "gruvbox",
                 "yozakura",
-                "zellige",
             }
             <= set(themes)
         )

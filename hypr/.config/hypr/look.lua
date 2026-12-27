@@ -18,7 +18,7 @@ if home then
 end
 
 for _, key in ipairs({
-    "gaps_in", "gaps_out", "border_size", "rounding",
+    "gaps_in", "gaps_out", "single_window_gaps_out", "border_size", "rounding",
     "active_opacity", "inactive_opacity", "shadow_range", "blur_size",
 }) do
     local value = tonumber(look[key])
@@ -26,6 +26,10 @@ for _, key in ipairs({
 end
 
 local anim_scale = tonumber(look.anim_scale) or 1.0
+local popin = tonumber(look.popin) or 82
+local slide = tonumber(look.slide) or 15
+local workspace_style = "slidefade " .. slide .. "%"
+local special_style = "slidefadevert " .. slide .. "%"
 
 hl.config({
     general = {
@@ -110,28 +114,28 @@ hl.curve("easeOutExpo",    { type = "bezier", points = { { 0.16, 1 },    { 0.3, 
 hl.curve("easy",           { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
 
 hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default" })
-hl.animation({ leaf = "border",        enabled = true, speed = 5.4,  bezier = "easeOutQuint" })
+hl.animation({ leaf = "border",        enabled = true, speed = 5.4 * anim_scale,  bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows",       enabled = true, speed = 4.5,  spring = "easy" })
-hl.animation({ leaf = "windowsIn",     enabled = true, speed = 3.2 * anim_scale,  bezier = "md3_decel", style = "popin 82%" })
-hl.animation({ leaf = "windowsOut",    enabled = true, speed = 2.2 * anim_scale,  bezier = "md3_accel", style = "popin 90%" })
-hl.animation({ leaf = "windowsMove",   enabled = true, speed = 2.6,  spring = "easy" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 3.2 * anim_scale,  bezier = "md3_decel", style = "popin " .. popin .. "%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 2.2 * anim_scale,  bezier = "md3_accel", style = "popin " .. math.min(98, popin + 8) .. "%" })
+hl.animation({ leaf = "windowsMove",   enabled = true, speed = 2.6 * anim_scale,  spring = "easy" })
 hl.animation({ leaf = "fadeIn",        enabled = true, speed = 2.2 * anim_scale,  bezier = "md3_decel" })
 hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.8 * anim_scale,  bezier = "md3_accel" })
 hl.animation({ leaf = "fade",          enabled = true, speed = 2.8 * anim_scale,  bezier = "md3_decel" })
 hl.animation({ leaf = "layers",        enabled = true, speed = 3.2,  bezier = "menu_decel" })
 hl.animation({ leaf = "layersIn",      enabled = true, speed = 2.8 * anim_scale,  bezier = "menu_decel", style = "fade" })
 hl.animation({ leaf = "layersOut",     enabled = true, speed = 2.0 * anim_scale,  bezier = "menu_accel", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 2.2,  bezier = "menu_decel" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.8,  bezier = "menu_accel" })
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 4.0 * anim_scale,  bezier = "menu_decel", style = "slidefade 15%" })
-hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 3.2 * anim_scale,  bezier = "menu_decel", style = "slidefade 15%" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.8 * anim_scale,  bezier = "menu_accel", style = "slidefade 15%" })
-hl.animation({ leaf = "specialWorkspace",    enabled = true, speed = 3.2, bezier = "md3_decel", style = "slidefadevert 15%" })
-hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 2.8, bezier = "md3_decel", style = "slidefadevert 15%" })
-hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2.4, bezier = "md3_accel", style = "slidefadevert 15%" })
-hl.animation({ leaf = "fadePopups",    enabled = true, speed = 2.2,  bezier = "md3_decel" })
-hl.animation({ leaf = "fadePopupsIn",  enabled = true, speed = 2.0,  bezier = "md3_decel" })
-hl.animation({ leaf = "fadePopupsOut", enabled = true, speed = 1.6,  bezier = "md3_accel" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 2.2 * anim_scale,  bezier = "menu_decel" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.8 * anim_scale,  bezier = "menu_accel" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 4.0 * anim_scale,  bezier = "menu_decel", style = workspace_style })
+hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 3.2 * anim_scale,  bezier = "menu_decel", style = workspace_style })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.8 * anim_scale,  bezier = "menu_accel", style = workspace_style })
+hl.animation({ leaf = "specialWorkspace",    enabled = true, speed = 3.2 * anim_scale, bezier = "md3_decel", style = special_style })
+hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 2.8 * anim_scale, bezier = "md3_decel", style = special_style })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2.4 * anim_scale, bezier = "md3_accel", style = special_style })
+hl.animation({ leaf = "fadePopups",    enabled = true, speed = 2.2 * anim_scale,  bezier = "md3_decel" })
+hl.animation({ leaf = "fadePopupsIn",  enabled = true, speed = 2.0 * anim_scale,  bezier = "md3_decel" })
+hl.animation({ leaf = "fadePopupsOut", enabled = true, speed = 1.6 * anim_scale,  bezier = "md3_accel" })
 hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick" })
 
 hl.config({

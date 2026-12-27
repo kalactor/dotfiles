@@ -84,11 +84,21 @@ list_walls() {
 }
 
 choose_wall() {
-    local mode="$1" saved="$CACHE/wallpaper-$mode" file="" root
+    local mode="$1" saved="$CACHE/wallpaper-$mode" file="" root default
     root=$(mode_root "$mode")
     if [ -f "$saved" ]; then
         file=$(<"$saved")
         if [ -n "$file" ] && [ -f "$file" ] && [[ "$file" == "$root/"* ]]; then
+            printf '%s\n' "$file"
+            return 0
+        fi
+    fi
+
+    # At the first sunrise/sunset for a theme, use its other curated default.
+    # A saved choice within this theme always wins on later transitions.
+    if [ "$(theme_engine)" = static ] && default=$(theme_conf_value "$(theme_name)" "default_$mode"); then
+        file=$(expand_path "$default")
+        if [[ "$file" == "$root/"* && -f "$file" ]]; then
             printf '%s\n' "$file"
             return 0
         fi

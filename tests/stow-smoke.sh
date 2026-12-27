@@ -53,6 +53,7 @@ for path in \
     .local/bin/rice-theme \
     .config/rice/theme_picker.py \
     .config/rice/theme_picker.css \
+    .config/rice/theme-groups.json \
     .local/bin/passgen-waybar \
     .local/share/rice/telegram-base.tdesktop-palette \
     .config/systemd/user/rice-sun.timer \

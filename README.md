@@ -262,6 +262,21 @@ The strips below show each palette. **Light**, **Split** and **Dark** only
 change the preview. Enter or **Apply theme** keeps your current light/dark
 schedule. Escape closes the picker without applying anything.
 
+The picker groups the 18 themes using `~/.config/rice/theme-groups.json`.
+Search by group, theme name or description. Personal themes outside the
+group list appear under **Other**. Below the two palettes, the preview
+shows the selected theme’s gaps, corner radius, animation duration and
+workspace travel.
+
+| Group | Themes in picker order |
+|---|---|
+| Daily drivers | Lamplight, Gruvbox, Night Riviera |
+| Technical | Phosphor, Blueprint, Marginalia |
+| Nature | Abyssal, Alpenglow, Dune, Provence |
+| Japanese | Karesansui, Sumi, Yozakura |
+| Art & design | Bauhaus, Vermeer |
+| Motorsport | Gulf 917, McLaren F1, Red Bull Racing |
+
 The visual picker uses `gtk3`, `gtk-layer-shell`, `python-gobject` and
 `python-cairo`. On smaller displays or when these are unavailable, it falls
 back to the text picker. Run `rice-theme --rofi` to open that picker directly.
@@ -269,30 +284,10 @@ back to the text picker. Run `rice-theme --rofi` to open that picker directly.
 Apply a theme from the terminal with `theme-set`.
 
 ```bash
-theme-set abyssal
-theme-set gulf
-theme-set mclaren
-theme-set mercedes
-theme-set night-riviera
-theme-set redbull
-theme-set sumi
-theme-set dune
-theme-set aston-martin
-theme-set bauhaus
-theme-set blue-note
-theme-set blueprint
-theme-set alpenglow
-theme-set karesansui
-theme-set lamplight
-theme-set phosphor
-theme-set provence
-theme-set marginalia
-theme-set zellige
-theme-set yozakura
-theme-set gruvbox
-theme-set vermeer
-theme-set sumi dark
 rice-theme --list
+theme-set --list                 # tab-separated names, slugs and descriptions
+theme-set gruvbox                # use the current mode
+theme-set sumi dark              # explicitly choose dark
 ```
 
 Static palettes are pre-validated with `rice-contrast --check`. Switching a
@@ -306,7 +301,7 @@ Return to wallpaper-derived colours with an explicit engine override:
 RICE_THEME_ENGINE=hellwal wall next
 ```
 
-Twenty-two themes ship by default.
+#### Theme notes
 
 - **Abyssal** uses ink water `#060A12`, sea-foam `#D9E8E6`, bioluminescent
   cyan `#57E6D9`, jellyfish coral `#FF6B81` and violet `#C792EA`. Dark mode
@@ -324,23 +319,12 @@ Twenty-two themes ship by default.
   are alpine
   photographs — first light on a snow massif, a blue glacier wall, a full moon
   over a snowy peak and aurora over ridgelines.
-- **Aston Martini** uses British racing green `#1F5C43`/`#10231B`, ivory
-  `#F3F1E6` and lime `#A3BE12`/`#C6E82E`. Light mode is ivory with a light
-  sage bar, BRG accents and a lime selection; dark mode is emerald night with
-  lime accents, mint highlights and a lime selection. Text roles use darkened
-  olive, since lime is a fill colour only. The dark wallpapers are an onboard
-  AMR night lap and a Vulcan on a floodlit track.
 - **Bauhaus** uses paper `#F2EFE6`, ink `#111111`, vermilion `#A8261D`,
   ultramarine `#1F4E9C` and mustard `#E3B23C`. Light mode is paper with a
   light blush bar, vermilion accents and a mustard selection; dark mode is
   charcoal with mustard as the accent and selection plus vermilion and
   ultramarine secondaries. Mustard is fill-only, so text roles use a darkened
   mustard.
-- **Blue Note** uses midnight `#0E1B2A`/`#0B1420`, cream `#EFE6D2`, burnt
-  orange `#D2601A` and muted teal `#2F6F6A`. Light mode is cream paper with a
-  light peach bar, midnight-blue accents, a burnt-orange secondary and an
-  orange selection; dark mode is navy night with cream type, orange accents
-  and a teal highlight.
 - **Blueprint** uses drafting paper `#F1F6FA`, Prussian ink `#12324F`,
   construction cyan `#0B5FA5` and red-pencil markup `#B23A48`. Light mode is
   a pale drawing sheet with a blue-grey bar, ink-blue accents and a red
@@ -370,9 +354,8 @@ Twenty-two themes ship by default.
   `#7E8272`, moss `#3F6B4A` and clay `#80513C`. Light mode is a raked-sand
   garden with a limewash bar, a moss accent and a slate selection; dark mode
   is a moonlit garden with warm paper type, a sage accent and a sand
-  secondary. The four wallpapers are photographs of Japanese gardens — raked
-  gravel and stones, a temple veranda over moss, a shrine entrance at night
-  and a stone lantern under leaves.
+  secondary. The defaults pair raked gravel with a single lantern. Alternate
+  images show mossy stones and a shrine after dark.
 - **Lamplight** shows the same alpine boathouse in morning mist and by
   moonlight. Daytime pairs warm paper with spruce ink and terracotta.
   At night, amber windows and celadon highlights stand out against deep
@@ -390,13 +373,6 @@ Twenty-two themes ship by default.
   surfaces. Light mode uses a pale papaya bar with a carbon selection and
   papaya accents; dark mode flips to a carbon bar with papaya selection and
   chrome highlights.
-- **Mercedes-AMG Petronas** uses brushed silver `#F4F6F7`/`#C8CCCE`, carbon
-  black `#0A0D0E` and Petronas teal `#00A19C`/`#6CD3BF`. Light mode is
-  Silverstone daylight with a silver bar, deep-teal accents and a pale-teal
-  selection; dark mode is Las Vegas night with a carbon bar, Petronas-teal
-  accents and a brushed-silver secondary. The four wallpapers are race
-  photographs — Hamilton and Russell at the 2024 British Grand Prix, plus two
-  floodlit Las Vegas laps.
 - **Night Riviera** uses Paddington cream `#F3EDDE`, iron-gall ink `#1A2430`,
   sleeper navy `#24384F`, signal red `#A8342A` and brass `#C9A25A`. Light
   mode is cream ticket stock with a warm paper bar, navy accents and a
@@ -413,8 +389,8 @@ Twenty-two themes ship by default.
   teal accents and a red-pencil selection; dark mode is a phosphor
   oscilloscope screen with graphite glass, green traces and cyan/magenta
   secondaries. The four wallpapers are a vintage computer on a sunlit lab
-  desk and white sine-wave traces on teal in light mode, green ASCII on
-  phosphor glass and cyan-magenta light trails in dark mode.
+  desk, a green ASCII portrait and two oscilloscope traces on chart paper
+  and CRT glass.
 - **Provence** uses lilac limestone `#F4F0F7`, lavender ink `#1F1A2B`,
   violet `#5A3A9A`, sage `#366745` and honey `#E2B866`. Light mode is a
   sunlit lavender field with a pale lilac bar, a violet accent and a sage
@@ -442,17 +418,8 @@ Twenty-two themes ship by default.
   `#F08FB4`. Light mode is a clear spring day with a pale blush bar, rose
   accents, a sky-blue secondary and a pink selection; dark mode is midnight
   indigo `#0C1022` with warm lilac type, a lantern-amber accent, a pink
-  secondary and cherry-red alerts. The wallpapers are anime-style Japan —
-  blossoms and Mount Fuji, a sakura road and a seaside bookshop by day, a
-  cherry tree under stars, sky lanterns, a blue moon and a lamp-lit road at
-  night.
-- **Zellige** uses sunlit plaster `#F4ECDA`, ink `#241F1A`, cobalt
-  `#2A4D8F`, emerald `#1D6B57`, terracotta `#9D3F26` and brass `#B08A3E`.
-  Light mode is a plaster riad courtyard with a warm limewash bar, emerald
-  accents and a cobalt selection; dark mode is an indigo night with warm
-  plaster type, a pale mint accent and a brass secondary. The four wallpapers
-  are photographs of Moroccan tilework — a zellige star panel, a tiled arch,
-  pierced lanterns and a courtyard at night.
+  secondary and cherry-red alerts. Daytime shows Fuji framed by cherry blossoms, a
+  sakura road or a pink branch. Evening brings night blossoms and lanterns.
 
 All palettes pass the contrast policy, and the test suite globs every
 `theme.conf` directory so a new theme is checked automatically. The stored
@@ -471,37 +438,18 @@ rice-walls --check                # are all manifest wallpapers present?
 rice-walls --fetch                # re-download the ones with a recipe
 ```
 
-Lamplight bundles its artwork in `themes/lamplight/wallpapers/`. Other
-themes use external images. `rice/.config/rice/walls.manifest`
-lists every expected image, its size and, for images fetched from Wallhaven,
-the id and crop that `rice-walls --fetch` uses to rebuild it. Images from
-Wikimedia, Unsplash or team press sites are marked `manual`; their URLs are in
-each folder's `CREDITS.txt`. The wallpapers live in `~/Pictures/walls/abyssal/{light,dark}`,
-`~/Pictures/walls/alpenglow/{light,dark}`,
-`~/Pictures/walls/aston-martin/{light,dark}`,
-`~/Pictures/walls/bauhaus/{light,dark}`,
-`~/Pictures/walls/blue-note/{light,dark}`,
-`~/Pictures/walls/blueprint/{light,dark}`,
-`~/Pictures/walls/dune/{light,dark}`,
-`~/Pictures/walls/gruvbox/{light,dark}`,
-`~/Pictures/walls/gulf/{light,dark}`,
-`~/Pictures/walls/karesansui/{light,dark}`,
-`~/Pictures/walls/lamplight/{light,dark}`,
-`~/Pictures/walls/marginalia/{light,dark}`,
-`~/Pictures/walls/mclaren/{light,dark}`,
-`~/Pictures/walls/mercedes/{light,dark}`,
-`~/Pictures/walls/night-riviera/{light,dark}`,
-`~/Pictures/walls/phosphor/{light,dark}`,
-`~/Pictures/walls/provence/{light,dark}`,
-`~/Pictures/walls/redbull/{light,dark}`,
-`~/Pictures/walls/sumi/{light,dark}`,
-`~/Pictures/walls/vermeer/{light,dark}`,
-`~/Pictures/walls/yozakura/{light,dark}` and
-`~/Pictures/walls/zellige/{light,dark}`. The `01-`/`02-` prefixes in the
-Abyssal, Alpenglow, Aston, Bauhaus, Blue Note, Blueprint, Dune,
-Gruvbox, Gulf, Karesansui, Marginalia, Mercedes, Night Riviera, Phosphor,
-Provence, Sumi, Vermeer, Yozakura and Zellige trees pin `theme-set` and `wall next` order to the
-intended hero first. Photographic wallpapers carry a `CREDITS.txt` beside the images.
+Each theme uses `~/Pictures/walls/<slug>/{light,dark}`. The `01-` image is
+the default in each mode. The first automatic transition uses that default
+unless a wallpaper has already been selected in the same theme and mode.
+The wallpaper picker cycles in filename order.
+
+`rice/.config/rice/walls.manifest` tracks every image, its dimensions and
+its restore recipe. Selecting a theme installs missing bundled artwork
+without network access. Lamplight includes both defaults, Phosphor includes
+the two oscilloscope images and Karesansui includes the moss garden.
+`rice-walls --fetch` can also restore images with Wallhaven recipes.
+Keep personal backups for manual entries, including the McLaren photos.
+Credits for external artwork live alongside each theme’s wallpaper folders.
 
 ### Bar layouts
 
@@ -530,14 +478,21 @@ right-clicking it toggles between the top board and the bottom island. The selec
 config. The island uses this to give VOLUME, NETWORK, VPN and the other
 status modules a shared compact label column.
 
-A static theme can also tune geometry and motion from `theme.conf` with
-optional `look_gaps_in`, `look_gaps_out`, `look_border_size`, `look_rounding`,
-`look_active_opacity`, `look_inactive_opacity`, `look_shadow_range`,
-`look_blur_size` and `look_anim_scale` keys. `theme-set` writes them to
-`~/.cache/rice/look.env`, which `look.lua` reads on every reload. Switching
-away from a static theme removes the file and restores the global defaults.
-Night Riviera uses tighter 6/10 px gaps, 2 px rounding and slightly slower
-motion; other themes keep the values in `vars.lua`. A theme can also set
+Each theme has its own geometry and motion settings in `theme.conf`.
+`theme-set` writes them to `~/.cache/rice/look.env` for Hyprland to read
+on reload. Returning to wallpaper-derived colours clears the overrides.
+
+- `look_gaps_in`, `look_gaps_out` and `look_single_window_gaps_out` set
+  spacing. `look_border_size` and `look_rounding` control window edges.
+- `look_active_opacity`, `look_inactive_opacity`, `look_shadow_range` and
+  `look_blur_size` control transparency and depth. `rice-theme-audit`
+  uses the lower opacity for each theme unless given `--opacity`.
+- `look_anim_scale` multiplies animation duration. `look_popin` sets
+  the opening size as a percentage and `look_slide` sets workspace travel.
+  Blueprint uses short, subtle transitions and square corners. The three
+  motorsport profiles move farther in less time.
+
+A theme can also set
 `waybar_workspace_prefix=P` to relabel workspaces (Night Riviera uses
 `P1`–`P10`); `theme-set` writes the override to
 `~/.cache/rice/waybar-overrides.json` and restarts Waybar without changing

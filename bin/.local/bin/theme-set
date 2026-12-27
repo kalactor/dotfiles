@@ -28,17 +28,6 @@ theme_conf_value() {
     return 1
 }
 
-list_themes() {
-    local dir name description
-    find "$THEMES" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | while read -r dir; do
-        [ -f "$dir/theme.conf" ] || continue
-        name=$(theme_conf_value "$(basename "$dir")" name 2>/dev/null || true)
-        description=$(theme_conf_value "$(basename "$dir")" description 2>/dev/null || true)
-        [ -n "$name" ] || name=$(basename "$dir")
-        printf '%s\t%s\t%s\n' "$name" "$(basename "$dir")" "$description"
-    done
-}
-
 pick_wall() {
     local mode="$1" root="$2" default saved file
     local -a files=()
@@ -72,8 +61,7 @@ pick_wall() {
 }
 
 if [ "${1:-}" = "--list" ]; then
-    list_themes
-    exit 0
+    exec "$HOME/.local/bin/rice-theme" --tsv
 fi
 
 theme="${1:-}"
@@ -115,8 +103,8 @@ wallpaper=$(pick_wall "$mode" "$root") || die "no wallpapers in $root/$mode"
 look_tmp="$CACHE/look.env.tmp"
 look_count=0
 : > "$look_tmp"
-for key in gaps_in gaps_out border_size rounding active_opacity \
-           inactive_opacity shadow_range blur_size anim_scale; do
+for key in gaps_in gaps_out single_window_gaps_out border_size rounding active_opacity \
+           inactive_opacity shadow_range blur_size anim_scale popin slide; do
     value=$(theme_conf_value "$theme" "look_$key" 2>/dev/null || true)
     [ -n "$value" ] || continue
     printf '%s=%s\n' "$key" "$value" >> "$look_tmp"

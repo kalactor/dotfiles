@@ -284,7 +284,12 @@ if [ "${RICE_GTK_RESTART:-1}" != "0" ] && [ -x "$HOME/.local/bin/rice-gtk-reload
     || record_failure "GTK application reload failed"
 fi
 
-# 6. Reload apps that do not watch their own config
+# 6. Drop static geometry before Hyprland reads the newly generated colours.
+if [ "$engine" != static ]; then
+  rm -f "$HOME/.cache/rice/look.env"
+fi
+
+# Reload apps that do not watch their own config
 if hyprctl monitors >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 || record_failure "Hyprland reload failed"
 fi
@@ -349,7 +354,6 @@ else
   rm -f "$HOME/.cache/rice/theme-name"
   # Leaving a static theme also leaves its per-theme geometry/motion profile
   # and Waybar module overrides.
-  rm -f "$HOME/.cache/rice/look.env"
   if [ -f "$HOME/.cache/rice/waybar-overrides.json" ]; then
     rm -f "$HOME/.cache/rice/waybar-overrides.json"
     if command -v rice-bar >/dev/null 2>&1; then

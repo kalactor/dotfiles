@@ -45,12 +45,12 @@ class RiceBarTests(unittest.TestCase):
     def test_layouts_are_enabled_only_for_night_riviera(self):
         self.set_theme("night-riviera")
         self.assertTrue(self.bar.layouts_enabled())
-        for theme in ("mercedes", "gruvbox", ""):
+        for theme in ("mclaren", "gruvbox", ""):
             self.set_theme(theme)
             self.assertFalse(self.bar.layouts_enabled())
 
     def test_restore_for_another_theme_returns_the_default_bar(self):
-        self.set_theme("mercedes")
+        self.set_theme("mclaren")
         with mock.patch.object(self.bar, "load_layouts", return_value=LAYOUTS), \
                 mock.patch.object(self.bar, "launch_default", return_value=0) as default, \
                 mock.patch.object(self.bar, "launch", return_value=0) as themed:
@@ -94,7 +94,7 @@ class RiceBarTests(unittest.TestCase):
         self.assertNotIn("timetable", layouts["layouts"])
 
     def test_set_and_next_do_nothing_for_another_theme(self):
-        self.set_theme("mercedes")
+        self.set_theme("mclaren")
         with mock.patch.object(self.bar, "load_layouts", return_value=LAYOUTS), \
                 mock.patch.object(self.bar, "launch", return_value=0) as themed, \
                 mock.patch.object(self.bar, "notify") as notify, \

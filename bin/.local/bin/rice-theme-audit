@@ -44,6 +44,14 @@ def theme_root() -> Path:
     return repo if repo.is_dir() else Path.home() / ".config" / "rice" / "themes"
 
 
+def theme_opacity(conf: Path) -> float:
+    values = dict(line.split("=", 1) for line in conf.read_text().splitlines() if "=" in line)
+    fallback = rc.hypr_opacity()
+    active = float(values.get("look_active_opacity", fallback))
+    inactive = float(values.get("look_inactive_opacity", fallback))
+    return rc.kitty_opacity() * min(active, inactive)
+
+
 def wallpapers(walls_root: Path, theme: str, mode: str) -> list[Path]:
     folder = walls_root / theme / mode
     if not folder.is_dir():
@@ -146,7 +154,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quiet", action="store_true", help="only print problems")
     args = parser.parse_args(argv)
 
-    opacity = args.opacity if args.opacity is not None else rc.kitty_opacity() * rc.hypr_opacity()
     names = sorted(p.name for p in args.themes_root.iterdir() if (p / "theme.conf").is_file())
     if args.theme:
         unknown = sorted(set(args.theme) - set(names))
@@ -157,6 +164,9 @@ def main(argv: list[str] | None = None) -> int:
 
     failures = warnings = 0
     for name in names:
+        opacity = args.opacity
+        if opacity is None:
+            opacity = theme_opacity(args.themes_root / name / "theme.conf")
         for mode in ("light", "dark"):
             env = args.themes_root / name / f"{mode}.env"
             palette = rc.read_palette(env)
