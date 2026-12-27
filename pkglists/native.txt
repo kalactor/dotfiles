@@ -33,6 +33,8 @@ gparted
 gpu-screen-recorder
 grim
 gst-plugin-pipewire
+gtk-layer-shell
+gtk3
 gvfs
 hypridle
 hyprland
@@ -83,7 +85,9 @@ pipewire-jack
 pipewire-pulse
 playerctl
 power-profiles-daemon
+python-cairo
 python-cryptography
+python-gobject
 qemu-full
 qt5-wayland
 qt6ct

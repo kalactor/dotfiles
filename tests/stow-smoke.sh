@@ -51,6 +51,8 @@ for path in \
     .config/rice/download-extension/manifest.firefox.json \
     .local/bin/theme-set \
     .local/bin/rice-theme \
+    .config/rice/theme_picker.py \
+    .config/rice/theme_picker.css \
     .local/bin/passgen-waybar \
     .local/share/rice/telegram-base.tdesktop-palette \
     .config/systemd/user/rice-sun.timer \

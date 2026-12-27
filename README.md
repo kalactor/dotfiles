@@ -256,7 +256,17 @@ dark bar with light text. The clock and status icons use `bar_accent`, which
 keeps the theme accent while staying validated against `bar_bg` rather than
 `selection_bg`.
 
-Press **`Super+Shift+T`** for the rofi theme picker, or apply a theme directly:
+Press **`Super+Shift+T`** to compare themes. Type to search, use ↑ and ↓ to
+browse, and drag the divider or press ← and → to compare the two wallpapers.
+The strips below show each palette. **Light**, **Split** and **Dark** only
+change the preview. Enter or **Apply theme** keeps your current light/dark
+schedule. Escape closes the picker without applying anything.
+
+The visual picker uses `gtk3`, `gtk-layer-shell`, `python-gobject` and
+`python-cairo`. On smaller displays or when these are unavailable, it falls
+back to the text picker. Run `rice-theme --rofi` to open that picker directly.
+
+Apply a theme from the terminal with `theme-set`.
 
 ```bash
 theme-set abyssal

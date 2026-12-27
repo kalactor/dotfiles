@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick a static rice theme with rofi and apply it via theme-set."""
+"""Preview static themes, with a rofi fallback. Only theme-set applies them."""
 
 from __future__ import annotations
 
@@ -50,6 +50,30 @@ def current_theme() -> str:
         return ""
 
 
+def rofi(text: str) -> int | None:
+    selected = subprocess.run(
+        [
+            "rofi",
+            "-dmenu",
+            "-no-custom",
+            "-format", "i",
+            "-i",
+            "-p",
+            "Theme",
+            "-mesg",
+            "Static themes · colours stay fixed when the wallpaper changes",
+            "-theme-str",
+            "window { width: 52%; } listview { lines: 10; }",
+        ],
+        input=text,
+        capture_output=True,
+        text=True,
+    )
+    if selected.returncode != 0 or not selected.stdout.strip().isdigit():
+        return None
+    return int(selected.stdout)
+
+
 def main() -> int:
     rows = themes()
     if not rows:
@@ -68,33 +92,19 @@ def main() -> int:
         print(text)
         return 0
 
-    selected = subprocess.run(
-        [
-            "rofi",
-            "-dmenu",
-            "-i",
-            "-p",
-            "Theme",
-            "-mesg",
-            "Static themes · colours stay fixed when the wallpaper changes",
-            "-theme-str",
-            "window { width: 52%; } listview { lines: 10; }",
-        ],
-        input=text,
-        capture_output=True,
-        text=True,
-    )
-    if selected.returncode != 0 or not selected.stdout.strip():
+    if "--rofi" in sys.argv[1:]:
+        index = rofi(text)
+    else:
+        sys.path.insert(0, str(THEMES.parent))
+        try:
+            from theme_picker import pick
+            index = pick(rows, active, read_conf)
+        except (ImportError, ValueError, RuntimeError, OSError) as error:
+            print(f"rice-theme: {error}, using rofi", file=sys.stderr)
+            index = rofi(text)
+    if index is None or not 0 <= index < len(rows):
         return 0
-
-    try:
-        index = text.splitlines().index(selected.stdout.rstrip("\n"))
-    except ValueError:
-        print("rice-theme: selection did not match a theme", file=sys.stderr)
-        return 1
-
-    directory = rows[index][1]
-    return subprocess.run([str(THEME_SET), directory], check=False).returncode
+    return subprocess.run([str(THEME_SET), rows[index][1]], check=False).returncode
 
 
 if __name__ == "__main__":
