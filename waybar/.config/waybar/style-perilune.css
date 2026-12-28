@@ -1,0 +1,56 @@
+@import "style.css";
+
+/* Three separate instruments. Leave the space between them transparent. */
+#waybar > box {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 8px 6px 6px;
+    padding: 0;
+}
+#waybar .modules-left,
+#waybar .modules-center,
+#waybar .modules-right {
+    margin: 2px 6px;
+    padding: 0 9px;
+    min-height: 36px;
+    border-radius: 22px;
+    background-color: @rail;
+    border: 1px solid mix(@rail, @bar_fg, 0.23);
+    box-shadow: 0 2px 4px alpha(black, 0.12);
+}
+#waybar .modules-center { padding: 0 15px; }
+#waybar label.module { border-radius: 18px; font-size: 13px; }
+#waybar #workspaces {
+    border: none;
+    margin: 4px 6px;
+    padding: 0;
+}
+#waybar #workspaces button {
+    min-width: 22px;
+    margin: 0 1px;
+    padding: 0 3px;
+    border-radius: 15px;
+}
+#waybar #workspaces button label {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: "JetBrainsMono Nerd Font";
+}
+#waybar #workspaces button.active, #waybar #workspaces button.active.empty {
+    background: @selection_bg;
+    color: @selection_fg;
+}
+#waybar #custom-theme {
+    color: @bar_accent;
+    font-family: "DejaVu Sans";
+    font-size: 21px;
+    padding: 0 5px;
+}
+#waybar #clock.date, #waybar #custom-luna, #waybar #custom-weather {
+    min-width: 0;
+    font-size: 12px;
+}
+#waybar #clock:not(.date) { font-family: "Inter Display"; font-size: 17px; }
+#waybar #custom-luna { color: @bar_accent; font-weight: 700; }
+#waybar #custom-power { color: @bar_accent; }

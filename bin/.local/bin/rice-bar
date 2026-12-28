@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rice-bar — switch Waybar between the Night Riviera layouts.
+"""rice-bar — pick a Waybar style or follow the active desktop theme.
 
 Layouts live in ~/.config/waybar/layouts.json.  The base config.jsonc is
 copied into ~/.cache/rice/waybar/config-<layout>.json with the layout's
@@ -9,9 +9,12 @@ top-level keys applied, so there is still one source of module definitions.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -105,6 +108,11 @@ def build_config(layout: str, layouts: dict) -> dict:
         else:
             if isinstance(extra, dict):
                 deep_merge(base, extra)
+    if layout == "default":
+        if selected_profile(layouts) == "perilune":
+            deep_merge(base, layouts["perilune"])
+        return base
+
     spec = dict(layouts["layouts"][layout])
     module_overrides = spec.pop("module-overrides", {})
     config = dict(base)
@@ -136,7 +144,7 @@ def stop_waybar() -> None:
 def notify(message: str) -> None:
     if shutil.which("notify-send"):
         subprocess.run(
-            ["notify-send", "-a", "Waybar", "Night Riviera", message],
+            ["notify-send", "-a", "Waybar", "Waybar", message],
             check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -161,44 +169,126 @@ def start_waybar(config_path: Path, style_path: Path, log_path: Path) -> int:
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
             [waybar, "-c", str(config_path), "-s", str(style_path)],
+            env={key: val for key, val in os.environ.items()
+                 if key not in ("RICE_THEME_NAME", "RICE_THEME_ENGINE", "RICE_MODE")},
+            stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
             start_new_session=True,
             close_fds=True,
         )
-    time.sleep(0.6)
-    if process.poll() is not None:
-        print(f"rice-bar: waybar exited with {process.returncode}; see {log_path}", file=sys.stderr)
-        return 1
-    return 0
+    for _ in range(20):
+        time.sleep(0.15)
+        if process.poll() is not None:
+            print(f"rice-bar: waybar exited with {process.returncode}; see {log_path}", file=sys.stderr)
+            return 1
+        if live_bar(config_path, style_path) == process.pid:
+            return 0
+    print(f"rice-bar: no matching layer on DP-3; see {log_path}", file=sys.stderr)
+    return 1
+
+
+def style_path() -> Path:
+    # Perilune's integrated clock/bar has its own override, leaving a pinned
+    # style on the rest of the desktop intact.
+    return CACHE / ("bar-style-perilune" if theme_name() == "perilune" else "bar-style")
+
+
+def saved_style(layouts: dict) -> str:
+    try:
+        value = style_path().read_text(encoding="utf-8").strip()
+    except OSError:
+        return "auto"
+    return value if value in layouts.get("profiles", {}) else "auto"
+
+
+def theme_style(layouts: dict) -> str:
+    theme = theme_name()
+    if theme == LAYOUT_THEME:
+        return current_layout(layouts)
+    return next((key for key, themes in layouts.get("profiles", {}).items()
+                 if theme in themes), "warm")
+
+
+def active_layout(layouts: dict) -> str:
+    if layouts_enabled() and saved_style(layouts) == "auto":
+        return current_layout(layouts)
+    return "default"
+
+
+def selected_profile(layouts: dict) -> str:
+    style = saved_style(layouts)
+    return theme_style(layouts) if style == "auto" else style
+
+
+def paths(layout: str, layouts: dict) -> tuple[Path, Path]:
+    # Waybar uses its "name" as the Hyprland layer namespace too. Pick a
+    # stylesheet instead so every profile still publishes a "waybar" layer.
+    profile = selected_profile(layouts) if layout == "default" else layout
+    return LOG_DIR / f"config-{layout}.json", BASE / f"style-{profile}.css"
+
+
+def live_bar(config: Path, style: Path) -> int | None:
+    """A Waybar PID alone cannot tell which layout was restored after sleep."""
+    try:
+        layers = json.loads(subprocess.check_output(
+            ["hyprctl", "layers", "-j"], stderr=subprocess.DEVNULL, timeout=2
+        ))
+        bars = [(output, layer["pid"]) for output, monitor in layers.items()
+                for level in monitor["levels"].values() for layer in level
+                if layer["namespace"] == "waybar"]
+        if len(bars) != 1 or bars[0][0] != "DP-3":
+            return None
+        pid = bars[0][1]
+        args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        if os.fsencode(config) in args and os.fsencode(style) in args:
+            return pid
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        pass
+    return None
 
 
 def launch(layout: str, layouts: dict, notify_user: bool = False) -> int:
-    config_path = LOG_DIR / f"config-{layout}.json"
+    config_path, style_path = paths(layout, layouts)
     log_path = LOG_DIR / f"waybar-{layout}.log"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(json.dumps(build_config(layout, layouts), indent=2) + "\n", encoding="utf-8")
-
-    style_path = BASE / f"style-{layout}.css"
+    config = build_config(layout, layouts)
     if not style_path.is_file():
-        style_path = BASE / "style.css"
+        print(f"rice-bar: missing stylesheet {style_path}", file=sys.stderr)
+        return 1
+    tmp = config_path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(config_path)
     if start_waybar(config_path, style_path, log_path) != 0:
         return 1
 
-    STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(layout + "\n", encoding="utf-8")
+    if layout != "default":
+        STATE.write_text(layout + "\n", encoding="utf-8")
+        # Explicit Night Riviera layout changes return to themed styling.
+        if notify_user:
+            save_style("auto")
     if notify_user:
         notify(f"Waybar layout: {layout}")
     return 0
 
 
 def launch_default() -> int:
-    """Restore the standard single Waybar used by every other theme."""
-    return start_waybar(
-        BASE / "config.jsonc",
-        BASE / "style.css",
-        LOG_DIR / "waybar-default.log",
-    )
+    return launch("default", load_layouts())
+
+
+def sync(layout: str, layouts: dict) -> int:
+    """Rebuild only if the actual layout or generated config changed."""
+    config, style = paths(layout, layouts)
+    pid = live_bar(config, style)
+    if pid:
+        try:
+            if load_jsonc(config) == build_config(layout, layouts):
+                # Waybar watches colors.css. Refresh the mode icon separately.
+                os.kill(pid, signal.SIGRTMIN + 10)
+                return 0
+        except (OSError, ValueError):
+            pass
+    return launch(layout, layouts)
 
 
 def current_layout(layouts: dict) -> str:
@@ -209,6 +299,59 @@ def current_layout(layouts: dict) -> str:
     return value if value in layouts["layouts"] else layouts["default"]
 
 
+def save_style(style: str) -> None:
+    path = style_path()
+    if style == "auto":
+        path.unlink(missing_ok=True)
+        return
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(style + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def apply_style(style: str, layouts: dict) -> int:
+    if style != "auto" and style not in layouts.get("profiles", {}):
+        raise ValueError(f"unknown Waybar style: {style}")
+    previous = saved_style(layouts)
+    save_style(style)
+    try:
+        if sync(active_layout(layouts), layouts) == 0:
+            return 0
+    except OSError as error:
+        print(f"rice-bar: {error}", file=sys.stderr)
+    save_style(previous)
+    restored = sync(active_layout(layouts), layouts) == 0
+    notify("Style failed. Previous style restored." if restored else
+           "Waybar could not start. Check ~/.cache/rice/waybar/")
+    return 1
+
+
+def pick_style(layouts: dict) -> str | None:
+    choices = ["auto", *layouts["profiles"]]
+    current = saved_style(layouts)
+    default = theme_style(layouts)
+    icon = layouts.get("icons", {}).get(theme_name(), "󰏘")
+    sys.path.insert(0, str(BASE))
+    try:
+        from bar_picker import pick
+        return pick(choices, current, default, icon)
+    except (ImportError, ValueError, RuntimeError, OSError) as error:
+        print(f"rice-bar: {error}, using rofi", file=sys.stderr)
+    labels = [f"Follow desktop theme · {default.title()}",
+              *(key.title() for key in choices[1:])]
+    result = subprocess.run(
+        ["rofi", "-dmenu", "-no-custom", "-i", "-format", "i", "-p", "Waybar style",
+         "-selected-row", str(choices.index(current))],
+        input="\n".join(labels), text=True, capture_output=True, check=False,
+    )
+    if result.returncode == 0 and result.stdout.strip().isdigit():
+        index = int(result.stdout)
+        if index < len(choices):
+            return choices[index]
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     layouts = load_layouts()
     parser = argparse.ArgumentParser(prog="rice-bar", description=__doc__)
@@ -216,14 +359,38 @@ def main(argv: list[str] | None = None) -> int:
         "command",
         nargs="?",
         default="restore",
-        choices=["restore", "next", "set", "status", "list"],
-        help="restore (default), next, set LAYOUT, status or list",
+        choices=["pick", "style", "icon", "sync", "restore", "next", "set", "status", "list"],
+        help="pick, style PROFILE|auto, restore (default), icon, sync, next, set LAYOUT, status or list",
     )
-    parser.add_argument("layout", nargs="?", help="layout name for set")
+    parser.add_argument("layout", nargs="?", help="layout for set or profile for style")
     args = parser.parse_args(argv)
 
+    if args.command == "pick":
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with (CACHE / "bar-picker.lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return 0
+            choice = pick_style(layouts)
+            return apply_style(choice, layouts) if choice else 0
+
+    if args.command == "style":
+        if args.layout not in ("auto", *layouts["profiles"]):
+            parser.error("choose a style: auto, " + ", ".join(layouts["profiles"]))
+        return apply_style(args.layout, layouts)
+
+    if args.command == "icon":
+        theme = theme_name()
+        icon = layouts.get("icons", {}).get(theme, "󰏘")
+        print(json.dumps({
+            "text": icon,
+            "tooltip": "Choose theme · Right-click for wallpapers",
+        }))
+        return 0
+
     if args.command == "list":
-        enabled = layouts_enabled()
+        enabled = active_layout(layouts) != "default"
         for name in layouts["order"]:
             marker = " *" if enabled and name == current_layout(layouts) else ""
             print(f"{name}{marker}")
@@ -231,25 +398,25 @@ def main(argv: list[str] | None = None) -> int:
             print("note: Night Riviera layouts are inactive for the current theme")
         return 0
 
-    if args.command == "status":
-        enabled = layouts_enabled()
-        print(f"theme:  {theme_name() or '(none)'}")
-        if enabled:
-            current = current_layout(layouts)
-            print(f"layout: {current}")
-            config_path = LOG_DIR / f"config-{current}.json"
-            style_path = BASE / f"style-{current}.css"
-            if not style_path.is_file():
-                style_path = BASE / "style.css"
-        else:
-            print("layout: default")
-            config_path = BASE / "config.jsonc"
-            style_path = BASE / "style.css"
-        print(f"config: {config_path}")
-        print(f"style:  {style_path}")
-        running = subprocess.run(["pgrep", "-x", "waybar"], capture_output=True, check=False)
-        print(f"running: {'yes' if running.returncode == 0 else 'no'}")
-        return 0
+    if args.command in ("status", "sync"):
+        current = active_layout(layouts)
+        if args.command == "sync":
+            return sync(current, layouts)
+        config, style = paths(current, layouts)
+        expected = build_config(current, layouts)
+        pid = live_bar(config, style)
+        try:
+            matches = bool(pid and load_jsonc(config) == expected)
+        except (OSError, ValueError):
+            matches = False
+        print(f"theme:   {theme_name() or '(none)'}")
+        print(f"layout:  {current}")
+        print(f"profile: {style.stem.removeprefix('style-')}")
+        print(f"choice:  {saved_style(layouts)}")
+        print(f"config:  {config}")
+        print(f"style:   {style}")
+        print(f"running: {'yes' if matches else 'missing or mismatched'}")
+        return 0 if matches else 1
 
     if args.command == "next":
         if not layouts_enabled():
@@ -272,9 +439,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         return launch(target, layouts, notify_user=True)
 
-    if not layouts_enabled():
+    layout = active_layout(layouts)
+    if layout == "default":
         return launch_default()
-    return launch(current_layout(layouts), layouts, notify_user=False)
+    return launch(layout, layouts, notify_user=False)
 
 
 if __name__ == "__main__":

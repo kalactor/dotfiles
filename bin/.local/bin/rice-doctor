@@ -16,7 +16,7 @@ for c in hyprctl waybar swaync swaync-client rofi wlogout hyprpaper \
          qt6ct kvantummanager btop cava rice-gtk-reload rice-mode wall theme-apply \
          rice-resume rice-keybinds rice-calculator rice-emoji rice-screenshot \
          tesseract qalc rice-contrast kde-theme dolphin-view-defaults telegram-theme \
-         theme-set rice-theme rice-logout tempmail-waybar passgen-waybar curl python3 rice-memory; do
+         theme-set rice-theme rice-logout tempmail-waybar passgen-waybar curl python3 rice-memory rice-bar playerctl wttrbar checkupdates; do
     command -v "$c" >/dev/null 2>&1 && ok "$c" || bad "$c missing"
 done
 command -v hellwal >/dev/null 2>&1 && ok "hellwal (default engine)" \
@@ -48,7 +48,27 @@ for p in Hyprland waybar swaync hyprpaper hypridle; do
 done
 pgrep -x udiskie >/dev/null && ok "udiskie running" || warn "udiskie not running (optional)"
 
+echo "Notifications:"
+if ! timeout 3 gdbus call --session --dest org.freedesktop.Notifications \
+    --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.GetServerInformation 2>/dev/null | grep -Eqi 'SwayNotificationCenter|SwayNC'; then
+    bad "SwayNC is not serving desktop notifications"
+elif ! dnd=$(timeout 3 swaync-client -D) || ! inhibited=$(timeout 3 swaync-client -I); then
+    bad "SwayNC did not report its popup settings"
+elif [[ $dnd == true ]]; then
+    warn "Do Not Disturb is on. Super+Shift+N restores popups"
+elif [[ $inhibited == true ]]; then
+    warn "An app has paused popups. Check Super+N"
+else
+    ok "SwayNC is accepting popups"
+fi
+
 echo "Waybar outputs:"
+if rice-bar status >/dev/null 2>&1; then
+    ok "Waybar layout matches the selected theme"
+else
+    bad "Waybar layout mismatch (run rice-bar restore)"
+fi
 if hyprctl layers -j 2>/dev/null | jq -e 'to_entries[] | select(.key=="DP-3") | .value.levels[][] | select(.namespace=="waybar")' >/dev/null; then
     ok "waybar on DP-3"
 else
@@ -112,6 +132,15 @@ for f in "$HOME/.config/waybar/colors.css" \
     [ -s "$f" ] && ok "${f#$HOME/}" || bad "${f#$HOME/} missing"
 done
 
+lock_dir="$HOME/.config/hypr"
+lock_style=$(awk '$1 == "$lockStyle" {print $3}' "$lock_dir/hyprlock-colors.conf" 2>/dev/null)
+if [[ $lock_style =~ ^[a-z]+$ ]] && [ -s "$lock_dir/lock/$lock_style.conf" ] \
+    && [ -s "$lock_dir/hyprlock.conf" ] && [ -s "$lock_dir/lock/frame.conf" ]; then
+    ok "Hyprlock layout: $lock_style"
+else
+    bad "Hyprlock layout missing or incomplete"
+fi
+
 echo "Hyprland config:"
 if [ -z "$(hyprctl configerrors 2>/dev/null)" ]; then
     ok "hyprctl configerrors clean"
@@ -140,9 +169,8 @@ done
 for helper in rice-keybinds rice-calculator rice-emoji rice-screenshot rice-logout tempmail-waybar passgen-waybar rice-memory; do
     [ -L "$HOME/.local/bin/$helper" ] && ok "~/.local/bin/$helper" || bad "~/.local/bin/$helper is not a symlink"
 done
-if [ -d "$HOME/.config/wlogout/layouts" ] \
-    && [ "$(find "$HOME/.config/wlogout/layouts" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 10 ]; then
-    ok "wlogout layouts (10)"
+if result=$(rice-logout --check); then
+    ok "$result"
 else
     bad "wlogout layouts missing or incomplete"
 fi

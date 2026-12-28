@@ -3,16 +3,20 @@
 set -uo pipefail
 
 pkill -x waybar 2>/dev/null
-pkill -x swaync 2>/dev/null
 pkill -x hyprpaper 2>/dev/null
 sleep 0.7
 
-setsid waybar   >/dev/null 2>&1 < /dev/null &
-setsid swaync   >/dev/null 2>&1 < /dev/null &
+systemctl --user restart swaync.service || exit 1
 setsid hyprpaper >/dev/null 2>&1 < /dev/null &
 
 sleep 1.2
 "$HOME/.local/bin/rice-mode" resume >/dev/null 2>&1 || true
-pgrep -x waybar >/dev/null && echo "waybar ok" || echo "waybar failed"
+# rice-mode resume normally starts the missing bar through theme-apply.
+if "$HOME/.local/bin/rice-bar" status >/dev/null || "$HOME/.local/bin/rice-bar" restore; then
+    echo "waybar ok"
+else
+    echo "waybar failed"
+    exit 1
+fi
 pgrep -x swaync >/dev/null && echo "swaync ok" || echo "swaync failed"
 pgrep -x hyprpaper >/dev/null && echo "hyprpaper ok" || echo "hyprpaper failed"

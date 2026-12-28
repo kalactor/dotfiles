@@ -32,7 +32,7 @@ class RiceModeTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_noaa_transitions_and_manual_override(self):
-        self.rice.write_text(self.rice.LOCATION_FILE, "28.133528,76.7542707\n")
+        self.rice.write_text(self.rice.LOCATION_FILE, "28.6,77.2\n")
         tz = ZoneInfo("Asia/Kolkata")
         morning = datetime(2026, 11, 14, 6, 0, tzinfo=tz)
         daytime = datetime(2026, 11, 14, 12, 0, tzinfo=tz)
@@ -41,8 +41,8 @@ class RiceModeTests(unittest.TestCase):
         self.assertEqual(self.rice.compute_effective("auto", morning)[0], "dark")
         effective, info = self.rice.compute_effective("auto", daytime)
         self.assertEqual(effective, "light")
-        self.assertEqual(info["sunrise"].strftime("%H:%M"), "06:43")
-        self.assertEqual(info["sunset"].strftime("%H:%M"), "17:30")
+        self.assertEqual(info["sunrise"].strftime("%H:%M"), "06:42")
+        self.assertEqual(info["sunset"].strftime("%H:%M"), "17:28")
         self.assertEqual(info["next_event"], "sunset")
         self.assertEqual(self.rice.compute_effective("auto", evening)[0], "dark")
         self.assertEqual(self.rice.compute_effective("light", evening)[0], "light")

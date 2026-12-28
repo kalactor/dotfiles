@@ -1,0 +1,39 @@
+@import "colors.css";
+
+#picker { background-color: rgba(7,10,18,.55); }
+#picker * {
+    font: 500 15px "Inter", sans-serif;
+    color: @surface_fg;
+    text-shadow: none;
+    box-shadow: none;
+    outline: none;
+}
+#panel {
+    background: @surface;
+    padding: 24px;
+    border: 1px solid alpha(@accent, .58);
+    border-radius: 24px;
+}
+#picker #heading { font-size: 24px; font-weight: 700; }
+#picker #title { font-size: 20px; font-weight: 600; }
+#picker #hint { color: @muted; font-size: 14px; }
+#picker list { background: transparent; min-width: 220px; }
+#picker row {
+    background: transparent;
+    border-radius: 10px;
+    padding: 0 14px;
+    min-height: 42px;
+}
+#picker row:hover { background: alpha(@accent, .11); }
+#picker row:selected, #picker #apply { background: @selection_bg; }
+#picker row:selected label, #picker #apply label { color: @selection_fg; font-weight: 600; }
+#canvas {
+    background: linear-gradient(135deg, mix(@surface, @accent, .22), mix(@surface, @accent_alt, .34));
+    border-radius: 15px;
+}
+#picker #apply {
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+}
+#picker #apply:hover, #picker #apply:focus { border-color: @surface_fg; }

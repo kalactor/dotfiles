@@ -1,0 +1,11 @@
+@import "style.css";
+#waybar > box {
+    min-height: 31px;
+    border-radius: 10px 3px;
+    border-bottom: 2px solid @bar_accent;
+}
+#waybar #workspaces button { border-radius: 7px 1px; }
+#waybar #workspaces button label, #waybar #clock:not(.date) {
+    font-weight: 800;
+    font-style: italic;
+}

@@ -1,0 +1,4 @@
+@import "style.css";
+#waybar > box { min-height: 34px; border-radius: 18px; padding: 0 9px; }
+#waybar #workspaces button { border-radius: 9px; }
+#waybar #custom-theme { font-size: 18px; }

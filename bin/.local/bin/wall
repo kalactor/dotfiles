@@ -110,8 +110,22 @@ choose_wall() {
     printf '%s\n' "${files[RANDOM % ${#files[@]}]}"
 }
 
+sync_upper_display() {
+    local file="$1" mode="$2" active target="$1"
+    # Once an output has an explicit wallpaper, hyprpaper's wildcard no
+    # longer changes it. Restore the shared wallpaper on the way out too.
+    active=$(hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^HDMI-A-1: *//p')
+    if [ "$(theme_engine)" = static ] && [ "$(theme_name)" = perilune ]; then
+        target="$HOME/.config/rice/themes/perilune/horizon/$mode.jpg"
+        [ -f "$target" ] || target=$file
+    fi
+    if [ -n "$active" ] && ! [ "$active" -ef "$target" ]; then
+        hyprctl hyprpaper wallpaper "HDMI-A-1,$target,$FIT" >/dev/null
+    fi
+}
+
 set_hyprpaper() {
-    local file="$1" i
+    local file="$1" mode="$2" i
 
     # A user timer can fire before Hyprland starts. Do not spawn hyprpaper
     # outside a live session; the login resume will set the wallpaper later.
@@ -132,7 +146,7 @@ set_hyprpaper() {
 
     for i in $(seq 1 25); do
         if hyprctl hyprpaper wallpaper ",$file,$FIT" >/dev/null 2>&1; then
-            return 0
+            sync_upper_display "$file" "$mode" && return 0
         fi
         sleep 0.2
     done
@@ -153,7 +167,7 @@ set_wall() {
         printf '%s\n' "$file" > "$CACHE/wallpaper-$mode"
         printf '%s\n' "$mode" > "$CACHE/effective-mode"
         failed=0
-        set_hyprpaper "$file" || failed=1
+        set_hyprpaper "$file" "$mode" || failed=1
         "$HOME/.local/bin/theme-apply" "$file" "$mode" || failed=1
         exit "$failed"
     ) 9>"$CACHE/wall.lock"
@@ -180,7 +194,9 @@ ensure_mode() {
         cur=$(hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^DP-3: *//p' | head -n1)
         failed=0
         if [ "$cur" != "$file" ]; then
-            set_hyprpaper "$file" || failed=1
+            set_hyprpaper "$file" "$mode" || failed=1
+        else
+            sync_upper_display "$file" "$mode" || failed=1
         fi
 
         theme_mode=$(cat "$CACHE/theme-mode" 2>/dev/null || true)

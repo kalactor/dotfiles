@@ -1,0 +1,11 @@
+[Unit]
+Description=Perilune desktop clock and lunar phase
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -B %h/.config/rice/themes/perilune/orbit.py
+Restart=on-failure
+RestartSec=3

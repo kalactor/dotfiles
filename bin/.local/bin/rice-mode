@@ -45,7 +45,7 @@ WALL = HOME / ".local" / "bin" / "wall"
 
 MODES = ("auto", "light", "dark")
 EFFECTIVE_MODES = ("light", "dark")
-DEFAULT_LOCATION = (28.133528, 76.7542707)
+DEFAULT_LOCATION = (28.6, 77.2)  # Delhi region until locally configured
 SUN_ZENITH = 90.833  # official sunrise/sunset zenith, includes refraction
 
 
@@ -651,8 +651,7 @@ def main(argv: list[str] | None = None) -> int:
         "toggle",
         "tick",
         "resume",
-        "location",
-    }
+    } or (args.command == "location" and args.value is not None)
     lock = acquire_lock() if mutating else None
     try:
         result = args.func(args)

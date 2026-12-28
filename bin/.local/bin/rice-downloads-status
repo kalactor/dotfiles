@@ -191,7 +191,54 @@ def newest_browser(records: list[dict]) -> str:
     return str(record.get("browser") or "")
 
 
+def watch() -> None:
+    """Coalesce atomic snapshot writes, and expire stale browser sessions."""
+    from gi.repository import Gio, GLib
+
+    CACHE.mkdir(parents=True, mode=0o700, exist_ok=True)
+    monitor = Gio.File.new_for_path(str(CACHE)).monitor_directory(
+        Gio.FileMonitorFlags.NONE, None
+    )
+    previous = None
+    pending = None
+    expiry = None
+
+    def refresh():
+        nonlocal previous, pending, expiry
+        pending = None
+        if expiry is not None:
+            GLib.source_remove(expiry)
+            expiry = None
+        records = load_records()
+        payload = render(records)
+        if payload != previous:
+            print(json.dumps(payload, separators=(",", ":")), flush=True)
+            previous = payload
+        if records:
+            deadline = min(r["_updated"] for r in records) + STALE_AFTER
+            expiry = GLib.timeout_add(max(100, int((deadline - time.time()) * 1000) + 1), expire)
+        return False
+
+    def expire():
+        nonlocal expiry
+        expiry = None
+        changed()
+        return False
+
+    def changed(*_):
+        nonlocal pending
+        if pending is None:
+            pending = GLib.timeout_add(120, refresh)
+
+    monitor.connect("changed", changed)
+    refresh()
+    GLib.MainLoop().run()
+
+
 def main(argv: list[str]) -> int:
+    if "--watch" in argv:
+        watch()
+        return 0
     records = load_records()
     if "--browser" in argv:
         print(newest_browser(records))

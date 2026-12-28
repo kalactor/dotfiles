@@ -1,4 +1,4 @@
-@import "style.css";
+@import "base.css";
 
 /* Night Riviera — Island: a floating departure podium along the bottom.
  *
@@ -31,14 +31,14 @@ window#waybar {
 
 /* Top tier: identity, clock, platforms ---------------------------------- */
 
-#waybar #group-island-top {
-    margin: 10px 20px 0;
+#waybar #island-top {
+    margin: 9px 18px 0;
     padding: 0 0 10px;
     border-bottom: 1px dashed alpha(@border, 0.7);
 }
 
 #waybar #custom-nr-board-wordmark {
-    min-width: 250px;
+    min-width: 210px;
     margin: 0;
     padding: 0 22px 0 0;
     border: none;
@@ -52,16 +52,16 @@ window#waybar {
     color: inherit;
 }
 
-#waybar #group-island-clock {
-    min-width: 240px;
+#waybar #island-clock {
+    min-width: 208px;
     padding: 0 22px;
     border-right: 1px solid alpha(@border, 0.45);
 }
 
 #waybar #custom-nr-island-caption,
 #waybar #custom-nr-platform-caption {
-    color: alpha(@bar_fg, 0.52);
-    font-size: 7.5px;
+    color: alpha(@bar_fg, 0.84);
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 2.5px;
 }
@@ -79,19 +79,19 @@ window#waybar {
     letter-spacing: 1px;
 }
 
-#waybar #group-island-platform {
-    min-width: 270px;
+#waybar #island-platform {
+    min-width: 228px;
     padding: 0 0 0 22px;
 }
 
-#waybar #group-island-platform #workspaces {
+#waybar #island-platform #workspaces {
     margin: 3px 0 0;
     padding: 0;
     background: transparent;
     border-radius: 0;
 }
 
-#waybar #group-island-platform #workspaces button {
+#waybar #island-platform #workspaces button {
     min-width: 17px;
     min-height: 18px;
     margin: 0 1px;
@@ -101,28 +101,28 @@ window#waybar {
     background: transparent;
     color: @bar_fg;
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0;
     transition: 0.15s ease-in-out;
 }
 
-#waybar #group-island-platform #workspaces button.visible {
+#waybar #island-platform #workspaces button.visible {
     background: alpha(@bar_fg, 0.08);
     border-color: alpha(@bar_fg, 0.32);
 }
 
-#waybar #group-island-platform #workspaces button.active,
-#waybar #group-island-platform #workspaces button.active.empty {
+#waybar #island-platform #workspaces button.active,
+#waybar #island-platform #workspaces button.active.empty {
     background: @bar_accent;
     border-color: @bar_accent;
-    color: #f3edde;
+    color: @accent_fg;
 }
 
-#waybar #group-island-platform #workspaces button:hover {
+#waybar #island-platform #workspaces button:hover {
     background: alpha(@bar_accent, 0.12);
     border-color: @bar_accent;
-    color: @bar_accent;
+    color: @bar_fg;
 }
 
 /* Date stamp ------------------------------------------------------------ */
@@ -141,12 +141,12 @@ window#waybar {
 
 /* Lower tier: the live service strip ------------------------------------ */
 
-#waybar #group-island-status {
-    margin: 9px 18px 14px;
+#waybar #island-status {
+    margin: 8px 15px 11px;
     padding: 0;
 }
 
-#waybar #group-island-status #custom-sep-dot {
+#waybar #island-status #custom-sep-dot {
     padding: 0 5px;
     color: alpha(@bar_fg, 0.28);
     font-size: 10px;
@@ -165,15 +165,15 @@ window#waybar {
 #waybar #custom-tempmail,
 #waybar #custom-password,
 #waybar #custom-updates,
-#waybar #idle_inhibitor,
+#waybar #custom-awake,
 #waybar #power-profiles-daemon,
 #waybar #custom-power {
     margin: 0;
-    padding: 0 8px;
+    padding: 0 6px;
     border-right: 1px solid alpha(@bar_fg, 0.13);
     color: @bar_fg;
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #waybar #custom-power {
@@ -206,10 +206,12 @@ window#waybar {
     color: @bar_warning;
 }
 
+#waybar #cpu.warning,
 #waybar #custom-memory.warning {
     color: @bar_warning;
 }
 
+#waybar #cpu.critical,
 #waybar #custom-memory.critical {
     color: @bar_danger;
 }
@@ -230,7 +232,7 @@ window#waybar {
 }
 
 #waybar #custom-seed4.disconnected {
-    color: alpha(@bar_fg, 0.45);
+    color: alpha(@bar_fg, 0.80);
 }
 
 #waybar #custom-seed4.cookie-expired,
@@ -252,12 +254,12 @@ window#waybar {
 #waybar #custom-notification.dnd-none,
 #waybar #custom-notification.inhibited-none,
 #waybar #custom-notification.dnd-inhibited-none {
-    color: alpha(@bar_fg, 0.45);
+    color: alpha(@bar_fg, 0.80);
 }
 
 #waybar #custom-tempmail,
 #waybar #custom-password {
-    color: alpha(@bar_fg, 0.72);
+    color: alpha(@bar_fg, 0.85);
 }
 
 #waybar #custom-tempmail.has-mail,
@@ -265,12 +267,12 @@ window#waybar {
     color: @bar_accent;
 }
 
-#waybar #idle_inhibitor.activated {
+#waybar #custom-awake.activated {
     color: @bar_accent;
 }
 
-#waybar #idle_inhibitor.deactivated {
-    color: alpha(@bar_fg, 0.45);
+#waybar #custom-awake.deactivated {
+    color: alpha(@bar_fg, 0.80);
 }
 
 #waybar #power-profiles-daemon.performance {
@@ -285,7 +287,7 @@ window#waybar {
 
 #waybar #custom-expand-icon {
     padding: 0 6px;
-    color: alpha(@bar_fg, 0.45);
+    color: alpha(@bar_fg, 0.80);
     font-size: 10px;
 }
 

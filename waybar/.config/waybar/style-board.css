@@ -1,4 +1,4 @@
-@import "style.css";
+@import "base.css";
 
 /* Night Riviera — Board: a dark enamel departure board across the top.
  *
@@ -117,13 +117,13 @@ window#waybar {
 #waybar #custom-memory,
 #waybar #bluetooth,
 #waybar #custom-recorder,
-#waybar #idle_inhibitor,
+#waybar #custom-awake,
 #waybar #custom-expand-icon,
 #waybar #tray,
 #waybar #custom-power {
     color: #f3edde;
     margin: 0 1px;
-    padding: 0 4px;
+    padding: 0 7px;
 }
 
 #waybar #custom-weather {
@@ -148,7 +148,7 @@ window#waybar {
 #waybar #custom-notification.dnd-none,
 #waybar #custom-notification.inhibited-none,
 #waybar #custom-notification.dnd-inhibited-none {
-    color: rgba(243, 237, 222, 0.4);
+    color: rgba(243, 237, 222, 0.74);
 }
 
 #waybar #pulseaudio.muted {
@@ -168,7 +168,7 @@ window#waybar {
 }
 
 #waybar #custom-seed4.disconnected {
-    color: rgba(243, 237, 222, 0.4);
+    color: rgba(243, 237, 222, 0.74);
 }
 
 #waybar #custom-seed4.cookie-expired,
@@ -194,15 +194,15 @@ window#waybar {
 
 #waybar #bluetooth.disabled,
 #waybar #bluetooth.off {
-    color: rgba(243, 237, 222, 0.4);
+    color: rgba(243, 237, 222, 0.74);
 }
 
-#waybar #idle_inhibitor.activated {
+#waybar #custom-awake.activated {
     color: #d9604b;
 }
 
-#waybar #idle_inhibitor.deactivated {
-    color: rgba(243, 237, 222, 0.4);
+#waybar #custom-awake.deactivated {
+    color: rgba(243, 237, 222, 0.74);
 }
 
 #waybar #custom-recorder.recording {
@@ -255,7 +255,7 @@ window#waybar {
 }
 
 #waybar #custom-expand-icon {
-    color: rgba(243, 237, 222, 0.45);
+    color: rgba(243, 237, 222, 0.74);
 }
 
 tooltip {

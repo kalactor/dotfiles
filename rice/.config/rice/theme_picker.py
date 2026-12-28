@@ -1,6 +1,7 @@
 """A read-only comparison of the two wallpaper and palette variants of a theme."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from functools import lru_cache
 from math import pi
 from pathlib import Path
@@ -10,6 +11,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
+gi.require_version("PangoCairo", "1.0")
 gi.require_foreign("cairo")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell as Layer
 
@@ -260,6 +262,7 @@ class Picker:
         if not row:
             return
         name, slug, description, group = self.rows[row.get_index()]
+        self.slug = slug
         conf = self.read_conf(ROOT / "themes" / slug / "theme.conf")
         self.profile.set_text(
             f"Gaps  {conf.get('look_gaps_in', '4')} / {conf.get('look_gaps_out', '8')} px"
@@ -326,6 +329,11 @@ class Picker:
             if image:
                 Gdk.cairo_set_source_pixbuf(cr, image, 0, (h-image.get_height())/2)
                 cr.paint()
+                if self.slug == "perilune":
+                    # The time is a separate layer on the real desktop.
+                    from themes.perilune.orbit import clock
+                    cr.scale(w / 1920, h / 1080)
+                    clock(cr, datetime.now(), self.pair[i])
             else:
                 color(cr, self.pair[i]["surface"])
                 cr.paint()

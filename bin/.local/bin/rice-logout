@@ -1,269 +1,232 @@
-#!/usr/bin/env bash
-# rice-logout — themed wlogout power menu with selectable layouts.
-#
-# Layouts live in ~/.config/wlogout/layouts/<name>/ as a wlogout JSON layout,
-# a stylesheet, and a small layout.conf that records the grid geometry.  The
-# selected layout is remembered in ~/.cache/rice/wlogout-layout, so the main
-# bind reopens whatever was chosen last.
-#
-# The menu is sized from the focused monitor and confined to it with -n.
-# Icons are staged in the surface and selection colours so the glyphs stay
-# readable on both the resting tile and the hover fill.
-set -uo pipefail
+#!/usr/bin/env python3
+"""Select a theme-aware power menu and launch native wlogout on the focused display."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
 
-conf="$HOME/.config/wlogout"
-layouts="$conf/layouts"
-stage="$HOME/.cache/rice/wlogout"
-icons="$stage/icons"
-state="$HOME/.cache/rice/wlogout-layout"
-default_layout="attached"
+CONF = Path.home() / ".config/wlogout"
+CACHE = Path.home() / ".cache/rice"
+STATE = CACHE / "wlogout-layout"
+sys.path.insert(0, str(CONF))
+import menu_art
 
-usage() {
-    cat <<'EOF'
-Usage: rice-logout [option]
 
-  (no option)       Open the power menu with the saved layout
-  --layout NAME     Save NAME and open it
-  --pick            Choose a layout with rofi, then open it
-  --next            Cycle to the next layout and open it
-  --set NAME        Save NAME without opening the menu
-  --list            List available layouts
-  -h, --help        Show this help
-EOF
-}
+def read(path):
+    try:
+        return path.read_text().strip()
+    except FileNotFoundError:
+        return ""
 
-die() {
-    if command -v notify-send >/dev/null 2>&1; then
-        notify-send -u critical "wlogout" "$*"
-    fi
-    printf 'rice-logout: %s\n' "$*" >&2
-    exit 1
-}
 
-layout_names() {
-    local name order
-    while IFS= read -r name; do
-        order=$(conf_value "$layouts/$name/layout.conf" order)
-        printf '%s\t%s\n' "${order:-999}" "$name"
-    done < <(find "$layouts" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null) \
-        | sort -n -k1,1 -k2,2 \
-        | cut -f2
-}
+def catalog():
+    layouts = json.loads((CONF / "layouts.json").read_text())
+    if "cards" not in layouts:
+        raise ValueError("missing fallback layout")
+    actions = {row["label"]: row for row in map(json.loads, (CONF / "layout").read_text().splitlines())}
+    actions["hibernate"] = dict(label="hibernate", action="systemctl hibernate", text="Hibernate", keybind="h")
+    return layouts, actions
 
-conf_value() { # file key
-    awk -F= -v key="$2" '
-        $1 == key {
-            sub(/^[^=]*=/, "")
-            gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-            print
-            exit
-        }' "$1" 2>/dev/null
-}
 
-current_layout() {
-    local name=""
-    [ -s "$state" ] && name=$(<"$state")
-    [ -n "$name" ] && [ -d "$layouts/$name" ] || name=$default_layout
-    printf '%s\n' "$name"
-}
+def theme_default(layouts):
+    theme = read(CACHE / "theme-name")
+    return next((name for name, spec in layouts.items() if theme in spec["themes"]), "cards")
 
-set_layout() {
-    local name=$1
-    [ -n "$name" ] || die "layout name is empty"
-    [ -d "$layouts/$name" ] || die "unknown layout: $name"
-    mkdir -p "$(dirname "$state")"
-    printf '%s\n' "$name" >"$state"
-}
 
-palette="$HOME/.cache/rice/colors.env"
-colour() {
-    awk -F= -v key="$1" '$1 == key { print $2; exit }' "$palette" 2>/dev/null
-}
+def selection(layouts):
+    name = read(STATE)
+    return name if name in layouts else "auto"
 
-# Pick the glyph colour that wins the contrast ratio against a background.
-icon_set() {
-    local hex=${1#\#}
-    if [ "${#hex}" -ne 6 ]; then
-        printf 'white'
-        return
-    fi
-    local r=$((16#${hex:0:2}))
-    local g=$((16#${hex:2:2}))
-    local b=$((16#${hex:4:2}))
-    awk -v r="$r" -v g="$g" -v b="$b" '
-        function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4 }
-        BEGIN {
-            l = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-            print ((l + 0.05) / 0.05 >= 1.05 / (l + 0.05)) ? "black" : "white"
-        }'
-}
 
-stage_icons() {
-    local dir=$1 background=$2 set source name candidate
-    set=$(icon_set "$background")
-    mkdir -p "$icons/$dir"
-    while IFS= read -r source; do
-        name=${source##*/}
-        name=${name%_black.png}
-        candidate="$conf/icons/${name}_${set}.png"
-        [ -f "$candidate" ] || candidate="$conf/icons/${name}_white.png"
-        [ -f "$candidate" ] || candidate="$conf/icons/${name}_black.png"
-        [ -f "$candidate" ] && cp -f "$candidate" "$icons/$dir/$name.png"
-    done < <(find "$conf/icons" -maxdepth 1 -name '*_black.png' -printf '%p\n' | sort)
-}
+def save(name):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(name + "\n")
+    tmp.replace(STATE)
 
-open_layout() {
-    local name=$1 dir="$layouts/$1"
-    [ -d "$dir" ] || die "unknown layout: $name"
-    [ -f "$dir/style.css" ] || die "missing $dir/style.css"
-    [ -f "$dir/layout" ] || die "missing $dir/layout"
-    [ -f "$conf/colors.css" ] || die "missing $conf/colors.css; apply a theme first"
 
-    mkdir -p "$stage"
-    cp -f "$dir/style.css" "$stage/style.css"
-    cp -f "$conf/colors.css" "$stage/colors.css"
-    stage_icons base "$(colour surface)"
-    stage_icons active "$(colour selection_bg)"
+def palette():
+    return dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9A-Fa-f]{6});", (CONF / "colors.css").read_text()))
 
-    local buttons col_gap row_gap inset_x inset_y
-    buttons=$(conf_value "$dir/layout.conf" buttons); buttons=${buttons:-2}
-    col_gap=$(conf_value "$dir/layout.conf" col_gap); col_gap=${col_gap:-0}
-    row_gap=$(conf_value "$dir/layout.conf" row_gap); row_gap=${row_gap:-0}
-    inset_x=$(conf_value "$dir/layout.conf" inset_x); inset_x=${inset_x:-35}
-    inset_y=$(conf_value "$dir/layout.conf" inset_y); inset_y=${inset_y:-25}
 
-    # HyDE-style insets: the launcher owns the block size so every layout can
-    # choose its own proportions without per-button CSS variables.
-    local monitor width height scale x_margin y_margin
-    monitor=$(hyprctl -j monitors 2>/dev/null \
-        | jq -r '.[] | select(.focused) | "\(.width) \(.height) \(.scale)"' \
-        | head -n1)
-    read -r width height scale <<<"${monitor:-1920 1080 1}"
-    width=${width:-1920}
-    height=${height:-1080}
-    scale=${scale:-1}
+def can_hibernate():
+    try:
+        reply = subprocess.check_output([
+            "busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1",
+            "org.freedesktop.login1.Manager", "CanHibernate"
+        ], text=True, stderr=subprocess.DEVNULL, timeout=1)
+        return reply.strip() in ('s "yes"', 's "challenge"')
+    except (OSError, subprocess.SubprocessError):
+        return False
 
-    x_margin=$(awk -v size="$width" -v percent="$inset_x" -v scale="$scale" \
-        'BEGIN { printf "%d", (size * percent / 100) / scale }')
-    y_margin=$(awk -v size="$height" -v percent="$inset_y" -v scale="$scale" \
-        'BEGIN { printf "%d", (size * percent / 100) / scale }')
 
-    exec wlogout -b "$buttons" -c "$col_gap" -r "$row_gap" -n \
-        -L "$x_margin" -R "$x_margin" -T "$y_margin" -B "$y_margin" \
-        --layout "$dir/layout" \
-        --css "$stage/style.css" \
-        --protocol layer-shell
-}
+def buttons(spec, actions, hibernate):
+    names = ["lock", "logout", "reboot", "shutdown"]
+    if not spec.get("compact"):
+        names.insert(1, "suspend")
+        if spec["columns"] in (2, 3):
+            names.insert(2, "hibernate" if hibernate else "cancel")
+    return [actions[name] for name in names]
 
-pick_layout() {
-    command -v rofi >/dev/null 2>&1 || die "rofi is required for --pick"
-    local names=() labels=() name title description choice index
-    mapfile -t names < <(layout_names)
-    [ "${#names[@]}" -gt 0 ] || die "no layouts in $layouts"
-    for name in "${names[@]}"; do
-        title=$(conf_value "$layouts/$name/layout.conf" title); title=${title:-$name}
-        description=$(conf_value "$layouts/$name/layout.conf" description)
-        labels+=("$title${description:+  ·  $description}")
-    done
-    choice=$(printf '%s\n' "${labels[@]}" \
-        | rofi -dmenu -i -format i -p "Power menu" \
-            -mesg "Choose a wlogout layout" \
-            -theme-str 'window { width: 56%; } listview { lines: 10; }') \
-        || return 1
-    [ -n "$choice" ] || return 1
-    index=${choice%$'\n'}
-    [[ "$index" =~ ^[0-9]+$ ]] || die "invalid rofi selection"
-    [ "$index" -lt "${#names[@]}" ] || die "invalid rofi selection"
-    set_layout "${names[$index]}"
-}
 
-action=open
-requested=""
-while [ $# -gt 0 ]; do
-    case $1 in
-        --layout)
-            [ $# -ge 2 ] || die "--layout needs a name"
-            requested=$2
-            action=open
-            shift 2
-            ;;
-        --set)
-            [ $# -ge 2 ] || die "--set needs a name"
-            requested=$2
-            action=set
-            shift 2
-            ;;
-        --pick)
-            action=pick
-            shift
-            ;;
-        --next)
-            action=next
-            shift
-            ;;
-        --list)
-            action=list
-            shift
-            ;;
-        -h|--help)
-            usage
-            exit 0
-            ;;
-        *)
-            die "unknown option: $1"
-            ;;
-    esac
-done
-
-# The main bind is a toggle.  Layout changes close an open menu first so the
-# picker and the next-layout cycle are not swallowed by wlogout's keyboard grab.
-if pgrep -x wlogout >/dev/null 2>&1; then
-    case $action in
-        open)
-            pkill -x wlogout
-            exit 0
-            ;;
-        pick|next)
-            pkill -x wlogout
-            sleep 0.15
-            ;;
-    esac
-fi
-
-case $action in
-    list)
-        active=$(current_layout)
-        while IFS= read -r name; do
-            title=$(conf_value "$layouts/$name/layout.conf" title); title=${title:-$name}
-            description=$(conf_value "$layouts/$name/layout.conf" description)
-            marker="  "
-            [ "$name" = "$active" ] && marker="● "
-            printf '%s%s\t%s\n' "$marker" "$title" "$description"
-        done < <(layout_names)
-        ;;
-    set)
-        set_layout "$requested"
-        ;;
-    pick)
-        pick_layout || exit 0
-        open_layout "$(current_layout)"
-        ;;
-    next)
-        mapfile -t names < <(layout_names)
-        [ "${#names[@]}" -gt 0 ] || die "no layouts in $layouts"
-        active=$(current_layout)
-        next_index=0
-        for i in "${!names[@]}"; do
-            if [ "${names[$i]}" = "$active" ]; then
-                next_index=$(( (i + 1) % ${#names[@]} ))
+def focused_display():
+    """Match logical coordinates to GTK's output order, independent of Hyprland IDs."""
+    import gi
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk
+    display = Gdk.Display.get_default()
+    if not display:
+        raise RuntimeError("No graphical display")
+    index = 0
+    try:
+        monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], timeout=2))
+        target = next(m for m in monitors if m["focused"])
+        for i in range(display.get_n_monitors()):
+            geom = display.get_monitor(i).get_geometry()
+            if (geom.x, geom.y) == (target["x"], target["y"]):
+                index = i
                 break
-            fi
-        done
-        set_layout "${names[$next_index]}"
-        open_layout "${names[$next_index]}"
-        ;;
-    open)
-        [ -n "$requested" ] && set_layout "$requested"
-        open_layout "$(current_layout)"
-        ;;
-esac
+    except (OSError, ValueError, KeyError, StopIteration, subprocess.SubprocessError):
+        pass
+    geo = display.get_monitor(index).get_geometry()
+    return index, geo.width, geo.height
+
+
+def geometry(spec, count, width, height):
+    cols = spec["columns"]
+    rows, extra = divmod(count, cols)
+    if extra or not rows:
+        raise ValueError("incomplete button grid")
+    w, h = spec["size"]
+    gap = spec["gap"]
+    factor = min(1, (width-40)/(cols*w+(cols-1)*gap), (height-40)/(rows*h+(rows-1)*gap))
+    w, h, gap = round(w*factor), round(h*factor), round(gap*factor)
+    dx, dy = width-cols*w-(cols-1)*gap, height-rows*h-(rows-1)*gap
+    return factor, ["-b", cols, "-c", gap, "-r", gap, "-L", dx//2, "-R", dx-dx//2,
+                    "-T", dy//2, "-B", dy-dy//2]
+
+
+def stage(path, name, spec, items, colors, factor, preview):
+    # Native wlogout fills each column first. Artwork and indices use visual order.
+    cols = spec["columns"]
+    w, h = spec["size"]
+    # GTK label alignment differs across wlogout versions. Keep its accessible
+    # text and place the visible caption in the same SVG as the icon.
+    css = [(CONF / "style.css").read_text(), "button label { opacity: 0; font-size: 1px; }"]
+    rows = []
+    for i, button in enumerate(items):
+        label = button["label"]
+        row = dict(button)
+        if preview:
+            row["action"] = "true"
+        rows.append(json.dumps(row))
+        radii = " ".join(f"{round(r*factor)}px" for r in menu_art.corners(name, spec, i))
+        css.append(f"#{label} {{ border-radius: {radii}; animation-delay: {i*22}ms; }}")
+        for active in (False, True):
+            filename = label + ("-active.svg" if active else ".svg")
+            art = menu_art.art(name, spec, button, i, colors, active)
+            (path / filename).write_text(menu_art.svg(w, h, art))
+            selector = f"#{label}:hover, #{label}:active" if active else f"#{label}"
+            css.append(f'{selector} {{ background-image: url("{filename}"); }}')
+    (path / "layout").write_text("\n".join(line for col in range(cols) for line in rows[col::cols]) + "\n")
+    (path / "colors.css").write_text((CONF / "colors.css").read_text())
+    (path / "style.css").write_text("\n".join(css))
+
+
+def launch(name, spec, items, colors, monitor, preview=False):
+    index, width, height = monitor
+    factor, args = geometry(spec, len(items), width, height)
+    with tempfile.TemporaryDirectory(prefix="rice-logout-", dir=os.environ.get("XDG_RUNTIME_DIR")) as temp:
+        path = Path(temp)
+        stage(path, name, spec, items, colors, factor, preview)
+        command = ["wlogout", "-n", "-P", index, *args, "--layout", path / "layout",
+                   "--css", path / "style.css", "--protocol", "layer-shell"]
+        return subprocess.run(list(map(str, command))).returncode
+
+
+def choose(layouts, current, default, items, colors, monitor):
+    try:
+        from menu_picker import pick
+        return pick(layouts, current, default, items, colors, monitor)
+    except (ImportError, ValueError, RuntimeError) as error:
+        print(f"rice-logout: {error}, using rofi", file=sys.stderr)
+    labels = ["Follow desktop theme · " + layouts[default]["title"]]
+    labels += [s["title"] + " · " + s["description"] for s in layouts.values()]
+    names = ["auto", *layouts]
+    result = subprocess.run(["rofi", "-dmenu", "-no-custom", "-i", "-format", "i",
+                             "-selected-row", str(names.index(current)), "-p", "Power menu"],
+                            input="\n".join(labels), text=True, capture_output=True)
+    if not result.returncode and result.stdout.strip().isdigit():
+        return names[int(result.stdout)]
+    return None
+
+
+def main(argv=None):
+    layouts, actions = catalog()
+    names = ["auto", *layouts]
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="verify menu files without opening")
+    group.add_argument("--list", action="store_true", help="list layouts and current choice")
+    group.add_argument("--set", choices=names, help="save without opening")
+    group.add_argument("--layout", choices=names, help="save and open")
+    group.add_argument("--pick", action="store_true", help="choose visually, then open")
+    group.add_argument("--next", action="store_true", help="cycle and open")
+    group.add_argument("--preview", choices=names, help="open with every action disabled, without saving")
+    args = parser.parse_args(argv)
+    default = theme_default(layouts)
+    saved = selection(layouts)
+    active = default if saved == "auto" else saved
+    if args.check:
+        colors = palette()
+        for file in ("style.css", "menu_picker.py", "picker.css"):
+            if not (CONF / file).stat().st_size:
+                raise ValueError(f"empty {file}")
+        for name, spec in layouts.items():
+            items = buttons(spec, actions, False)
+            geometry(spec, len(items), 1280, 720)
+            menu_art.preview(name, spec, items, colors)
+        print(f"wlogout layouts ({len(layouts)})")
+        return 0
+    if args.list:
+        for key in names:
+            title = "Follow desktop theme" if key == "auto" else layouts[key]["title"]
+            desc = layouts[default]["title"] if key == "auto" else layouts[key]["description"]
+            print(f"{'●' if key == saved else ' '} {key:10} {title}  ·  {desc}")
+        return 0
+    if args.set:
+        save(args.set)
+        return 0
+
+    if subprocess.run(["pkill", "-u", str(os.getuid()), "-x", "wlogout"]).returncode == 0:
+        if not any((args.next, args.pick, args.layout, args.preview)):
+            return 0
+    monitor = focused_display()
+    colors = palette()
+    hibernate = can_hibernate()
+    items = {n: buttons(spec, actions, hibernate) for n, spec in layouts.items()}
+    requested = args.layout or args.preview
+    if args.pick:
+        requested = choose(layouts, saved, default, items, colors, monitor)
+        if requested is None:
+            return 0
+    if args.next:
+        order = list(layouts)
+        requested = order[(order.index(active) + 1) % len(order)]
+    if requested:
+        if not args.preview:
+            save(requested)
+        active = default if requested == "auto" else requested
+    return launch(active, layouts[active], items[active], colors, monitor, bool(args.preview))
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, KeyError, ValueError, RuntimeError) as error:
+        print(f"rice-logout: {error}", file=sys.stderr)
+        raise SystemExit(1)

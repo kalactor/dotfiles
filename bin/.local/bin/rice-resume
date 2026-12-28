@@ -43,7 +43,7 @@ waybar_on_secondary() {
 }
 
 waybar_ready() {
-    waybar_on_primary && ! waybar_on_secondary
+    waybar_on_primary && ! waybar_on_secondary && "$HOME/.local/bin/rice-bar" status >/dev/null 2>&1
 }
 
 # A running process can lose its layer surface across suspend/DPMS. First try
@@ -51,7 +51,7 @@ waybar_ready() {
 for _ in 1 2; do
     if ! pgrep -x waybar >/dev/null 2>&1; then
         # Do not let the long-lived bar inherit the resume lock.
-        setsid waybar >/dev/null 2>&1 < /dev/null 9>&- &
+        "$HOME/.local/bin/rice-bar" restore 9>&- || log "Waybar restore failed"
     elif ! waybar_on_primary || waybar_on_secondary; then
         pkill -USR2 -x waybar 2>/dev/null || true
     fi
@@ -70,10 +70,6 @@ if ! waybar_ready; then
     log "Waybar did not recover exclusively on DP-3"
     failed=1
 else
-    # theme-apply has already reloaded the palette, but at login the style
-    # watcher may not have been ready yet. Repeat the touch once the bar is up.
-    sleep 0.5
-    touch "$HOME/.config/waybar/style.css" 2>/dev/null || true
     log "resume complete: Waybar on DP-3 only"
 fi
 

@@ -1,104 +1,94 @@
-import subprocess
-import time
+#!/usr/bin/env python3
+"""Listen for player changes, animating only long, actively playing titles."""
+from __future__ import annotations
+
+import html
 import json
-import sys
 
-# Customization settings (easy to modify)
-GLYPH_FONT_FAMILY="Symbols Nerd Font Mono" # Set to your desired symbols font
-# Those are glyphs that will be always visible at left side of module.
-GLYPHS = {
-    "paused": "",
-    "playing": "",
-    "stopped": ""
-}
-DEFAULT_GLYPH = ""  # Glyph when status is unknown or default
-EMPTY_GLYPH = ""  # Dimmed play glyph when no player is active
+GLYPHS = {"paused": "", "playing": "", "stopped": ""}
+EMPTY_GLYPH = ""
 EMPTY_TOOLTIP = "Nothing playing"
-SCROLL_TEXT_LENGTH = 25  # Length of the song title part (excludes glyph and space)
-REFRESH_INTERVAL = 0.4  # How often the script updates (in seconds)
-PLAYERCTL_PATH = "/usr/bin/playerctl" # Path to playerctl, use which playerctl to find yours.
-
-# Function to get player status using playerctl
-def get_player_status():
-    try:
-        result = subprocess.run([PLAYERCTL_PATH, 'status'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        status = result.stdout.decode('utf-8').strip().lower()
-        if result.returncode != 0 or not status:
-            return "stopped"  # Default to stopped if no status
-        return status
-    except Exception as e:
-        return "stopped"
-
-# Function to get currently playing song using playerctl
-def get_current_song():
-    try:
-        result = subprocess.run([PLAYERCTL_PATH, 'metadata', 'title'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        song_title = result.stdout.decode('utf-8').strip()
-        if result.returncode != 0 or not song_title:
-            return None  # Return None if no song is playing or an error occurred
-        return song_title
-    except Exception as e:
-        return None
-
-# Function to generate scrolling text with fixed length
-def scroll_text(text, length=SCROLL_TEXT_LENGTH):
-    text = text.ljust(length)  # Ensure the text is padded to the desired length
-    scrolling_text = text + ' ' + text[:length]  # Add space and repeat start for scrolling effect
-    
-    for i in range(len(scrolling_text) - length):
-        yield scrolling_text[i:i + length]  # Use a generator to yield scrolling parts
+SCROLL_TEXT_LENGTH = 23
 
 
 def empty_output():
-    """A dimmed play glyph keeps the module visible when nothing is playing."""
+    return {"text": EMPTY_GLYPH, "tooltip": EMPTY_TOOLTIP, "class": "empty"}
+
+
+def frame(status: str, title: str, offset: int = 0) -> dict:
+    if not title:
+        return empty_output()
+    visible = title
+    if len(title) > SCROLL_TEXT_LENGTH:
+        if status == "playing":
+            loop = title + "   "
+            start = offset % len(loop)
+            visible = (loop + loop)[start:start + SCROLL_TEXT_LENGTH]
+        else:
+            visible = title[:SCROLL_TEXT_LENGTH - 1] + "…"
     return {
-        "text": f"<span font_family='{GLYPH_FONT_FAMILY}'>{EMPTY_GLYPH}</span>",
-        "tooltip": EMPTY_TOOLTIP,
-        "class": "empty",
+        "text": f"{GLYPHS.get(status, EMPTY_GLYPH)}  {html.escape(visible)}",
+        "tooltip": f"{status.title()}: {html.escape(title)}",
+        "class": status,
     }
 
 
-if __name__ == "__main__":
-    scroll_generator = None
-    
-    while True:
-        output = {}
-        
+def main():
+    import gi
+    gi.require_version("Playerctl", "2.0")
+    from gi.repository import GLib, Playerctl
+
+    manager = Playerctl.PlayerManager()
+    timer = None
+    current = None
+
+    def refresh(*_):
+        nonlocal timer, current
+        players = manager.props.players
+        player = next((p for p in players if p.props.playback_status ==
+                       Playerctl.PlaybackStatus.PLAYING), players[0] if players else None)
+        status, title = "stopped", ""
+        if player:
+            try:
+                status = player.props.playback_status.value_nick.lower()
+                title = " ".join((player.get_title() or "").split())
+            except GLib.Error:
+                pass
+        if current == (status, title):
+            return
+        current = status, title
+        if timer is not None:
+            GLib.source_remove(timer)
+            timer = None
+        offset = 0
+
+        def emit():
+            nonlocal offset
+            print(json.dumps(frame(status, title, offset)), flush=True)
+            offset += 1
+            return True
+
+        emit()
+        if status == "playing" and len(title) > SCROLL_TEXT_LENGTH:
+            timer = GLib.timeout_add(400, emit)
+
+    def attach(manager, name):
         try:
-            # Get the player status and song title
-            status = get_player_status()
-            song = get_current_song()
+            player = Playerctl.Player.new_from_name(name)
+        except GLib.Error:
+            return
+        player.connect("metadata", refresh)
+        player.connect("playback-status", refresh)
+        manager.manage_player(player)
+        refresh()
 
-            # Get the glyph based on player status
-            glyph = GLYPHS.get(status, DEFAULT_GLYPH)
+    manager.connect("name-appeared", attach)
+    manager.connect("player-vanished", refresh)
+    for name in manager.props.player_names:
+        attach(manager, name)
+    refresh()
+    GLib.MainLoop().run()
 
-            if song:
-                if len(song) > SCROLL_TEXT_LENGTH:  # Adjusted for fixed glyph space
-                    if scroll_generator is None:
-                        scroll_generator = scroll_text(song)  # Initialize the generator
-                    try:
-                        song_text = next(scroll_generator)
-                    except StopIteration:
-                        scroll_generator = scroll_text(song)
-                        song_text = next(scroll_generator)
-                else:
-                    song_text = song.ljust(SCROLL_TEXT_LENGTH)  # Ensure the song title is padded
-                    scroll_generator = None
-                # Combine glyph and song text with a fixed space
-                output['text'] = f"<span font_family='{GLYPH_FONT_FAMILY}'>{glyph}</span> {song_text}"
-                output['tooltip'] = f"{status.title()}: {song}"
-            else:
-                # No player, or a player with no title: keep a dimmed play
-                # glyph in the bar so the music controls never vanish.
-                output = empty_output()
 
-        except Exception as e:
-            output['text'] = f" Error: {str(e)}".ljust(SCROLL_TEXT_LENGTH + 2)  # Show error with stop symbol
-            output['tooltip'] = str(e)
-            output['class'] = "error"
-
-        # Print the JSON-like output
-        print(json.dumps(output), end='\n')
-
-        time.sleep(REFRESH_INTERVAL)
-
+if __name__ == "__main__":
+    main()

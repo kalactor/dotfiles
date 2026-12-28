@@ -1,0 +1,10 @@
+[Unit]
+Description=Waybar Stay Awake
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=exec
+# systemd-inhibit runs the child only after logind has granted the idle lock.
+ExecStart=/usr/bin/systemd-inhibit --no-ask-password --what=idle --who=rice-awake "--why=Waybar Stay Awake" /usr/bin/sh -c 'pkill -RTMIN+11 -H -u %U -x waybar; exec sleep infinity'
+ExecStopPost=-/usr/bin/pkill -RTMIN+11 -H -u %U -x waybar

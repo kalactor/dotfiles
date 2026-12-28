@@ -1,0 +1,71 @@
+#style-picker {
+    background-color: rgba(0, 6, 12, 0.52);
+    font: 14px Inter, sans-serif;
+    color: @theme_fg_color;
+}
+#style-panel {
+    border: 1px solid alpha(@theme_fg_color, 0.20);
+    border-radius: 22px;
+    background: @theme_bg_color;
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.32);
+    padding: 22px;
+}
+#style-header { margin: 0 8px 18px; }
+#style-title { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+#shortcut, #style-hint { color: alpha(@theme_fg_color, 0.76); font-size: 13px; }
+#style-panel scrolledwindow, #style-panel viewport, #style-panel list {
+    background: transparent;
+    color: @theme_fg_color;
+}
+#style-panel row {
+    background: transparent;
+    color: @theme_fg_color;
+    min-height: 58px;
+    border-radius: 12px;
+    padding: 1px 12px;
+    margin: 2px 0;
+    border: 1px solid transparent;
+    outline: none;
+}
+#style-panel row:first-child {
+    background: alpha(@theme_fg_color, 0.05);
+    min-height: 48px;
+    margin-bottom: 8px;
+}
+#style-panel row:hover { background: alpha(@theme_fg_color, 0.08); }
+#style-panel row:selected {
+    background: alpha(@theme_selected_bg_color, 0.11);
+    border-color: @theme_selected_bg_color;
+}
+#active-mark { min-width: 18px; font-size: 17px; color: @theme_selected_bg_color; }
+#style-name { font-size: 15px; font-weight: 600; }
+#default-style {
+    color: @theme_fg_color;
+    background: alpha(@theme_fg_color, 0.08);
+    padding: 5px 12px;
+    border-radius: 12px;
+    margin: 10px 4px;
+    font-weight: 600;
+}
+#style-footer {
+    margin: 14px 6px 0;
+    padding-top: 16px;
+    border-top: 1px solid alpha(@theme_fg_color, 0.15);
+}
+#style-footer button {
+    color: @theme_fg_color;
+    background: transparent;
+    border: none;
+    text-shadow: none;
+    box-shadow: none;
+    min-height: 38px;
+    padding: 0 18px;
+    font-weight: 600;
+    border-radius: 10px;
+}
+#style-footer button:hover { background: alpha(@theme_fg_color, 0.08); }
+#style-footer #style-apply {
+    color: @theme_selected_fg_color;
+    background: @theme_selected_bg_color;
+}
+#style-footer #style-apply:hover { background: mix(@theme_selected_bg_color, @theme_fg_color, 0.14); }

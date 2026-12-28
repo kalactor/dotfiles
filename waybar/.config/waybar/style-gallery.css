@@ -1,0 +1,5 @@
+@import "style.css";
+#waybar > box { border-radius: 2px; border-color: @bar_fg; box-shadow: 2px 2px @bar_fg; }
+#waybar label.module, #waybar #workspaces button { border-radius: 1px; }
+#waybar #clock:not(.date) { font-weight: 800; }
+#waybar #custom-theme { color: @bar_accent_alt; }

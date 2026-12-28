@@ -16,10 +16,10 @@ rice-mode status
 | Path | Contents |
 |---|---|
 | `hypr/.config/hypr/` | modular Lua config (`hyprland.lua` + `monitors`, `env`, `look`, `input`, `autostart`, `binds`, `rules`, `workspaces`), `hyprlock.conf`, `hyprpaper.conf` |
-| `waybar/.config/waybar/` | bar config, three switchable layouts (`layouts.json`, `rice-bar`) + CSS (imports generated `colors.css`) |
+| `waybar/.config/waybar/` | seven theme profiles, three Night Riviera layouts and shared Waybar styles |
 | `swaync/.config/swaync/` | notification daemon + CSS |
 | `rofi/.config/rofi/` | launcher (imports generated `colors.rasi`) |
-| `wlogout/.config/wlogout/` | Ten selectable power-menu layouts (`rice-logout`, imports generated `colors.css`) |
+| `wlogout/.config/wlogout/` | Seven theme-aware power-menu layouts (`rice-logout`, imports generated `colors.css`) |
 | `kitty/.config/kitty/` | terminal (includes generated `colors.conf`) |
 | `btop/.config/btop/` | resource monitor (generated `themes/wallust.theme`) |
 | `cava/.config/cava/` | audio visualizer (generated `themes/wallust`) |
@@ -35,7 +35,7 @@ rice-mode status
 | `bin/.local/bin/` | `wall`, `theme-apply`, `rice-contrast`, `rice-theme-audit`, `rice-walls`, `rice-mode`, `kde-theme`, `telegram-theme`, `rice-*` helpers |
 | `gtk/.config/gtk-{3,4}.0/` | GTK settings + generated `gtk.css` |
 | `rice/.config/rice/hooks/` | optional `theme-set.d/` hooks |
-| `systemd/.config/systemd/user/` | `rice-sun.service` + `rice-sun.timer` |
+| `systemd/.config/systemd/user/` | Sunrise and sunset timer, Stay Awake and Perilune services |
 | `tests/` | unit fixtures plus failure-path, syntax and isolated-Stow smoke tests |
 | `system/` | **copies only** — system config, SDDM theme, package lists |
 
@@ -82,8 +82,8 @@ address and API token live in `~/.local/state/tempmail-waybar` (mode `0600`).
 Left click copies the address, middle click creates a new one, right click
 opens the inbox. It polls temp-mail.org every 30 s, so treat it as
 best-effort: when the service is unreachable the icon turns red and the
-tooltip carries the reason. Drop `custom/tempmail` from `modules-right` to
-disable it.
+tooltip carries the reason. Remove `custom/tempmail` from the
+`group/tools` and `group/island-status` module lists to disable it.
 
 The Waybar password module ships in `bin/.local/bin/passgen-waybar`. Left
 click generates a password from the saved options and copies it with
@@ -138,16 +138,34 @@ in those windows. Clicking the module focuses that browser and sends `Ctrl+J`
 with `wtype`, which is in `pkglists/native.txt`; without it the bar falls back
 to launching the browser's downloads URL.
 
-### RAM in the bar
+### Waybar controls
 
-The `custom/memory` module sits next to the CPU icon and refreshes every
-second. It prints `󰍛 43%`; hovering expands a full breakdown — used, available
-and total memory, page cache, buffers, shared memory, swap and the three
-largest resident processes. The label turns amber from 70% and red from 90%,
-using the same warning palette as the Night Riviera CPU states. Clicking it
-opens btop. `rice-memory` reads `/proc/meminfo` and `/proc/*/statm`; the module
-is part of the default bar, the `board` status cluster and the `island` service
-strip, and is left out of `minimal`.
+The centered bar keeps workspaces and media on the left, the date, clock and
+weather in the middle, and system controls on the right. The icon on the far
+left follows the active theme. Click it to open the theme picker or right-click
+for that theme’s wallpapers. Click the clock to show or hide seconds.
+
+Click the **sliders** next to power for CPU and RAM meters, temporary mail,
+passwords, Bluetooth, updates, stay-awake mode, power profiles and the system
+tray. Right-click the sliders to open btop. Hover for memory, swap and the
+three largest processes.
+
+Click the light bulb to toggle **Stay Awake**. The setting survives theme
+changes, layout switches and Waybar restarts. The user service
+`rice-awake.service` holds an idle lock until you turn it off or log out.
+Manual lock and suspend still work. Night Riviera shows the bulb directly
+on all three layouts.
+
+The sliders show a warning even when the drawer is closed. CPU thresholds are
+50% and 80%, and RAM thresholds are 70% and 90%. The helper samples every two
+seconds and refreshes the process list every 15 seconds. Night Riviera's Board
+and Island keep separate meters.
+
+Click the media button to play or pause, right-click for next, or middle-click
+for previous. The media and download helpers use `python-gobject` with
+Playerctl and Gio to follow changes. Only long playing titles scroll.
+Hover over Wi-Fi for the network name and traffic. Right-click the clock to
+switch calendar views.
 
 `system/` is deliberately not stowed; see `system/README.md`.
 
@@ -251,10 +269,10 @@ chooses from that theme's wallpaper tree instead of
 Each palette also carries bar-safe status colours (`bar_danger`,
 `bar_success`, `bar_warning`, `bar_info`, `bar_accent`, `bar_accent_alt`)
 derived against `bar_bg`, so recorder, VPN, DND and power-profile icons stay
-readable. Light modes use a light tinted bar with dark text; dark modes use a
-dark bar with light text. The clock and status icons use `bar_accent`, which
-keeps the theme accent while staying validated against `bar_bg` rather than
-`selection_bg`.
+readable. The standard bar blends `bar_bg` with `surface` for a softer tint.
+Its active workspace uses the palette’s selection colors, with an underline
+on the Ink profile. The secondary monitor’s visible workspace has a subtle
+background so it stays distinct from the focused workspace.
 
 Press **`Super+Shift+T`** to compare themes. Type to search, use ↑ and ↓ to
 browse, and drag the divider or press ← and → to compare the two wallpapers.
@@ -262,7 +280,7 @@ The strips below show each palette. **Light**, **Split** and **Dark** only
 change the preview. Enter or **Apply theme** keeps your current light/dark
 schedule. Escape closes the picker without applying anything.
 
-The picker groups the 18 themes using `~/.config/rice/theme-groups.json`.
+The picker groups the 19 themes using `~/.config/rice/theme-groups.json`.
 Search by group, theme name or description. Personal themes outside the
 group list appear under **Other**. Below the two palettes, the preview
 shows the selected theme’s gaps, corner radius, animation duration and
@@ -270,7 +288,7 @@ workspace travel.
 
 | Group | Themes in picker order |
 |---|---|
-| Daily drivers | Lamplight, Gruvbox, Night Riviera |
+| Daily drivers | Perilune, Lamplight, Gruvbox, Night Riviera |
 | Technical | Phosphor, Blueprint, Marginalia |
 | Nature | Abyssal, Alpenglow, Dune, Provence |
 | Japanese | Karesansui, Sumi, Yozakura |
@@ -356,6 +374,11 @@ RICE_THEME_ENGINE=hellwal wall next
   is a moonlit garden with warm paper type, a sage accent and a sand
   secondary. The defaults pair raked gravel with a single lantern. Alternate
   images show mossy stones and a shrine after dark.
+- **[Perilune](rice/.config/rice/themes/perilune/README.md)** pairs a lunar
+  globe on DP-3 with a horizon on HDMI-A-1. The clock and phase display
+  sit behind your windows. Click the percentage in the center of the bar
+  to open a lunar calendar. **Super+A** opens a matching side launcher.
+  The four 4K wallpapers and the renderer are included.
 - **Lamplight** shows the same alpine boathouse in morning mist and by
   moonlight. Daytime pairs warm paper with spruce ink and terracotta.
   At night, amber windows and celadon highlights stand out against deep
@@ -445,15 +468,43 @@ The wallpaper picker cycles in filename order.
 
 `rice/.config/rice/walls.manifest` tracks every image, its dimensions and
 its restore recipe. Selecting a theme installs missing bundled artwork
-without network access. Lamplight includes both defaults, Phosphor includes
+without network access. Perilune and Lamplight include both defaults, Phosphor includes
 the two oscilloscope images and Karesansui includes the moss garden.
 `rice-walls --fetch` can also restore images with Wallhaven recipes.
 Keep personal backups for manual entries, including the McLaren photos.
 Credits for external artwork live alongside each theme’s wallpaper folders.
 
-### Bar layouts
+### Waybar styles and layouts
 
-Waybar ships with three switchable layouts:
+Press **Super+Alt+B** or run `rice-bar pick` to preview all seven styles in
+your current colors. Use ↑ and ↓ to choose, then press Enter or click
+**Apply style**. Esc cancels.
+
+Your choice stays in effect across theme changes. Perilune keeps its own
+bar choice so its lunar controls can appear without overwriting your usual
+style. Colors still follow your desktop. Choose **Follow desktop theme** to restore automatic styling,
+including the saved layout for Night Riviera. You can also select a style
+with `rice-bar style warm` and reset it with `rice-bar style auto`.
+
+In automatic mode, the active theme selects a profile in `waybar/.config/waybar/layouts.json`.
+Each stylesheet imports the same controls and generated palette. Unknown
+themes and wallpaper-derived palettes use Warm.
+
+| Profile | Themes |
+|---|---|
+| Perilune | Perilune |
+| Warm | Lamplight, Gruvbox, Marginalia |
+| Technical | Blueprint, Phosphor |
+| Nature | Alpenglow, Dune, Provence, Abyssal |
+| Ink | Karesansui, Sumi, Yozakura |
+| Gallery | Bauhaus, Vermeer |
+| Racing | Gulf 917, McLaren F1, Red Bull Racing |
+
+`rice-bar sync` keeps the current bar running for palette-only changes and
+restores it if the layout, profile, or generated configuration changes.
+`rice-bar status` checks the running process and layer on DP-3.
+
+Night Riviera has three switchable layouts.
 
 | Layout | Shape |
 |---|---|
@@ -470,7 +521,8 @@ another theme restores the standard single top bar, and the layout keybind is
 inactive there. Night Riviera remembers its last layout when you return.
 `rice-bar next` cycles them, `rice-bar set <layout>` selects one, and
 `rice-bar restore` reapplies the saved layout at login.
-**`Super+Shift+B`** cycles layouts. Clicking the split-flap clock cycles too;
+**`Super+Shift+B`** cycles layouts and returns Waybar to automatic styling.
+Clicking the split-flap clock cycles too, and
 right-clicking it toggles between the top board and the bottom island. The selection is stored in
 `~/.cache/rice/bar-layout`; the generated Waybar config for each layout is in
 `~/.cache/rice/waybar/`. A layout may carry a `module-overrides` object in
@@ -558,9 +610,29 @@ tooltips, icons, selection and view surfaces follow the same palette.
 | Qt apps | next open (qt6ct + Kvantum) |
 | Chrome | not themed by hellwal; Chrome's own UI theme is separate |
 
-hyprlock uses the current light/dark wallpaper as a blurred background and
-adjusts its scrim and clock colour per mode, so the lock screen stays readable
-in both palettes.
+### Lock screen
+
+`Super+L`, the power menu and idle locking all open Hyprlock through
+hypridle. The next lock uses the selected theme's wallpaper, clock, accent
+colours and password field. The field stays visible when empty. Its outline
+changes for Caps Lock, authentication and failed attempts.
+
+| Layout | Themes | Design |
+|---|---|---|
+| Perilune | Perilune | Open clock beside the moon, live lunar phase and a separate horizon on HDMI-A-1 |
+| Almanac | Lamplight, Alpenglow, Abyssal, Dune, Provence | Round dial and sunrise |
+| Ink | Karesansui, Sumi, Yozakura | Paper scroll with a rising sun |
+| Folio | Marginalia, Vermeer, Night Riviera | Double border, serif clock and italic date |
+| Racing | McLaren, Gulf, Red Bull | Split racing stripe and slanted numerals |
+| Instrument | Blueprint, Phosphor | Monospaced clock and registration marks |
+| Gallery | Bauhaus, Gruvbox | Geometric shapes and bold numerals |
+
+Wallpaper-derived palettes and unknown themes use Almanac. `rice-contrast`
+writes the profile and palette together to `~/.config/hypr/hyprlock-colors.conf`.
+Edit `hypr/.config/hypr/lock/` for individual layouts and `hyprlock.conf`
+for shared widgets. Perilune uses the same local phase estimate as Waybar,
+refreshed every 15 minutes. No lock screen captures the active workspace
+for its wallpaper.
 
 ### Telegram Desktop
 
@@ -606,10 +678,10 @@ It receives the image path as `$1` and the palette mode as `$RICE_MODE`.
 ## Automatic light/dark mode
 
 `rice-mode` computes sunrise/sunset locally with the NOAA solar algorithm. No
-network access or extra package is needed after the location is known. The
-default location is `28.133528,76.7542707` (the same coordinates as the Waybar
-weather module); change it with `rice-mode location LAT,LON` or
-`rice-mode location auto`.
+network access or extra package is needed for solar calculations after the
+location is known. Waybar reads the same local setting for weather every
+15 minutes. The fallback is the Delhi region. Set a location with
+`rice-mode location LAT,LON` or `rice-mode location auto`.
 
 | Command | Effect |
 |---|---|
@@ -657,7 +729,8 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+G` / `Super+Ctrl+G` | toggle / lock window group |
 | `Super+Ctrl+W` | reveal a swallowed terminal |
 | `Super+Shift+R` | reload Hyprland config |
-| `Super+Shift+B` | next Waybar layout (board / island / minimal) |
+| `Super+Alt+B` | preview and choose a Waybar style |
+| `Super+Shift+B` | next Night Riviera layout (board / island / minimal) |
 | `Print` / `Shift+Print` | screenshot region / all screens |
 | `Super+Print` / `Super+Shift+Print` | screenshot output-or-region / window |
 | `Super+Shift+X` | OCR a region into the clipboard |
@@ -690,11 +763,23 @@ app, and opening them does not take focus from the main window. The phone
 parks against the right edge with a 60px strip for the panel; the emulator
 keeps the panel attached when the phone is moved or resized.
 
+### Notifications
+
+Press **Super+N** to open SwayNC on DP-3. **Super+Shift+N** or a right-click
+on the Waybar bell toggles Do Not Disturb. **Super+Ctrl+N** clears the list.
+Theme changes reload the colors in place, keeping the list and mute setting.
+
+If popups are missing, check the bell. **DND** means Do Not Disturb is on.
+**Paused** means an app has requested silence. Open the center to resume
+popups when appropriate. **Offline** means the notification service is
+unavailable. Run `rice-doctor` to check notification delivery.
+
 ### Screenshots and OCR
 
 `rice-screenshot` saves to `~/Pictures/Screenshots` (override with
-`RICE_SCREENSHOT_DIR`), copies the image to the clipboard, and offers an
-**Annotate** action that opens Satty as a centered floating window. The OCR
+`RICE_SCREENSHOT_DIR`) and copies the image to the clipboard. The preview
+offers **Annotate** to open Satty and **Show in folder** to select the
+saved image in Dolphin. The OCR
 mode uses Tesseract with English and Hindi when available, copies the
 recognized text, and keeps the source image. It can also be run directly:
 
@@ -719,46 +804,49 @@ Hyprland uses a Material 3-inspired preset: spring-based window movement,
 crisp pop-in/out for windows, slide-fade workspace changes, slide-fade special
 workspaces, and fading layers. wlogout is matched on its real `logout_dialog`
 layer namespace, so its backdrop is blurred and the overlay fades in. The
-default menu is HyDE's attached 2×2 layout: only the outer corners are rounded,
-and hover fills the tile with the palette selection colour while easing its
-corners and glyph outward. The old version animated GTK margins, which forced a
-grid relayout on every frame; the current version animates colour, radius, and
-background size only, so the motion stays smooth. Every layout also plays a
-short entrance: the tiles fade in and their glyphs pop, staggered across the
-grid, using GTK's own CSS animations. Geometry uses HyDE's springy
-`cubic-bezier(0.55, 0, 0.28, 1.682)`, while colours use a gentler curve. Focus
-is a faint ring rather than a fill, which keeps the first tile neutral when the
-menu opens. `rice-logout` sizes the block from the focused monitor, confines
-wlogout to that monitor, and stages black or white icons against the active
-surface and selection colours.
+buttons fade in successively. Keyboard focus has an accent outline and hover
+uses the current theme's selection colours.
 
 ### Power menu layouts
 
-`Super+Shift+Backspace` opens a rofi picker and `Super+Ctrl+Backspace` cycles to
-the next layout. The choice is remembered in `~/.cache/rice/wlogout-layout`, so
-`Super+Backspace` reopens the last one.
+Press `Super+Backspace` or click Waybar's power icon to toggle the menu on the
+focused monitor. Right-click the icon or press `Super+Shift+Backspace` for
+live previews. Browse with ↑ and ↓, then press Enter to save and open the menu.
+Escape cancels. Small displays use a rofi list. `Super+Ctrl+Backspace` cycles
+through the seven layouts and pins the next one.
 
-| Layout | Shape | Source |
+**Follow desktop theme** is the default. A pinned layout keeps its shape
+across theme changes and still updates its colours. The launcher remembers
+the choice in `~/.cache/rice/wlogout-layout`. Removed layouts revert to automatic.
+
+| Layout | Design | Automatic for |
 |---|---|---|
-| `attached` | 2×2 attached tiles, outer-corner rounding | HyDE style 2 |
-| `grid` | 3×2 tiles with soft gaps | HyDE style 1 |
-| `pills` | 3×2 translucent pills, wide rounding | JaKooLit |
-| `cards` | single row of floating cards | HyprNova |
-| `capsule` | 3×2 grid with capsule ends | BlackNode |
-| `glass` | 3×2 frosted tiles over a dimmed backdrop | ML4W Glass |
-| `modern` | 3×2 accent-edged cards | ML4W Modern |
-| `minimal` | icon-only row with a soft halo | Vieg |
-| `mosaic` | 2×2 quadrants with colour-edged rules | LierB |
-| `compact` | small 2×2 block with tight gaps | Hyprstellar |
+| `orbit` | Five circular dials | Perilune, Abyssal |
+| `ledger` | Vertical list | Night Riviera, Marginalia, Vermeer |
+| `bloom` | Three pairs of petals | Karesansui, Sumi, Yozakura, Provence |
+| `pitlane` | Five numbered switches | McLaren, Gulf, Red Bull |
+| `cards` | Portrait medallions | Lamplight, Alpenglow, Dune, unknown themes |
+| `grid` | Six instrument keys | Blueprint, Phosphor |
+| `attached` | Four joined tiles | Bauhaus, Gruvbox |
 
-Each layout is a directory under `~/.config/wlogout/layouts/<name>/` containing
-`layout` (wlogout JSON), `style.css`, and `layout.conf` (grid geometry and
-picker metadata). Add a directory there to make a new layout appear in the
-picker; no launcher changes are needed. The CSS files are original adaptations
-of the referenced layouts and use the rice palette rather than hard-coded
-colours. Each one defines the same `wl-in` entrance animation and the springy
-hover transition, so a new preset inherits the motion if it copies the shared
-`button` block.
+```sh
+rice-logout --list           # show the saved choice and current theme default
+rice-logout --preview orbit  # open with all actions disabled, without saving
+rice-logout --set ledger     # pin a layout without opening it
+rice-logout --set auto       # follow the desktop theme again
+```
+
+In a live menu, L locks, E logs out of Hyprland via `hyprshutdown`, R restarts
+and S shuts down. U suspends in every layout except Attached. Bloom and Grid
+show Hibernate (H) when logind supports it or Cancel (C) otherwise. Escape
+dismisses any menu.
+
+Under `~/.config/wlogout`, `layouts.json` maps themes to geometry and
+`menu_art.py` draws both the picker previews and the SVG buttons. The launcher
+stages them in a temporary directory per invocation. The base `layout` and
+`style.css` also work as a text-only fallback for direct `wlogout` calls.
+Attached and Grid take inspiration from [HyDE](https://github.com/prasanthrangan/hyprdots),
+and Cards from [HyprNova](https://github.com/zDyant/HyprNova).
 
 ## Health / restart
 

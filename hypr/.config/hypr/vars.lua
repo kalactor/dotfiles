@@ -7,7 +7,7 @@ local vars = {
     -- Applications
     terminal     = "kitty",
     file_manager = "dolphin",
-    launcher     = "rofi -show drun",
+    launcher     = "$HOME/.config/rofi/launch.sh",
     browser      = "google-chrome-stable",
 
     -- Gaps and borders

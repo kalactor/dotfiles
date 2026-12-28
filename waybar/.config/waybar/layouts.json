@@ -1,8 +1,43 @@
 {
   "default": "board",
   "order": ["board", "island", "minimal"],
+  "icons": {
+    "perilune": "◉",
+    "abyssal": "󰞍", "alpenglow": "󰔉", "bauhaus": "󰠱", "blueprint": "",
+    "dune": "󰶵", "gruvbox": "󰐅", "gulf": "󰞬", "karesansui": "󱅻",
+    "lamplight": "󰚵", "marginalia": "", "mclaren": "󰶓", "night-riviera": "",
+    "phosphor": "󱑽", "provence": "󰧱", "redbull": "", "sumi": "󰃣",
+    "vermeer": "󰏘", "yozakura": "󰉊"
+  },
+  "profiles": {
+    "perilune": ["perilune"],
+    "warm": ["lamplight", "gruvbox", "marginalia"],
+    "technical": ["blueprint", "phosphor"],
+    "nature": ["alpenglow", "dune", "provence", "abyssal"],
+    "ink": ["karesansui", "sumi", "yozakura"],
+    "gallery": ["bauhaus", "vermeer"],
+    "racing": ["gulf", "mclaren", "redbull"]
+  },
+  "perilune": {
+    "width": 1180,
+    "modules-center": ["clock#date", "clock", "custom/luna", "custom/weather"],
+    "clock#date": { "format": "{0:%a  %d %b}" },
+    "custom/luna": {
+      "exec": "python3 -B \"$HOME/.config/rice/themes/perilune/orbit.py\" badge",
+      "interval": 900,
+      "return-type": "json",
+      "exec-on-event": false,
+      "on-click": "python3 -B \"$HOME/.config/rice/themes/perilune/orbit.py\" calendar"
+    },
+    "hyprland/workspaces": {
+      "persistent-workspaces": { "DP-3": [1, 2, 3, 4, 5] },
+      "format-icons": { "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
+                        "6": "06", "7": "07", "8": "08", "9": "09", "10": "10" }
+    }
+  },
   "layouts": {
     "board": {
+      "fixed-center": true,
       "position": "top",
       "height": 50,
       "width": null,
@@ -18,6 +53,11 @@
         "custom/downloads"
       ],
       "modules-center": ["custom/board-clock"],
+      "module-overrides": {
+        "network": { "format-wifi": "{icon} {essid}", "max-length": 16 },
+        "pulseaudio": { "format": "{icon}  {volume}%" },
+        "cpu": { "format": "  {usage}%" }
+      },
       "modules-right": [
         "custom/weather",
         "custom/sep-dot",
@@ -30,16 +70,17 @@
         "custom/memory",
         "bluetooth",
         "custom/recorder",
-        "idle_inhibitor",
+        "custom/awake",
         "custom/sep",
         "group/tray-expander",
         "custom/power"
       ]
     },
     "island": {
+      "fixed-center": true,
       "position": "bottom",
       "width": 960,
-      "height": 110,
+      "height": null,
       "spacing": 0,
       "margin-top": 0,
       "margin-bottom": 14,
@@ -50,59 +91,60 @@
       "modules-right": [],
       "module-overrides": {
         "pulseaudio": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOL  </span>{icon} {volume}%",
-          "format-muted": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VOL  </span> muted"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>VOL  </span>{icon} {volume}%",
+          "format-muted": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>VOL  </span> muted"
         },
         "network": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>{icon}",
-          "format-wifi": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>{essid}",
-          "format-ethernet": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>eth",
-          "format-disconnected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NET  </span>off"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NET  </span>{icon}",
+          "format-wifi": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NET  </span>{icon}",
+          "format-ethernet": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NET  </span>eth",
+          "format-disconnected": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NET  </span>off"
         },
         "custom/seed4": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>VPN  </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>VPN  </span>{}"
         },
         "cpu": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>CPU  </span>{usage}%"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>CPU  </span>{usage}%"
         },
         "custom/memory": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>RAM  </span>{percentage}%"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>RAM  </span>{percentage}%"
         },
         "bluetooth": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>{num_connections}",
-          "format-connected": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>{num_connections}",
-          "format-disabled": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>BT   </span>off"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>BT   </span>{num_connections}",
+          "format-connected": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>BT   </span>{num_connections}",
+          "format-disabled": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>BT   </span>off"
         },
         "custom/recorder": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>REC  </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>REC  </span>{}"
         },
         "custom/mode": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MODE </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>MODE </span>{}"
         },
         "custom/notification": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>NOTIF</span> {icon} {text}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NOTIF</span> {icon} {text}"
         },
         "custom/tempmail": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>MAIL </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>MAIL </span>{}"
         },
         "custom/password": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PASS </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>PASS </span>{}"
         },
         "custom/updates": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>UPD  </span>{}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>UPD  </span>{}"
         },
-        "idle_inhibitor": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>WAKE </span>{icon}"
+        "custom/awake": {
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>WAKE </span>{}"
         },
         "power-profiles-daemon": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PROF </span>{icon}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>PROF </span>{icon}"
         },
         "custom/power": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='55%'>PWR  </span>"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>PWR  </span>"
         }
       }
     },
     "minimal": {
+      "fixed-center": true,
       "position": "bottom",
       "height": null,
       "width": null,
@@ -113,12 +155,17 @@
       "margin-right": 0,
       "modules-left": ["hyprland/workspaces"],
       "modules-center": ["clock"],
+      "module-overrides": {
+        "clock": { "format": "{0:%H:%M:%S}", "format-alt": "{0:%H:%M}" },
+        "pulseaudio": { "format": "{icon}  {volume}%" }
+      },
       "modules-right": [
         "custom/mode",
         "pulseaudio",
         "network",
         "custom/seed4",
         "custom/notification",
+        "custom/awake",
         "group/tray-expander",
         "custom/power"
       ]

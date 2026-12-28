@@ -36,7 +36,7 @@ need() {
 
 notify() {
     command -v notify-send >/dev/null 2>&1 || return 0
-    notify-send -a "Screenshot" "$@" 2>/dev/null || true
+    notify-send -a "Screenshot" "$@" || printf 'rice-screenshot: notification failed\n' >&2
 }
 
 unique_file() {
@@ -129,21 +129,23 @@ annotate() {
         --actions-on-escape exit \
         >/dev/null 2>&1 || true
     if [ -s "$edited" ]; then
-        notify -i "$edited" "Screenshot annotated" "$edited"
+        notify -i "$edited" "Screenshot annotated" "${edited##*/}"
     fi
 }
 
 prompt_annotate() {
-    local file="$1" action=""
-    if command -v notify-send >/dev/null 2>&1; then
-        action=$(notify-send -a "Screenshot" -i "$file" -t 5000 \
-            -h string:x-canonical-private-synchronous:rice-screenshot \
-            -A "annotate=Annotate" \
-            "Screenshot copied" "$file" 2>/dev/null) || action=""
+    local file="$1" action
+    # Each capture needs its own action target, even during a rapid sequence.
+    if ! action=$(notify-send -a Screenshot -i "$file" -t 8000 \
+            -A "annotate=Annotate" -A "folder=Show in folder" \
+            "Screenshot copied" "${file##*/}"); then
+        notify -i camera-photo "Screenshot copied" "${file##*/}"
+        return
     fi
-    if [ "$action" = "annotate" ]; then
-        annotate "$file"
-    fi
+    case "$action" in
+        annotate) annotate "$file" ;;
+        folder) dolphin --select "$file" ;;
+    esac
 }
 
 ocr() {

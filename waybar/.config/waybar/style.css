@@ -1,344 +1,116 @@
-@import "colors.css";
+@import "base.css";
 
-/* Bar-safe semantic colours: derived against bar_bg, not the wallpaper */
-@define-color bg @bar_bg;
-@define-color fg @bar_fg;
-@define-color red @bar_danger;
-
-* {
-    font-family: "JetBrainsMono Nerd Font";
-    font-size: 12px;
-    font-weight: 700;
-    border: none;
-    border-radius: 0px;
-}
-
-window#waybar {
-    background-color: alpha(@background, 0);
-    color: @fg;
-}
+/* One opaque surface. The hairlines separate controls without putting
+   a background behind every group or turning hover into a layout change. */
+@define-color rail mix(@bar_bg, @surface, 0.62);
+@define-color rule mix(@rail, @bar_fg, 0.18);
+@define-color over mix(@rail, @bar_fg, 0.08);
+@define-color subtle mix(@rail, @bar_fg, 0.80);
 
 #waybar > box {
-    margin: 2px 5px 2px 5px;
-    padding: 0px 0px;
+    background-color: @rail;
     min-height: 32px;
-    border-radius: 99px;
-    background-color: @bg;
-    box-shadow:
-        0px 1px 2px rgba(0, 0, 0, 0.4),
-        0px 1px 2px rgba(0, 0, 0, 0.2);
-    border: 1px solid alpha(@fg, 0.1);
-}
-
-.modules-left,
-.modules-right {
-    padding: 0 2px;
-}
-
-window#waybar.empty #mpris {
-    margin: 0;
-    padding: 0;
-    border: none;
-    background-color: transparent;
-}
-
-button {
-    box-shadow: inset 0 -3px transparent;
-    border: none;
-    border-radius: 0;
-    transition: 0.3s ease-in-out;
-}
-
-button:hover {
-    background: inherit;
-}
-
-#workspaces {
-    background-color: alpha(@fg, 0.05);
+    margin: 4px 5px;
+    padding: 0 7px;
     border-radius: 12px;
-    padding: 0 0px;
-    margin: 5px;
+    border: 1px solid alpha(@bar_fg, 0.18);
+    box-shadow: 0 1px 3px alpha(black, 0.20);
 }
-
-#workspaces button {
-    padding: 0 2px;
-    margin: 0px 2px;
-    min-height: 20px;
-    color: @fg;
+#waybar .modules-center { margin: 0 16px; }
+#waybar label.module, #tray {
+    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    font-feature-settings: "tnum";
+    min-width: 16px;
+    padding: 0 7px;
+    margin: 4px 1px;
+    border-radius: 6px;
+    transition: background-color 120ms ease-out;
+}
+#waybar label.module:hover { background-color: @over; }
+#waybar #custom-theme {
+    color: @bar_accent;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 17px;
+    padding: 0 8px;
+    min-width: 22px;
+}
+#waybar #workspaces {
+    margin: 5px 6px;
+    padding: 0 7px;
+    border-left: 1px solid @rule;
+    border-right: 1px solid @rule;
+}
+#waybar #workspaces button {
+    min-width: 26px;
+    padding: 0 1px;
+    margin: 0 1px;
+    border-radius: 6px;
+    color: @subtle;
     background: transparent;
-    opacity: 1;
-    border: none;
-    border-radius: 10px;
-    transition: 0.15s ease-in-out;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-
-#workspaces button.visible {
-    opacity: 1;
-    color: @fg;
-    background: alpha(@fg, 0.12);
-    border-radius: 99px;
+#waybar #workspaces button label {
+    font-family: "Inter", sans-serif;
+    font-feature-settings: "tnum";
+    font-weight: 600;
+    font-size: 13px;
 }
-
-#workspaces button.active {
-    opacity: 1;
+#waybar #workspaces button.visible { color: @bar_fg; background: @over; }
+#waybar #workspaces button:hover { color: @bar_fg; background: @tint; }
+#waybar #workspaces button.active {
     color: @selection_fg;
     background: @selection_bg;
-    border-radius: 99px;
 }
+#waybar #workspaces button.urgent { background: @bar_danger; color: @bar_bg; }
 
-#workspaces button.empty {
-    color: alpha(@fg, 0.6);
-    opacity: 1;
+#waybar #custom-mpris { font-family: "JetBrainsMono Nerd Font"; font-size: 12px; font-weight: 500; }
+#waybar #custom-mpris.empty { font-size: 15px; color: @subtle; }
+#waybar #custom-recorder.recording { font-size: 12px; font-weight: 800; }
+#waybar #clock {
+    font-size: 16px;
+    font-weight: 700;
+    color: @bar_fg;
+    padding: 0 9px;
+    min-width: 48px;
 }
-
-#workspaces button.active.empty {
-    color: @selection_fg;
-    opacity: 1;
-}
-
-#workspaces button:hover {
-    opacity: 1;
-    color: @bar_accent;
-    background: alpha(@bar_accent, 0.15);
-    border-radius: 99px;
-}
-
-#tray,
-#idle_inhibitor,
-#cpu,
-#custom-memory,
-#clock,
-#network,
-#bluetooth,
-#pulseaudio,
-#custom-expand-icon,
-#custom-weather,
-#custom-mode,
-#custom-tempmail,
-#custom-password,
-#custom-notification,
-#custom-seed4,
-#custom-updates,
-#custom-power {
-    min-width: 12px;
-    color: @fg;
-    opacity: 1;
-    padding: 0px 4px;
-    margin: 0px 2px 0px 2px;
-}
-
-/* Light/dark mode indicator: click toggles, right-click returns to auto */
-#custom-mode {
-    font-size: 14px;
-    color: @bar_accent;
-}
-
-#custom-mode.dark {
-    color: @bar_accent_alt;
-}
-
-/* Temp Mail: quiet until mail arrives. */
-#custom-tempmail {
-    color: alpha(@fg, 0.6);
-}
-
-#custom-tempmail.has-mail {
-    color: @bar_accent;
-}
-
-#custom-tempmail.error {
-    color: @red;
-}
-
-/* Password generator: quiet, one click away. */
-#custom-password {
-    color: alpha(@fg, 0.6);
-}
-
-/* SwayNC states: count and DND at a glance. */
-#custom-notification.notification {
-    color: @bar_accent;
-}
-
-#custom-notification.dnd-notification,
-#custom-notification.dnd-inhibited-notification {
-    color: @bar_accent;
-}
-
-#custom-notification.inhibited-notification {
-    color: @bar_warning;
-}
-
-#custom-notification.none,
-#custom-notification.dnd-none,
-#custom-notification.inhibited-none,
-#custom-notification.dnd-inhibited-none {
-    color: alpha(@fg, 0.4);
-}
-
-#pulseaudio.muted {
-    color: @red;
-}
-
-#custom-power {
-    color: @red;
-    font-size: 14px;
-    padding: 0px 4px 0px 0px;
-    margin: 0 4px;
-}
-
-/* Seed4 VPN */
-#custom-seed4.disconnected {
-    color: alpha(@fg, 0.4);
-}
-
-#custom-seed4.connecting {
-    color: @bar_info;
-}
-
-#custom-seed4.connected {
-    color: @bar_success;
-}
-
-#custom-seed4.cookie-expired,
-#custom-seed4.error {
-    color: @bar_danger;
-}
-
-#idle_inhibitor.deactivated {
-    color: alpha(@fg, 0.4);
-}
-
-#idle_inhibitor.activated {
-    color: @red;
-}
-
-#custom-expand-icon {
-    color: alpha(@fg, 0.4);
-    opacity: 1;
+#waybar #clock.date, #waybar #custom-weather {
+    color: @subtle;
+    font-weight: 500;
     font-size: 12px;
-    padding: 2px 0px 0px 0px;
-    margin: 0 4px;
+    min-width: 72px;
+    padding: 0 3px;
 }
-
-#tray {
-    margin-top: 1px;
+#waybar #custom-weather { font-family: "JetBrainsMono Nerd Font"; color: @bar_fg; font-size: 12px; }
+#waybar #custom-mode, #waybar #network, #waybar #custom-power,
+#waybar #custom-memory.tools { font-size: 15px; }
+#waybar #custom-mode, #waybar #custom-memory.tools.normal,
+#waybar #custom-seed4.disconnected, #waybar #custom-power { color: @subtle; }
+#waybar #custom-notification { font-size: 13px; min-width: 29px; }
+#waybar #pulseaudio { min-width: 48px; }
+#waybar #custom-power:hover { color: @bar_bg; background: @bar_danger; }
+#waybar #tools {
+    margin-left: 4px;
+    padding-left: 5px;
+    border-left: 1px solid @rule;
+    margin-top: 5px;
+    margin-bottom: 5px;
 }
-
-#power-profiles-daemon {
-    margin: 0px 2px 0 2px;
-    padding: 0px 4px;
+#waybar #tools label.module, #waybar #tray { margin: 0 1px; }
+#waybar #tools #custom-memory.tools { margin: 0 2px; }
+#waybar #tools #cpu, #waybar #tools #memory { min-width: 46px; font-size: 12px; }
+#waybar #custom-memory.tools.warning, #waybar #custom-memory.tools.critical {
+    font-size: 12px;
+    font-weight: 700;
 }
-
-#power-profiles-daemon.performance {
-    color: @bar_accent;
-}
-
-#power-profiles-daemon.balanced {
-    color: @fg;
-}
-
-#power-profiles-daemon.power-saver {
-    color: @bar_success;
-}
-
-#custom-updates.has-updates {
-    color: @bar_accent;
-}
-
-#clock {
-    color: @bar_accent;
-}
-
-/* The date half of the clock keeps the normal bar text colour. */
-#clock.date {
-    color: @fg;
-    margin-left: -1px;
-    padding-left: 0;
-}
-
-.hidden {
-    opacity: 0;
-}
-
-tooltip {
-    padding: 4px;
-    background: @bg;
-    font-size: 10px;
-    border: 1px solid alpha(@fg, 0.2);
+#waybar #tools .drawer > box {
+    background-color: mix(@rail, @bar_fg, 0.055);
     border-radius: 6px;
 }
-
-tooltip label {
-    color: alpha(@fg, 1);
-    font-weight: normal;
-}
-
-#custom-sep {
-    opacity: 0.2;
-    padding-bottom: 0px;
-    padding-top: 2px;
-    padding-left: 3px;
-    padding-right: 3px;
-    font-size: 12px;
-    color: @fg;
-}
-
-#custom-sep-dot {
-    color: alpha(@fg, 0.4);
-    opacity: 1;
-    font-size: 12px;
-    padding-top: 0px;
-    padding: 0 4px;
-}
-
-#custom-mpris {
-    margin: 5px 4px;
-    padding: 0 12px;
-    background-color: alpha(@fg, 0.05);
-    border-radius: 99px;
-    opacity: 1;
-    color: @fg;
-}
-
-#custom-mpris.empty {
-    padding: 0 9px;
-    opacity: 0.45;
-}
-
-/* Browser downloads: a quiet chip that disappears when the queue is empty. */
-#custom-downloads {
-    margin: 5px 4px;
-    padding: 0 10px;
-    background-color: alpha(@fg, 0.05);
-    border-radius: 99px;
-    color: @bar_info;
-}
-
-#custom-downloads.paused {
-    color: @bar_warning;
-}
-
-#custom-downloads.empty {
-    margin: 0;
-    padding: 0;
-    min-width: 0;
-    background-color: transparent;
-}
-
-#network.disconnected {
-    color: @bar_accent_alt;
-}
-
-#custom-recorder.recording {
-    color: @red;
-}
-
-/* RAM: amber from 70%, red from 90%, matching the board's CPU states. */
-#custom-memory.warning {
-    color: @bar_warning;
-}
-
-#custom-memory.critical {
-    color: @bar_danger;
+#waybar #tools #custom-tempmail, #waybar #tools #bluetooth, #waybar #tools #tray {
+    margin: 3px 0 3px 5px;
+    padding-left: 12px;
+    border-left: 1px solid @rule;
+    border-radius: 0;
 }

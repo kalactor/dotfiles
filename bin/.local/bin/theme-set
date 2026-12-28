@@ -142,11 +142,5 @@ if ! RICE_THEME_ENGINE=static RICE_THEME_NAME="$theme" \
     die "could not apply theme: $theme"
 fi
 
-# Restart Waybar so theme-specific module overrides and layout geometry apply
-# immediately; the saved layout is preserved.
-if command -v rice-bar >/dev/null 2>&1; then
-    rice-bar restore >/dev/null 2>&1 || true
-fi
-
 name=$(theme_conf_value "$theme" name 2>/dev/null || printf '%s\n' "$theme")
 notify-send "Theme" "$name" 2>/dev/null || true

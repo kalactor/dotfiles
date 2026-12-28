@@ -23,7 +23,6 @@ mkdir -p "$HOME/.cache/rice"
 # Serialize theme generation: the timer and a keybind can race.
 exec 9>"$HOME/.cache/rice/theme.lock"
 flock -w 60 9 || { notify-send -u critical "theme-apply" "Timed out waiting for theme lock"; exit 1; }
-previous_mode=$(cat "$HOME/.cache/rice/theme-mode" 2>/dev/null || true)
 
 failures=()
 record_failure() {
@@ -163,7 +162,7 @@ if [ -x "$HOME/.local/bin/rice-contrast" ]; then
   if [ "$engine" = static ]; then
     # Static palettes are pre-validated.  --trusted renders the templates
     # without re-running the contrast adjustment pass.
-    contrast_args=(--mode "$mode" --trusted)
+    contrast_args=(--mode "$mode" --trusted --theme "$theme_name")
   else
     contrast_args=(--image "$img" --mode "$mode")
     [ -n "$ansi_scheme" ] && contrast_args+=(--ansi "$ansi_scheme")
@@ -179,17 +178,6 @@ fi
 # light palettes do not get dark-mode syntax defaults.
 if [ -f "$HOME/.vim/colors/wallust.vim" ]; then
   sed -i "s/^set background=.*/set background=$mode/" "$HOME/.vim/colors/wallust.vim"
-fi
-
-# hyprlock dims the current wallpaper before drawing text. A light palette
-# needs almost no dimming, while a dark palette needs a stronger scrim.
-hl_colors="$HOME/.config/hypr/hyprlock-colors.conf"
-if [ -f "$hl_colors" ]; then
-  if [ "$mode" = "light" ]; then scrim=0.90; clock_var=muted; else scrim=0.55; clock_var=foreground; fi
-  sed -i '/^\$scrim[[:space:]]*=/d; /^\$clock[[:space:]]*=/d' "$hl_colors"
-  printf '$scrim = %s\n' "$scrim" >> "$hl_colors"
-  clock_hex=$(awk -F'[()]' -v var="$clock_var" '$1 ~ ("\\$" var) {print $2; exit}' "$hl_colors")
-  [ -n "$clock_hex" ] && printf '$clock = rgba(%s)\n' "$clock_hex" >> "$hl_colors"
 fi
 
 # 2. GTK 3/4 read theme, icons, font, and cursor from gsettings through the
@@ -294,36 +282,20 @@ if hyprctl monitors >/dev/null 2>&1; then
   hyprctl reload >/dev/null 2>&1 || record_failure "Hyprland reload failed"
 fi
 pkill -SIGUSR1 kitty 2>/dev/null || true        # kitty reloads its config
-# SwayNC reads the GTK theme only at startup.  -rs reloads its CSS but keeps a
-# stale light/dark base, so restart it when the mode actually changes.  A
-# restart needs a live compositor: outside Hyprland (CI, smoke tests, a TTY)
-# leave the running instance alone instead of reporting a false failure.
-if pgrep -x swaync >/dev/null 2>&1; then
-  if [ "$mode" != "$previous_mode" ] && hyprctl monitors >/dev/null 2>&1; then
-    pkill -x swaync 2>/dev/null || true
-    for _ in $(seq 1 20); do
-      pgrep -x swaync >/dev/null 2>&1 || break
-      sleep 0.1
-    done
-    hyprctl dispatch 'hl.dsp.exec_cmd("swaync")' >/dev/null 2>&1 \
-      || record_failure "could not restart SwayNC after the mode change"
-  elif [ "$mode" = "$previous_mode" ]; then
-    swaync-client -rs >/dev/null 2>&1 || true   # same mode: CSS reload is enough
-  fi
+# Reload the palette in place so pending actions and history survive mode changes.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && hyprctl monitors >/dev/null 2>&1; then
+  timeout 4 swaync-client -rs >/dev/null 2>&1 || record_failure "SwayNC stylesheet reload failed"
 fi
 pkill -USR2 -x btop 2>/dev/null || true         # btop re-reads config + active theme
 [ -f "$HOME/.config/cava/config" ] && touch "$HOME/.config/cava/config"  # cava live-config reload
-# Waybar watches style.css for changes and reloads its imported colors.css.
-# Touch it as well as signalling: at login the signal can arrive while the
-# bar is still initialising, leaving the previous palette on screen.
-waybar_style="$HOME/.config/waybar/style.css"
-[ -f "$waybar_style" ] && touch "$waybar_style"
-pkill -USR2 -x waybar 2>/dev/null || true
-if [ -f "$waybar_style" ]; then
-  sleep 0.25
-  touch "$waybar_style"
+# The clock reads the generated palette once. Stop it when leaving Perilune.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && hyprctl monitors >/dev/null 2>&1; then
+  if [ "$engine" = static ] && [ "$theme_name" = perilune ]; then
+    systemctl --user restart rice-perilune.service || record_failure "Perilune clock failed"
+  elif systemctl --user is-active --quiet rice-perilune.service; then
+    systemctl --user stop rice-perilune.service || record_failure "Could not stop Perilune clock"
+  fi
 fi
-
 # 7. User hooks: every executable in the folder gets the image path as $1 and
 # the palette mode as $RICE_MODE.
 export RICE_MODE="$mode"
@@ -352,12 +324,14 @@ if [ "$engine" = static ]; then
   mv -f "$HOME/.cache/rice/theme-name.tmp" "$HOME/.cache/rice/theme-name"
 else
   rm -f "$HOME/.cache/rice/theme-name"
-  # Leaving a static theme also leaves its per-theme geometry/motion profile
-  # and Waybar module overrides.
-  if [ -f "$HOME/.cache/rice/waybar-overrides.json" ]; then
-    rm -f "$HOME/.cache/rice/waybar-overrides.json"
-    if command -v rice-bar >/dev/null 2>&1; then
-      rice-bar restore >/dev/null 2>&1 || true
-    fi
+  rm -f "$HOME/.cache/rice/waybar-overrides.json"
+fi
+
+# Read the committed theme and mode before refreshing the bar. A palette-only
+# change must preserve the tray, open drawer and running module subscriptions.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -x "$HOME/.local/bin/rice-bar" ]; then
+  if ! "$HOME/.local/bin/rice-bar" sync 9>&-; then
+    notify-send -u critical "Waybar" "Could not load the theme. Check ~/.cache/rice/waybar/" 2>/dev/null || true
+    exit 1
   fi
 fi

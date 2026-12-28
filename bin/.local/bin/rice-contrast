@@ -612,6 +612,22 @@ def render_text(text: str, context: dict[str, str], name: str = "<template>") ->
     return rendered
 
 
+# Only these local styles may be sourced from a generated Hyprlock config.
+LOCK_STYLES = {
+    "perilune": ("perilune",),
+    "almanac": ("lamplight", "alpenglow", "abyssal", "dune", "provence"),
+    "ink": ("karesansui", "sumi", "yozakura"),
+    "folio": ("marginalia", "vermeer", "night-riviera"),
+    "racing": ("gulf", "mclaren", "redbull"),
+    "instrument": ("blueprint", "phosphor"),
+    "gallery": ("bauhaus", "gruvbox"),
+}
+
+
+def lock_style(theme: str) -> str:
+    return next((style for style, themes in LOCK_STYLES.items() if theme in themes), "almanac")
+
+
 def parse_wallust_templates(config: Path) -> list[tuple[str, Path, Path]]:
     data = tomllib.loads(config.read_text(encoding="utf-8"))
     entries = data.get("templates", {})
@@ -675,6 +691,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--effective-bg", help="override the composited background (hex)")
     parser.add_argument("--opacity", type=float, help="override the terminal background opacity (0-1)")
     parser.add_argument("--check", action="store_true", help="report contrast and exit nonzero on failure; do not write")
+    parser.add_argument("--theme", help="incoming static theme name, before the cached choice changes")
     parser.add_argument("--trusted", action="store_true", help="use a pre-validated static-theme palette exactly as stored")
     parser.add_argument("--no-render", action="store_true", help="write the palette but do not re-render templates")
     parser.add_argument("--quiet", action="store_true", help="only print failures")
@@ -759,7 +776,16 @@ def main(argv: list[str] | None = None) -> int:
             for name, template_path, target_path in entries:
                 try:
                     text = template_path.read_text(encoding="utf-8")
-                    write_text_atomic(target_path, render_text(text, palette, name))
+                    content = render_text(text, palette, name)
+                    if name == "hyprlock":
+                        # Publish the layout and colours together. A concurrent
+                        # lock always sees a complete, matching configuration.
+                        theme = args.theme or ""
+                        current = HOME / ".cache/rice/theme-name"
+                        if args.trusted and not theme and current.is_file():
+                            theme = current.read_text().strip()
+                        content += f"\n$lockStyle = {lock_style(theme)}\n$lockMode = {mode}\n"
+                    write_text_atomic(target_path, content)
                 except (OSError, KeyError, ValueError) as error:
                     print(f"rice-contrast: {name}: {error}", file=sys.stderr)
                     return 1

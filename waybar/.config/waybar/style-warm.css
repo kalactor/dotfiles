@@ -1,0 +1,4 @@
+@import "style.css";
+#waybar > box { border-radius: 14px; }
+#waybar #workspaces button { border-radius: 8px; }
+#waybar #clock.date { font-family: "DejaVu Serif", serif; font-weight: 400; }

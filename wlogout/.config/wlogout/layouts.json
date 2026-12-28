@@ -1,0 +1,38 @@
+{
+  "orbit": {
+    "title": "Orbit", "description": "Five circular dials with orbital scales",
+    "themes": ["perilune", "abyssal"],
+    "columns": 5, "size": [184, 184], "gap": 22, "radius": 92, "label": [0.5, 0.66]
+  },
+  "ledger": {
+    "title": "Ledger", "description": "A vertical list with shortcut keys",
+    "themes": ["night-riviera", "marginalia", "vermeer"],
+    "columns": 1, "size": [384, 76], "gap": 5, "radius": 8, "label": [0.29, 0.5]
+  },
+  "bloom": {
+    "title": "Bloom", "description": "Paired petals with a floral motif",
+    "themes": ["karesansui", "sumi", "yozakura", "provence"],
+    "columns": 2, "size": [218, 134], "gap": 9, "radius": 66, "label": [0.5, 0.76]
+  },
+  "pitlane": {
+    "title": "Pit Lane", "description": "Numbered switches with racing stripes",
+    "themes": ["mclaren", "gulf", "redbull"],
+    "columns": 5, "size": [176, 146], "gap": 8, "radius": 6, "label": [0.18, 0.78]
+  },
+  "cards": {
+    "title": "Cards", "description": "Portrait cards with inset medallions",
+    "themes": ["lamplight", "alpenglow", "dune"],
+    "columns": 5, "size": [158, 206], "gap": 14, "radius": 23, "label": [0.5, 0.77]
+  },
+  "grid": {
+    "title": "Grid", "description": "Six instrument keys with fine registration marks",
+    "themes": ["blueprint", "phosphor"],
+    "columns": 3, "size": [196, 148], "gap": 10, "radius": 9, "label": [0.5, 0.74]
+  },
+  "attached": {
+    "title": "Attached", "description": "Four joined tiles for the essentials",
+    "themes": ["bauhaus", "gruvbox"],
+    "columns": 2, "size": [184, 153], "gap": 2, "radius": 29, "label": [0.5, 0.73],
+    "compact": true
+  }
+}

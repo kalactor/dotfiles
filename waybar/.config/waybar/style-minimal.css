@@ -1,4 +1,4 @@
-@import "style.css";
+@import "base.css";
 
 /* Night Riviera — Minimal: a thin hairline along the bottom. */
 
@@ -71,10 +71,12 @@ window#waybar {
 #custom-mode,
 #pulseaudio,
 #network,
+#custom-seed4,
 #custom-notification,
+#custom-awake,
 #custom-power {
     margin: 0 1px;
-    padding: 0 4px;
+    padding: 0 7px;
 }
 
 /* Tray support: the compact expander keeps the hairline bar thin until the
@@ -82,7 +84,7 @@ window#waybar {
 #custom-expand-icon {
     margin: 0 1px;
     padding: 0 3px;
-    color: alpha(@bar_fg, 0.45);
+    color: @quiet;
     font-size: 11px;
 }
 

@@ -100,6 +100,7 @@ bind("SUPER + SHIFT + F6", hl.dsp.exec_cmd("$HOME/.local/bin/wall prev"), "Previ
 bind("SUPER + F7", hl.dsp.exec_cmd("$HOME/.local/bin/wall random"), "Random wallpaper")
 bind("SUPER + F8", hl.dsp.exec_cmd("$HOME/.local/bin/wall pick"), "Choose wallpaper")
 bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("$HOME/.local/bin/rice-theme"), "Theme picker: static themes")
+bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("$HOME/.local/bin/rice-bar pick"), "Choose Waybar style")
 bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("$HOME/.local/bin/rice-bar next"), "Waybar layout: board, island, minimal")
 
 -- Automatic and manual light/dark mode.

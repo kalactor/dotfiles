@@ -4,14 +4,16 @@
 Waybar's built-in ``memory`` module exposes a single percentage.  This module
 keeps the bar label as terse as the CPU indicator, but expands the tooltip into
 a real analysis: used/available/total, page cache, buffers, shared memory,
-swap, and the largest resident processes.  It is polled once a second so short
-spikes are visible.
+swap, and the largest resident processes. In watch mode cache the process list
+between samples, and optionally surface CPU and RAM alerts on the tools drawer.
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 MEMINFO = Path("/proc/meminfo")
@@ -165,7 +167,7 @@ def render(
         lines.append("Top resident")
         width = max(len(human(rss)) for rss, _, _ in tops)
         for rss, pid, name in tops:
-            lines.append(f"  {human(rss):>{width}}  {name} [{pid}]")
+            lines.append(f"  {human(rss):>{width}}  {html.escape(name)} [{pid}]")
 
     return {
         "text": f"{percent}%",
@@ -175,9 +177,56 @@ def render(
     }
 
 
+def cpu_times() -> tuple[int, int]:
+    with (PROC / "stat").open() as stats:
+        # Guest ticks are already counted in user and nice.
+        ticks = list(map(int, stats.readline().split()[1:9]))
+    return sum(ticks), ticks[3] + ticks[4]
+
+
+def tools_summary(data: dict, cpu: int) -> dict:
+    ram = data.get("percentage", 0)
+    alerts = []
+    if cpu >= 50:
+        alerts.append(f"CPU {cpu}%")
+    if ram >= WARNING:
+        alerts.append(f"RAM {ram}%")
+    if cpu >= 80 or ram >= CRITICAL:
+        data["class"] = "critical"
+    elif alerts:
+        data["class"] = "warning"
+    data["text"] = "  ".join(["", *alerts])
+    data["tooltip"] = (
+        "Click for tools and tray · Right-click for btop\n\n"
+        f"CPU       {cpu}%\n{data['tooltip']}"
+    )
+    return data
+
+
 def main() -> int:
-    print(json.dumps(render(read_meminfo()), separators=(",", ":")))
-    return 0
+    tools = "--tools" in sys.argv
+    last_cpu = None
+    next_scan = 0
+    tops = []
+    while True:
+        now = time.monotonic()
+        if now >= next_scan:
+            tops = top_processes()
+            next_scan = now + 15
+        result = render(read_meminfo(), tops)
+        if tools:
+            total, idle = cpu_times()
+            cpu = 0
+            if last_cpu and total > last_cpu[0]:
+                elapsed = total - last_cpu[0]
+                busy = elapsed - (idle - last_cpu[1])
+                cpu = max(0, min(100, round(100 * busy / elapsed)))
+            last_cpu = total, idle
+            result = tools_summary(result, cpu)
+        print(json.dumps(result, separators=(",", ":")), flush=True)
+        if "--watch" not in sys.argv:
+            return 0
+        time.sleep(2)
 
 
 if __name__ == "__main__":

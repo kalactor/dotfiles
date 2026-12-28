@@ -92,6 +92,15 @@ class MemoryModuleTests(unittest.TestCase):
         kitty = output["tooltip"].index("kitty [88]")
         self.assertLess(chrome, kitty)
 
+    def test_drawer_exposes_highest_alert_even_when_closed(self):
+        normal = self.memory.tools_summary(self.memory.render(sample(), tops=[]), 24)
+        self.assertNotIn("%", normal["text"])
+        self.assertIn("24%", normal["tooltip"])
+        alert = self.memory.tools_summary(self.memory.render(sample(available=4), tops=[]), 83)
+        self.assertEqual(alert["class"], "critical")
+        self.assertIn("RAM 75%", alert["text"])
+        self.assertIn("CPU 83%", alert["text"])
+
     def test_unreadable_meminfo_degrades_gracefully(self):
         output = self.memory.render({}, tops=[])
         self.assertEqual(output["text"], "--")

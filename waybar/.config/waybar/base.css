@@ -1,0 +1,77 @@
+@import "colors.css";
+
+/* Use the bar surface for every mix. A transparent foreground changes
+   contrast when a control acquires a hover or workspace background. */
+@define-color quiet mix(@bar_bg, @bar_fg, 0.78);
+@define-color line mix(@bar_bg, @bar_fg, 0.17);
+@define-color tint mix(@bar_bg, @bar_accent, 0.10);
+@define-color hover mix(@bar_bg, @bar_accent, 0.16);
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+window#waybar { color: @bar_fg; background: transparent; }
+#pulseaudio, #network, #bluetooth, #cpu, #memory, #custom-memory, #custom-mpris,
+#power-profiles-daemon, #custom-recorder, #custom-seed4 { color: @bar_fg; }
+button { background: transparent; }
+button:hover { background: @hover; }
+#workspaces button {
+    color: @bar_fg;
+    padding: 0 4px;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+#workspaces button.empty { color: @quiet; }
+#workspaces button.visible { background: @tint; }
+#workspaces button:hover { background: @hover; color: @bar_fg; }
+#workspaces button.active, #workspaces button.active.empty {
+    color: @selection_fg;
+    background: @selection_bg;
+    font-weight: 800;
+}
+#workspaces button.urgent { color: @bar_danger; background: @bar_bg; }
+#custom-mode, #clock, #custom-updates.has-updates, #custom-tempmail.has-mail,
+#power-profiles-daemon.performance, #custom-notification.notification,
+#custom-notification.dnd-notification, #custom-notification.dnd-inhibited-notification {
+    color: @bar_accent;
+}
+#custom-mode.dark, #custom-awake.activated { color: @bar_accent_alt; }
+#custom-notification.inhibited-notification, #custom-downloads.paused,
+#cpu.warning, #memory.warning, #custom-memory.warning { color: @bar_warning; }
+#custom-seed4.connected, #power-profiles-daemon.power-saver { color: @bar_success; }
+#custom-seed4.connecting, #custom-downloads { color: @bar_info; }
+#custom-notification, #custom-password, #custom-tempmail, #custom-seed4.disconnected,
+#custom-expand-icon, #custom-mpris.empty, #clock.date, #custom-awake.deactivated {
+    color: @quiet;
+}
+#custom-power, #pulseaudio.muted, #network.disconnected, #custom-recorder.recording,
+#custom-notification.offline,
+#cpu.critical, #memory.critical, #custom-memory.critical, #custom-tempmail.error,
+#custom-awake.error, #custom-updates.error, #custom-seed4.cookie-expired, #custom-seed4.error {
+    color: @bar_danger;
+}
+window#waybar #custom-notification.dnd-none,
+window#waybar #custom-notification.dnd-notification,
+window#waybar #custom-notification.dnd-inhibited-none,
+window#waybar #custom-notification.dnd-inhibited-notification,
+window#waybar #custom-notification.inhibited-none,
+window#waybar #custom-notification.inhibited-notification {
+    color: @bar_warning;
+    font-weight: 800;
+}
+#custom-sep, #custom-sep-dot { color: @quiet; padding: 0 5px; }
+#custom-downloads.empty { padding: 0; margin: 0; min-width: 0; background: transparent; }
+tooltip {
+    color: @bar_fg;
+    background: @bar_bg;
+    border: 1px solid @line;
+    border-radius: 9px;
+    padding: 6px;
+}
+tooltip label { color: @bar_fg; font-size: 12px; font-weight: 500; }

@@ -22,6 +22,22 @@ stow --dir="$ROOT" --target="$target" --no-folding --restow systemd
 for path in \
     .config/hypr \
     .config/waybar \
+    .config/waybar/base.css \
+    .config/waybar/bar_picker.py \
+    .config/waybar/bar_picker.css \
+    .config/waybar/awake.sh \
+    .config/waybar/notifications.py \
+    .config/swaync/config.json \
+    .config/swaync/style.css \
+    .config/waybar/updates.sh \
+    .config/waybar/style-technical.css \
+    .config/waybar/style-perilune.css \
+    .config/rice/themes/perilune/orbit.py \
+    .config/rice/themes/perilune/horizon/light.jpg \
+    .config/rice/themes/perilune/horizon/dark.jpg \
+    .config/rofi/perilune.rasi \
+    .config/rofi/launch.sh \
+    .config/systemd/user/rice-perilune.service \
     .config/waybar/layouts.json \
     .config/waybar/style-island.css \
     .config/kitty \
@@ -57,6 +73,7 @@ for path in \
     .local/bin/passgen-waybar \
     .local/share/rice/telegram-base.tdesktop-palette \
     .config/systemd/user/rice-sun.timer \
+    .config/systemd/user/rice-awake.service \
     .zshrc \
     .zshenv \
     .vimrc; do
@@ -89,36 +106,29 @@ grep -q '"custom/memory"' "$target/.config/waybar/layouts.json"
 grep -Fq 'com\\.gabm\\.satty' "$target/.config/hypr/rules.lua"
 grep -q 'SHIFT + X' "$target/.config/hypr/binds.lua"
 
+# Hyprlock resolves the profile at lock time, including on a fresh install.
+for file in almanac folio frame gallery ink instrument perilune racing; do
+    [ -s "$target/.config/hypr/lock/$file.conf" ]
+done
+grep -Fq 'source = ~/.config/hypr/lock/$lockStyle.conf' "$target/.config/hypr/hyprlock.conf"
+grep -Fq 'fade_on_empty = false' "$target/.config/hypr/hyprlock.conf"
+
 # Animation coverage: window movement, special workspaces, and wlogout.
 grep -q 'windowsMove' "$target/.config/hypr/look.lua"
 grep -q 'specialWorkspace' "$target/.config/hypr/look.lua"
 grep -q 'logout_dialog' "$target/.config/hypr/rules.lua"
-grep -q 'cubic-bezier(0.2, 0, 0, 1)' "$target/.config/wlogout/layouts/attached/style.css"
-grep -q 'button:hover#lock' "$target/.config/wlogout/layouts/attached/style.css"
-grep -q 'button:focus' "$target/.config/wlogout/layouts/attached/style.css"
+for file in layout layouts.json style.css menu_art.py menu_picker.py picker.css; do
+    [ -s "$target/.config/wlogout/$file" ]
+done
+grep -q '@keyframes appear' "$target/.config/wlogout/style.css"
+grep -q 'button:hover' "$target/.config/wlogout/style.css"
+grep -q 'button:focus' "$target/.config/wlogout/style.css"
 grep -q 'selection_bg' "$target/.config/wallust/templates/wlogout-colors.css"
 grep -q 'rice-logout' "$target/.config/hypr/binds.lua"
 grep -q 'SHIFT + Backspace' "$target/.config/hypr/binds.lua"
+grep -q 'rice-logout --pick' "$target/.config/waybar/config.jsonc"
 [ -x "$target/.local/bin/rice-logout" ]
-[ "$(grep -c '"label"' "$target/.config/wlogout/layout")" -eq 4 ]
-[ -f "$target/.config/wlogout/icons/lock_white.png" ]
-[ -f "$target/.config/wlogout/icons/lock_black.png" ]
-[ -f "$target/.config/wlogout/icons/suspend_white.png" ]
-[ -f "$target/.config/wlogout/icons/hibernate_black.png" ]
-
-# Ten selectable layouts, each with its own geometry, JSON actions, and CSS.
-for layout in attached grid pills cards capsule glass modern minimal mosaic compact; do
-    [ -f "$target/.config/wlogout/layouts/$layout/style.css" ]
-    [ -f "$target/.config/wlogout/layouts/$layout/layout" ]
-    grep -q '^order=' "$target/.config/wlogout/layouts/$layout/layout.conf"
-    grep -q '^buttons=' "$target/.config/wlogout/layouts/$layout/layout.conf"
-    grep -q '@import "colors.css"' "$target/.config/wlogout/layouts/$layout/style.css"
-    grep -q '@keyframes wl-in' "$target/.config/wlogout/layouts/$layout/style.css"
-    grep -q 'animation: wl-in' "$target/.config/wlogout/layouts/$layout/style.css"
-    grep -q 'cubic-bezier(0.55, 0, 0.28, 1.682)' "$target/.config/wlogout/layouts/$layout/style.css"
-done
-[ "$(find "$target/.config/wlogout/layouts" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 10 ]
-HOME="$target" "$target/.local/bin/rice-logout" --list | grep -c 'HyDE Attached' >/dev/null
+HOME="$target" "$target/.local/bin/rice-logout" --list | grep -q 'Follow desktop theme'
 
 # hellwal is the default palette engine; an explicit RICE_THEME_ENGINE or the
 # recorded engine marker overrides it.  Matugen and wallust remain available.
