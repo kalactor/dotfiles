@@ -4,11 +4,11 @@
 
 ## What ships with the repo
 
-The manifest lists **73 wallpaper files**. Seven are bundled, 25 have Wallhaven fetch recipes and 41 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
+The manifest lists **113 wallpaper files**. 47 are bundled, 25 have Wallhaven fetch recipes and 41 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
 
 | Restore method | How it works |
 |---|---|
-| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Perilune and Lamplight have both defaults. Phosphor includes two alternate charts and Karesansui includes a moss garden. |
+| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Atmosphere includes all 40 scenes. Perilune and Lamplight have both defaults. Phosphor includes two alternate charts and Karesansui includes a moss garden. |
 | Fetch | `rice-walls --fetch --theme dune` restores missing files with bundled or Wallhaven recipes. Review the source and its terms first. |
 | Manual | Place your local image under `~/Pictures/walls/<slug>/<mode>/`. Use the filename listed in the manifest. A source link alone does not enable automatic fetching. |
 
@@ -97,6 +97,12 @@ The repository has no top-level license file. The [SDDM metadata](../system/sddm
 | `light/02-marginalia-reading-room.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/9m1358>) · Daylit library reading room with green lamps. |
 | `dark/01-marginalia-candle-shelves.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/1jwoqv>) · Candlelit library shelves with ladders. |
 | `dark/02-marginalia-library.jpg` | Manual | [Unsplash](<https://unsplash.com/photos/a-room-filled-with-lots-of-books-and-a-chandelier-HsHybQQHgWo>) · "A library room filled with books and a chandelier" — Anastasia Meraki |
+
+### Atmosphere
+
+[Preview](themes.md#atmosphere) · [Daylight prints](../rice/.config/rice/themes/atmosphere/wallpapers/light/) · [Night prints](../rice/.config/rice/themes/atmosphere/wallpapers/dark/)
+
+All 40 Cape Meridian scenes are original procedural illustrations. The [renderer](../scripts/atmosphere_art.py) draws each scene from the same coastal geography. Weather data by [Open-Meteo](https://open-meteo.com/), location search data by [GeoNames](https://www.geonames.org/). The panel screenshot uses sample readings.
 
 ### Abyssal
 

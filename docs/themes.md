@@ -8,7 +8,7 @@ Open **Rice Control Center** or press **Super + Shift + T** to compare themes. S
 
 **[Technical](#technical)** · [Phosphor](#phosphor) · [Blueprint](#blueprint) · [Marginalia](#marginalia)
 
-**[Nature](#nature)** · [Abyssal](#abyssal) · [Alpenglow](#alpenglow) · [Dune](#dune) · [Provence](#provence)
+**[Nature](#nature)** · [Atmosphere](#atmosphere) · [Abyssal](#abyssal) · [Alpenglow](#alpenglow) · [Dune](#dune) · [Provence](#provence)
 
 **[Japanese](#japanese)** · [Karesansui](#karesansui) · [Sumi](#sumi) · [Yozakura](#yozakura)
 
@@ -134,6 +134,21 @@ The daylight palette pairs forest ink with paper and oxblood. At night the open 
 `theme-set marginalia` · [Window profile](../rice/.config/rice/themes/marginalia/theme.conf) · [Wallpaper sources](credits.md#marginalia) · [Top](#theme-gallery)
 
 ## Nature
+
+### Atmosphere
+
+A lighthouse watches over a changing coast. [Set your location once](atmosphere.md) to follow live weather across 40 scenes. These clear skies show the starting palettes. Temperature, weather and sunlight adjust colors and motion.
+
+| [Light palette](../rice/.config/rice/themes/atmosphere/light.env) | [Dark palette](../rice/.config/rice/themes/atmosphere/dark.env) |
+|:---:|:---:|
+| [![Atmosphere light desktop](../assets/themes/atmosphere-light.webp)](../assets/themes/atmosphere-light.webp) | [![Atmosphere dark desktop](../assets/themes/atmosphere-dark.webp)](../assets/themes/atmosphere-dark.webp) |
+| ![Atmosphere light colors](../assets/palettes/atmosphere-light.svg) | ![Atmosphere dark colors](../assets/palettes/atmosphere-dark.svg) |
+
+**Waybar** Nature · **Rofi** Vista · **Power** Cards · **Lock and login** Almanac
+
+**Gaps** 6 / 13 / 17 · **Corners** 17 px · **Border** 2 px · **Motion** 1.03× / 93% / 16%
+
+`theme-set atmosphere` · [Window profile](../rice/.config/rice/themes/atmosphere/theme.conf) · [Wallpaper sources](credits.md#atmosphere) · [Top](#theme-gallery)
 
 ### Abyssal
 

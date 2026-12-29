@@ -66,7 +66,7 @@ mode_root() {
 current_mode() {
     local mode=""
     if [ -x "$HOME/.local/bin/rice-mode" ]; then
-        mode=$("$HOME/.local/bin/rice-mode" current 2>/dev/null) || mode=""
+        mode=$(RICE_SOLAR_THEME="$(theme_name)" "$HOME/.local/bin/rice-mode" current 2>/dev/null) || mode=""
     fi
     if ! valid_mode "$mode"; then
         mode=$(cat "$CACHE/effective-mode" 2>/dev/null || true)
@@ -207,6 +207,42 @@ ensure_mode() {
     ) 9>"$CACHE/wall.lock"
 }
 
+# The normal five-minute solar check doubles as the weather scheduler. Resolve
+# inside wall.lock so a late response cannot overwrite a newer theme selection.
+atmosphere_wall() (
+    local mode="$1" op="$2" scene file heat key cur failed=0
+    valid_mode "$mode" || die "invalid mode: $mode"
+    flock -w 60 9 || die "timed out waiting for wallpaper lock"
+    [ "$(theme_engine)" = static ] && [ "$(theme_name)" = atmosphere ] || exit 0
+    scene=$("$HOME/.local/bin/rice-atmosphere" resolve "$mode") || die "weather lookup failed"
+    IFS=$'\t' read -r file heat <<< "$scene"
+    [ -f "$file" ] || die "missing weather scene"
+    key="$file $heat"
+    cur=$(hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^DP-3: *//p' | head -n1)
+    if [ "$op" = ensure-mode ] && [ "$(cat "$CACHE/atmosphere-applied" 2>/dev/null)" = "$key" ] &&
+       [ "$(cat "$CACHE/theme-mode" 2>/dev/null)" = "$mode" ] && [ "$file" -ef "$CACHE/wallpaper" ]; then
+        if [ "$cur" != "$file" ]; then set_hyprpaper "$file" "$mode"; else sync_upper_display "$file" "$mode"; fi
+        exit $?
+    fi
+    rm -f "$CACHE/atmosphere-applied"
+    ln -sfn "$file" "$CACHE/wallpaper"
+    printf '%s\n' "$file" > "$CACHE/wallpaper-$mode"
+    printf '%s\n' "$mode" > "$CACHE/effective-mode"
+    set_hyprpaper "$file" "$mode" || failed=1
+    RICE_ATMOSPHERE_HEAT="$heat" RICE_GTK_RESTART=0 "$HOME/.local/bin/theme-apply" "$file" "$mode" || failed=1
+    if [ "$failed" = 0 ]; then printf '%s\n' "$key" > "$CACHE/atmosphere-applied"; fi
+    exit "$failed"
+) 9>"$CACHE/wall.lock"
+
+if [ "$(theme_engine)" = static ] && [ "$(theme_name)" = atmosphere ]; then
+    weather="$HOME/.local/bin/rice-atmosphere"
+    case "${1:-}" in
+        apply-mode|ensure-mode) atmosphere_wall "${2:-}" "$1"; exit $? ;;
+        pick) exec "$weather" panel ;;
+        next|prev|random) exec "$weather" "$1" ;;
+        set) die "Atmosphere manages its own images. Use rice-atmosphere panel." ;;
+    esac
+fi
 mode=$(current_mode)
 
 case "${1:-}" in
@@ -238,7 +274,7 @@ case "${1:-}" in
     # Choosing a wallpaper from the other mode is a manual override; choosing
     # one from the current mode keeps automatic switching enabled.
     if [ "$mode" != "$filemode" ]; then
-        "$HOME/.local/bin/rice-mode" --no-apply "$filemode" >/dev/null 2>&1 \
+        RICE_SOLAR_THEME="$(theme_name)" "$HOME/.local/bin/rice-mode" --no-apply "$filemode" >/dev/null 2>&1 \
             || die "could not switch to $filemode mode"
     fi
     set_wall "$file" "$filemode"

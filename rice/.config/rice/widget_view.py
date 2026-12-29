@@ -428,7 +428,9 @@ class Desktop:
         def update(weather, retry):
             self.art.weather = weather
             self.window.queue_draw()
-            GLib.timeout_add_seconds(180 if retry else 900, self.get_weather)
+            # Atmosphere only reads the shared forecast here. Its timer owns network I/O.
+            delay = 60 if self.art.slug == "atmosphere" else (180 if retry else 900)
+            GLib.timeout_add_seconds(delay, self.get_weather)
 
         def request():
             result = data.Weather("󰖪", "—", "Weather offline", "Retrying soon")

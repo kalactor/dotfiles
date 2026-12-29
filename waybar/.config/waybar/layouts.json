@@ -3,7 +3,7 @@
   "order": ["board", "island", "minimal"],
   "icons": {
     "perilune": "◉",
-    "abyssal": "󰞍", "alpenglow": "󰔉", "bauhaus": "󰠱", "blueprint": "",
+    "atmosphere": "󰖕", "abyssal": "󰞍", "alpenglow": "󰔉", "bauhaus": "󰠱", "blueprint": "",
     "dune": "󰶵", "gruvbox": "󰐅", "gulf": "󰞬", "karesansui": "󱅻",
     "lamplight": "󰚵", "marginalia": "", "mclaren": "󰶓", "night-riviera": "",
     "phosphor": "󱑽", "provence": "󰧱", "redbull": "", "sumi": "󰃣",
@@ -13,7 +13,7 @@
     "perilune": ["perilune"],
     "warm": ["lamplight", "gruvbox", "marginalia"],
     "technical": ["blueprint", "phosphor"],
-    "nature": ["alpenglow", "dune", "provence", "abyssal"],
+    "nature": ["atmosphere", "alpenglow", "dune", "provence", "abyssal"],
     "ink": ["karesansui", "sumi", "yozakura"],
     "gallery": ["bauhaus", "vermeer"],
     "racing": ["gulf", "mclaren", "redbull"]

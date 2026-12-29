@@ -26,6 +26,11 @@ def main():
     action = parser.parse_args().action
     if action == "waybar-weather":
         payload, stale = data.weather()
+        if data.theme() == "atmosphere":
+            if not payload:
+                print(json.dumps({"text": "󰖪  Offline", "tooltip": "Open Atmosphere · Forecast unavailable"}))
+                return
+            payload["text"] += "°"
         if not payload:
             print(json.dumps({"text": "", "tooltip": "Weather unavailable"}))
         else:

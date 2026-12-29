@@ -71,6 +71,8 @@ close it. Escape goes back one page or closes the panel.
 
 ## Desktop widgets
 
+[Atmosphere](atmosphere.md) shares its forecast with Waybar and the weather widget. Click the bar reading for five days of weather and the scene controls.
+
 ![Clock, weather, system and player widget arrangements](../assets/features/widgets.webp)
 
 **Super + W** shows or hides all widgets on the primary display. Use
@@ -238,7 +240,7 @@ name. Enter applies the choice and opens the launcher. Escape cancels.
 
 | Layout | Design | Automatic for |
 |---|---|---|
-| `vista` | Wallpaper panorama and two columns | Provence, Lamplight, Alpenglow, Dune |
+| `vista` | Wallpaper panorama and two columns | Atmosphere, Provence, Lamplight, Alpenglow, Dune |
 | `orbit` | Rounded launcher on the left | Perilune, Abyssal |
 | `folio` | Numbered serif index | Marginalia, Vermeer, Night Riviera |
 | `ink` | Vertical print alongside the list | Karesansui, Sumi, Yozakura |
@@ -367,7 +369,7 @@ the choice in `~/.cache/rice/wlogout-layout`. Removed layouts revert to automati
 | `ledger` | Vertical list | Night Riviera, Marginalia, Vermeer |
 | `bloom` | Three pairs of petals | Karesansui, Sumi, Yozakura, Provence |
 | `pitlane` | Five numbered switches | McLaren, Gulf, Red Bull |
-| `cards` | Portrait medallions | Lamplight, Alpenglow, Dune, unknown themes |
+| `cards` | Portrait medallions | Atmosphere, Lamplight, Alpenglow, Dune, unknown themes |
 | `grid` | Six instrument keys | Blueprint, Phosphor |
 | `attached` | Four joined tiles | Bauhaus, Gruvbox |
 
@@ -402,7 +404,7 @@ changes for Caps Lock, authentication and failed attempts.
 | Layout | Themes | Design |
 |---|---|---|
 | Perilune | Perilune | Open clock beside the moon, live lunar phase and a separate horizon on HDMI-A-1 |
-| Almanac | Lamplight, Alpenglow, Abyssal, Dune, Provence | Round dial and sunrise |
+| Almanac | Atmosphere, Lamplight, Alpenglow, Abyssal, Dune, Provence | Round dial and sunrise |
 | Ink | Karesansui, Sumi, Yozakura | Paper scroll with a rising sun |
 | Folio | Marginalia, Vermeer, Night Riviera | Double border, serif clock and italic date |
 | Racing | McLaren, Gulf, Red Bull | Split racing stripe and slanted numerals |

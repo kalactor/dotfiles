@@ -75,7 +75,7 @@ systemctl --user daemon-reload
 
 ## First launch
 
-Install the bundled artwork. The Perilune and Lamplight defaults work offline. See [wallpaper sources](credits.md) for the rest.
+Install the bundled artwork. The Perilune and Lamplight defaults and all [Atmosphere](atmosphere.md) scenes work offline. See [wallpaper sources](credits.md) for the rest.
 
 ```bash
 rice-walls --install-bundled
@@ -128,7 +128,7 @@ Keep the checkout until you have unlinked the packages. Save local settings and 
 ```bash
 cd ~/dotfiles
 systemctl --user disable --now rice-sun.timer
-systemctl --user stop rice-widgets.service rice-perilune.service rice-awake.service
+systemctl --user stop rice-atmosphere.service rice-widgets.service rice-perilune.service rice-awake.service
 stow --delete --simulate --target="$HOME" "${packages[@]}"
 stow --delete --target="$HOME" "${packages[@]}"
 stow --delete --no-folding --target="$HOME" systemd

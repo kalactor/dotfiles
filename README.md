@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="docs/installation.md"><strong>Install</strong></a> ·
-  <a href="docs/themes.md"><strong>19 themes</strong></a> ·
+  <a href="docs/themes.md"><strong>20 themes</strong></a> ·
   <a href="docs/features.md">Desktop tour</a> ·
   <a href="docs/shortcuts.md">Shortcuts</a> ·
   <a href="docs/customization.md">Customize</a> ·
   <a href="docs/troubleshooting.md">Troubleshoot</a>
 </p>
 
-A personal **Arch Linux + Hyprland** desktop with 19 themes, each drawn for daylight and after dark. Pick a theme once and let sunrise and sunset change the wallpaper, terminal, bar, menus, widgets and lock screen together.
+A personal **Arch Linux + Hyprland** desktop with 20 themes, each drawn for daylight and after dark. Pick a theme once and let sunrise and sunset change the wallpaper, terminal, bar, menus, widgets and lock screen together.
 
 [![Perilune at night with a lunar clock, a three-part Waybar and a strip of weather, music and system widgets](assets/themes/perilune-dark.webp)](docs/themes.md#perilune)
 
@@ -23,7 +23,9 @@ A personal **Arch Linux + Hyprland** desktop with 19 themes, each drawn for dayl
 | **[Sumi](docs/themes.md#sumi)** · woodblock landscapes | **[Blueprint](docs/themes.md#blueprint)** · drafting paper and wireframes |
 | [![Sumi in daylight with a Japanese woodblock print](assets/themes/sumi-light.webp)](assets/themes/sumi-light.webp) | [![Blueprint at night with technical drawings](assets/themes/blueprint-dark.webp)](assets/themes/blueprint-dark.webp) |
 
-**[Browse all 38 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
+**[Browse all 40 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
+
+**[Atmosphere](docs/atmosphere.md)** follows your local weather. Choose a city once to see the lighthouse change through 40 scenes, from dawn mist to a midnight snowstorm.
 
 ## Make it yours
 
@@ -74,7 +76,7 @@ rice-doctor              # Check the running desktop
 | Guide | What you’ll find |
 |---|---|
 | [Desktop tour](docs/features.md) | Screenshots, controls and optional integrations |
-| [Theme gallery](docs/themes.md) | Six collections, 19 themes, 38 palettes and desktop previews |
+| [Theme gallery](docs/themes.md) | Six collections, 20 themes, 40 palettes and desktop previews |
 | [Shortcut reference](docs/shortcuts.md) | Applications, windows, workspaces, media and capture |
 | [Customization](docs/customization.md) | Create a theme, change layouts or generate colors from a wallpaper |
 | [Architecture](docs/architecture.md) | Stow packages, the theme pipeline and generated files |

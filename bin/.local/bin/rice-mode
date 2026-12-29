@@ -88,8 +88,17 @@ def read_applied() -> str | None:
     return value if value in EFFECTIVE_MODES else None
 
 
+def atmosphere_active() -> bool:
+    return os.getenv("RICE_SOLAR_THEME", read_text(CACHE / "theme-name")) == "atmosphere"
+
+
 def read_location() -> tuple[float, float]:
     raw = read_text(LOCATION_FILE)
+    if atmosphere_active():
+        try:
+            raw = json.loads(read_text(HOME / ".local/state/rice/atmosphere.json"))["location"]
+        except (KeyError, TypeError, ValueError):
+            pass
     if not raw:
         return DEFAULT_LOCATION
     try:
@@ -481,7 +490,7 @@ def set_mode(
     ensure_cache()
     old_effective = read_effective()
     write_text(MODE_FILE, mode + "\n")
-    if not LOCATION_FILE.exists():
+    if not LOCATION_FILE.exists() and not atmosphere_active():
         lat, lon = read_location()
         write_text(LOCATION_FILE, format_location(lat, lon) + "\n")
 
@@ -508,7 +517,7 @@ def cmd_tick(args: argparse.Namespace) -> int:
     applied = read_applied()
     effective, info = compute_effective(mode)
 
-    if not LOCATION_FILE.exists():
+    if not LOCATION_FILE.exists() and not atmosphere_active():
         lat, lon = read_location()
         write_text(LOCATION_FILE, format_location(lat, lon) + "\n")
     write_text(EFFECTIVE_FILE, effective + "\n")
@@ -558,6 +567,9 @@ def cmd_location(args: argparse.Namespace) -> int:
         print(format_location(lat, lon))
         return 0
 
+    if atmosphere_active():
+        print("Use rice-atmosphere location to change the weather and solar location.", file=sys.stderr)
+        return 1
     if value.lower() == "auto":
         try:
             with urllib.request.urlopen(

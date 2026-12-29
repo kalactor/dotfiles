@@ -17,6 +17,7 @@ ITEMS = ("clock", "weather", "music", "system")
 # One position per default wallpaper, dark then light. The lunar clock has
 # a reserved column, and its companion strip sits beneath it.
 POSITIONS = {
+    "atmosphere": ("tl", "tl"),
     "perilune": ("lunar", "lunar"), "night-riviera": ("bl", "tl"),
     "lamplight": ("tr", "br"), "marginalia": ("tl", "tr"), "gruvbox": ("tl", "br"),
     "phosphor": ("tl", "tr"), "blueprint": ("tr", "bl"),
@@ -131,6 +132,9 @@ def parse_weather(payload):
 
 def weather():
     """Use the same sample for Waybar and widgets, including after a mode switch."""
+    if theme() == "atmosphere":
+        from atmosphere import payload
+        return payload()
     path = CACHE / "widget-weather.json"
     with lock(path):
         location = subprocess.check_output([Path.home()/".local/bin/rice-mode", "location"],

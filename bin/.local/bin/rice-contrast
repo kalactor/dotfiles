@@ -615,7 +615,7 @@ def render_text(text: str, context: dict[str, str], name: str = "<template>") ->
 # Only these local styles may be sourced from a generated Hyprlock config.
 LOCK_STYLES = {
     "perilune": ("perilune",),
-    "almanac": ("lamplight", "alpenglow", "abyssal", "dune", "provence"),
+    "almanac": ("atmosphere", "lamplight", "alpenglow", "abyssal", "dune", "provence"),
     "ink": ("karesansui", "sumi", "yozakura"),
     "folio": ("marginalia", "vermeer", "night-riviera"),
     "racing": ("gulf", "mclaren", "redbull"),
@@ -631,7 +631,7 @@ def lock_style(theme: str) -> str:
 # Horizontal subject position on the default wallpapers (dark, light).
 # Keep the form on the other side and crop around the subject.
 SDDM_FOCUS = {
-    "abyssal": (35, 42), "alpenglow": (50, 60), "bauhaus": (44, 58),
+    "atmosphere": (75, 75), "abyssal": (35, 42), "alpenglow": (50, 60), "bauhaus": (44, 58),
     "blueprint": (46, 65), "dune": (55, 55), "gruvbox": (43, 38),
     "gulf": (47, 51), "karesansui": (68, 52), "lamplight": (51, 48),
     "marginalia": (52, 43), "mclaren": (50, 40), "night-riviera": (66, 62),
@@ -748,6 +748,17 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as error:
             print(f"rice-contrast: {error}; using base ANSI colours", file=sys.stderr)
 
+    if args.theme == "atmosphere" and not args.trusted and image:
+        sys.path.insert(0, str(HOME / ".config/rice"))
+        from atmosphere_data import tint
+        base = tint(base, args.mode, image.name, os.getenv("RICE_ATMOSPHERE_HEAT"), mix)
+        if args.opacity is None:
+            look = read_palette(HOME / ".cache/rice/look.env") if (HOME / ".cache/rice/look.env").is_file() else {}
+            local = HOME / ".local/state/rice/looks/atmosphere.env"
+            if local.is_file():
+                look.update(read_palette(local))
+            args.opacity = kitty_opacity() * min(float(look.get("active_opacity", ".98")),
+                                                 float(look.get("inactive_opacity", ".96")))
     if args.trusted:
         palette = {
             key: value.lower() if value.startswith("#") else value

@@ -87,6 +87,8 @@ def look_path(slug):
 
 def look_values(slug):
     conf = pairs(ROOT/"themes"/slug/"theme.conf")
+    if slug == "atmosphere" and current() == slug:
+        conf.update({"look_"+k: v for k,v in pairs(CACHE/"atmosphere-look.env").items()})
     original = {k: float(conf["look_"+k]) for k in FIELDS if "look_"+k in conf}
     overrides = pairs(look_path(slug))
     values = original.copy()

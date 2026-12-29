@@ -512,7 +512,9 @@ class Center:
             text.add(label(("CURRENT" if active else "PREVIEW") + "   /   " + group.upper(), "eyebrow"))
             text.add(label(name, "headline"))
             text.add(palette(colors))
-            if active:
+            if active and key == "atmosphere":
+                apply = button("Weather & scenes", lambda: self.launch(BIN/"rice-atmosphere", "panel"), "heroaction")
+            elif active:
                 apply = button("Change wallpaper", lambda: self.show("wallpapers"), "heroaction")
             elif path is None:
                 apply = button("Wallpaper missing", lambda: None)
@@ -532,6 +534,10 @@ class Center:
         folder = data.wallpaper_root(self.slug, self.variant)
         current = (CACHE/"wallpaper").resolve()
         self.body.add(picture(current, 260))
+        if self.slug == "atmosphere":
+            self.body.add(label("Atmosphere follows local weather and sunlight. Choose a scene or return to live weather.", "hint", True))
+            self.body.add(button("Weather & scenes", lambda: self.launch(BIN/"rice-atmosphere", "panel"), "primary"))
+            return
         actions = row(9)
         for op, title in (("prev", "Previous"), ("random", "Shuffle"), ("next", "Next")):
             actions.add(button(title, lambda key=op: self.command("wall", key)))

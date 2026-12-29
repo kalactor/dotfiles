@@ -12,7 +12,7 @@ import tempfile
 CONF = Path.home() / ".config/rofi"
 CACHE = Path.home() / ".cache/rice"
 STYLES = {
-    "vista": ("Vista", ("lamplight", "provence", "alpenglow", "dune")),
+    "vista": ("Vista", ("atmosphere", "lamplight", "provence", "alpenglow", "dune")),
     "orbit": ("Orbit", ("perilune", "abyssal")),
     "folio": ("Folio", ("marginalia", "vermeer", "night-riviera")),
     "ink": ("Ink", ("karesansui", "sumi", "yozakura")),

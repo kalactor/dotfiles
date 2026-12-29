@@ -24,6 +24,9 @@ if home then
             current:close()
         end
     end
+    if profile == "atmosphere" then
+        read_look(home .. "/.cache/rice/atmosphere-look.env")
+    end
     if profile and profile:match("^[%w_%-]+$") then
         read_look(home .. "/.local/state/rice/looks/" .. profile .. ".env")
     end

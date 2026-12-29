@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview static themes, with a rofi fallback. Only theme-set applies them."""
+"""Preview desktop themes, with a rofi fallback. Only theme-set applies them."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def rofi(text: str) -> int | None:
             "-p",
             "Theme",
             "-mesg",
-            "Static themes · colours stay fixed when the wallpaper changes",
+            "Choose a theme · Atmosphere follows local weather",
             "-theme-str",
             "@media (enabled: DMENU) { window { width: calc( 940px min 92% ); } element { children: [element-text]; } }",
         ],

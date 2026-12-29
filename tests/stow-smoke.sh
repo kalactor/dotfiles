@@ -39,6 +39,12 @@ for path in \
     .config/rofi/menus.rasi \
     .config/rofi/picker.rasi \
     .config/rofi/launch.sh \
+    .config/systemd/user/rice-atmosphere.service \
+    .local/bin/rice-atmosphere \
+    .config/rice/atmosphere.py \
+    .config/rice/atmosphere_ui.py \
+    .config/rice/atmosphere_motion.py \
+    .config/rice/atmosphere_data.py \
     .config/systemd/user/rice-perilune.service \
     .config/systemd/user/rice-widgets.service \
     .config/rice/widget_data.py \

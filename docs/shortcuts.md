@@ -123,7 +123,7 @@
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>F6</kbd> | Previous wallpaper |
 | <kbd>Super</kbd> + <kbd>F7</kbd> | Random wallpaper |
 | <kbd>Super</kbd> + <kbd>F8</kbd> | Choose wallpaper |
-| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | Compare static themes |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | Compare desktop themes |
 | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | Choose Waybar style |
 | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Cycle Night Riviera layouts |
 | <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> | Force light mode |

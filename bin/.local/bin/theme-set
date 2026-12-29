@@ -69,10 +69,14 @@ theme="${1:-}"
 [ -d "$THEMES/$theme" ] || die "no such theme: $theme"
 [ -f "$THEMES/$theme/theme.conf" ] || die "theme metadata missing: $THEMES/$theme/theme.conf"
 
+if [ "$theme" = atmosphere ]; then
+    "$HOME/.local/bin/rice-atmosphere" setup || exit $?
+fi
+# Use the incoming theme's solar location before writing any desktop state.
 mode="${2:-}"
 if [ -z "$mode" ]; then
     if command -v rice-mode >/dev/null 2>&1; then
-        mode=$(rice-mode current 2>/dev/null || true)
+        mode=$(RICE_SOLAR_THEME="$theme" rice-mode current 2>/dev/null || true)
     fi
     if [ -z "$mode" ]; then
         mode=$(cat "$CACHE/effective-mode" 2>/dev/null || true)
@@ -138,10 +142,20 @@ fi
 
 # Let wall handle the hyprpaper update, mode bookkeeping, and theme-apply.
 # theme-apply reads the static palette and renders it without re-adjusting it.
-if ! RICE_THEME_ENGINE=static RICE_THEME_NAME="$theme" \
+if [ "$theme" = atmosphere ]; then
+    # Select the scene under the same lock as timer, resume and manual updates.
+    if [ -n "${2:-}" ] && [ "$mode" != "$(RICE_SOLAR_THEME="$theme" rice-mode current)" ]; then
+        RICE_SOLAR_THEME="$theme" "$HOME/.local/bin/rice-mode" --no-apply "$mode" || die "could not switch mode"
+    fi
+    RICE_THEME_ENGINE=static RICE_THEME_NAME=atmosphere "$HOME/.local/bin/wall" apply-mode "$mode" || die "could not apply Atmosphere"
+elif ! RICE_THEME_ENGINE=static RICE_THEME_NAME="$theme" \
         "$HOME/.local/bin/wall" set "$wallpaper"; then
     die "could not apply theme: $theme"
 fi
 
 name=$(theme_conf_value "$theme" name 2>/dev/null || printf '%s\n' "$theme")
-notify-send "Theme" "$name" 2>/dev/null || true
+if [ "$theme" = atmosphere ]; then
+    notify-send "Atmosphere" "Super + F8 opens the forecast and weather controls" 2>/dev/null || true
+else
+    notify-send "Theme" "$name" 2>/dev/null || true
+fi

@@ -1,0 +1,11 @@
+[Unit]
+Description=Atmosphere desktop weather and wallpaper transitions
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -B %h/.config/rice/atmosphere_motion.py
+Restart=on-failure
+RestartSec=4

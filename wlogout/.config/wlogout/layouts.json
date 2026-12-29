@@ -21,7 +21,7 @@
   },
   "cards": {
     "title": "Cards", "description": "Portrait cards with inset medallions",
-    "themes": ["lamplight", "alpenglow", "dune"],
+    "themes": ["atmosphere", "lamplight", "alpenglow", "dune"],
     "columns": 5, "size": [158, 206], "gap": 14, "radius": 23, "label": [0.5, 0.77]
   },
   "grid": {

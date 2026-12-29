@@ -11,6 +11,46 @@ alpenglow/light/01-alpenglow-ridge.jpg	3840x2160	-	https://unsplash.com/photos/m
 alpenglow/light/02-alpenglow-glacier.jpg	3840x2160	-	https://unsplash.com/photos/bright-blue-glacier-ice-formations-Gm1U36tpL1Y
 alpenglow/dark/01-alpenglow-moon.jpg	3840x2160	-	https://unsplash.com/photos/a-full-moon-rising-over-a-snowy-mountain-a1BlhTu0lMI
 alpenglow/dark/02-alpenglow-aurora.jpg	3840x2160	-	https://unsplash.com/photos/aurora-borealis-over-snow-capped-mountains-and-starry-sky-2vVhfhbj5-s
+atmosphere/light/01-clear-day.webp	2560x1440	bundled	Cape Meridian · clear · day
+atmosphere/light/02-fair-day.webp	2560x1440	bundled	Cape Meridian · fair · day
+atmosphere/light/03-cloudy-day.webp	2560x1440	bundled	Cape Meridian · cloudy · day
+atmosphere/light/04-fog-day.webp	2560x1440	bundled	Cape Meridian · fog · day
+atmosphere/light/05-rain-day.webp	2560x1440	bundled	Cape Meridian · rain · day
+atmosphere/light/06-storm-day.webp	2560x1440	bundled	Cape Meridian · storm · day
+atmosphere/light/07-snow-day.webp	2560x1440	bundled	Cape Meridian · snow · day
+atmosphere/light/08-showers-day.webp	2560x1440	bundled	Cape Meridian · showers · day
+atmosphere/light/09-clear-dawn.webp	2560x1440	bundled	Cape Meridian · clear · dawn
+atmosphere/light/10-fair-dawn.webp	2560x1440	bundled	Cape Meridian · fair · dawn
+atmosphere/light/11-cloudy-dawn.webp	2560x1440	bundled	Cape Meridian · cloudy · dawn
+atmosphere/light/12-fog-dawn.webp	2560x1440	bundled	Cape Meridian · fog · dawn
+atmosphere/light/13-rain-dawn.webp	2560x1440	bundled	Cape Meridian · rain · dawn
+atmosphere/light/14-storm-dawn.webp	2560x1440	bundled	Cape Meridian · storm · dawn
+atmosphere/light/15-snow-dawn.webp	2560x1440	bundled	Cape Meridian · snow · dawn
+atmosphere/light/16-showers-dawn.webp	2560x1440	bundled	Cape Meridian · showers · dawn
+atmosphere/light/17-clear-sunset.webp	2560x1440	bundled	Cape Meridian · clear · sunset
+atmosphere/light/18-fair-sunset.webp	2560x1440	bundled	Cape Meridian · fair · sunset
+atmosphere/light/19-cloudy-sunset.webp	2560x1440	bundled	Cape Meridian · cloudy · sunset
+atmosphere/light/20-fog-sunset.webp	2560x1440	bundled	Cape Meridian · fog · sunset
+atmosphere/light/21-rain-sunset.webp	2560x1440	bundled	Cape Meridian · rain · sunset
+atmosphere/light/22-storm-sunset.webp	2560x1440	bundled	Cape Meridian · storm · sunset
+atmosphere/light/23-snow-sunset.webp	2560x1440	bundled	Cape Meridian · snow · sunset
+atmosphere/light/24-showers-sunset.webp	2560x1440	bundled	Cape Meridian · showers · sunset
+atmosphere/dark/01-clear-night.webp	2560x1440	bundled	Cape Meridian · clear · night
+atmosphere/dark/02-fair-night.webp	2560x1440	bundled	Cape Meridian · fair · night
+atmosphere/dark/03-cloudy-night.webp	2560x1440	bundled	Cape Meridian · cloudy · night
+atmosphere/dark/04-fog-night.webp	2560x1440	bundled	Cape Meridian · fog · night
+atmosphere/dark/05-rain-night.webp	2560x1440	bundled	Cape Meridian · rain · night
+atmosphere/dark/06-storm-night.webp	2560x1440	bundled	Cape Meridian · storm · night
+atmosphere/dark/07-snow-night.webp	2560x1440	bundled	Cape Meridian · snow · night
+atmosphere/dark/08-showers-night.webp	2560x1440	bundled	Cape Meridian · showers · night
+atmosphere/dark/09-clear-twilight.webp	2560x1440	bundled	Cape Meridian · clear · twilight
+atmosphere/dark/10-fair-twilight.webp	2560x1440	bundled	Cape Meridian · fair · twilight
+atmosphere/dark/11-cloudy-twilight.webp	2560x1440	bundled	Cape Meridian · cloudy · twilight
+atmosphere/dark/12-fog-twilight.webp	2560x1440	bundled	Cape Meridian · fog · twilight
+atmosphere/dark/13-rain-twilight.webp	2560x1440	bundled	Cape Meridian · rain · twilight
+atmosphere/dark/14-storm-twilight.webp	2560x1440	bundled	Cape Meridian · storm · twilight
+atmosphere/dark/15-snow-twilight.webp	2560x1440	bundled	Cape Meridian · snow · twilight
+atmosphere/dark/16-showers-twilight.webp	2560x1440	bundled	Cape Meridian · showers · twilight
 bauhaus/light/01-bauhaus-dessau-facade.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Dessau_Bauhaus-Geb%C3%A4ude_asv2024-06_img1.jpg
 bauhaus/light/02-bauhaus-kandinsky-composition-8.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Kandinsky_-_Composition_8,_July_1923.jpg
 bauhaus/dark/01-bauhaus-dessau-illuminated.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Erleuchtete_Fassadenseite_des_Bauhausgeb%C3%A4udes_in_Dessau,_2019.jpg

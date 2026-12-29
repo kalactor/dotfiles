@@ -160,7 +160,9 @@ esac
 
 rendered=false
 if [ -x "$HOME/.local/bin/rice-contrast" ]; then
-  if [ "$engine" = static ]; then
+  if [ "$engine" = static ] && [ "$theme_name" = atmosphere ]; then
+    contrast_args=(--mode "$mode" --image "$img" --theme atmosphere)
+  elif [ "$engine" = static ]; then
     # Static palettes are pre-validated.  --trusted renders the templates
     # without re-running the contrast adjustment pass.
     contrast_args=(--mode "$mode" --trusted --theme "$theme_name")
@@ -351,4 +353,10 @@ if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -x "$HOME/.local/bin/rice-bar" ]; then
     notify-send -u critical "Waybar" "Could not load the theme. Check ~/.cache/rice/waybar/" 2>/dev/null || true
     exit 1
   fi
+fi
+
+# The optional overlay monitors the committed scene and exits on theme change.
+if [ "$engine" = static ] && [ "$theme_name" = atmosphere ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  systemctl --user start rice-atmosphere.service 9>&- ||
+    printf 'theme-apply: Atmosphere motion unavailable\n' >&2
 fi

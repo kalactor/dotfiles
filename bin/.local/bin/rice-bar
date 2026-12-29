@@ -108,6 +108,9 @@ def build_config(layout: str, layouts: dict) -> dict:
         else:
             if isinstance(extra, dict):
                 deep_merge(base, extra)
+    if theme_name() == "atmosphere":
+        base["custom/weather"].update({"format": "{}", "on-click": "$HOME/.local/bin/rice-atmosphere panel",
+                                       "interval": 60})
     if layout == "default":
         if selected_profile(layouts) == "perilune":
             deep_merge(base, layouts["perilune"])

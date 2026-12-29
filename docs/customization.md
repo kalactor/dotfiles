@@ -10,7 +10,7 @@ The strips below show each palette. **Light**, **Split** and **Dark** only
 change the preview. Enter or **Apply theme** keeps your current light/dark
 schedule. Escape closes the picker without applying anything.
 
-The picker groups the 19 themes using `~/.config/rice/theme-groups.json`.
+The picker groups the 20 themes using `~/.config/rice/theme-groups.json`.
 Search by group, theme name or description. Personal themes outside the
 group list appear under **Other**. Below the two palettes, the preview
 shows the selected theme’s gaps, corner radius, animation duration and
@@ -33,6 +33,8 @@ Static palettes are pre-validated with `rice-contrast --check`. Switching a
 theme runs `rice-contrast --trusted`, which renders every template without
 re-adjusting the colours. The active theme is recorded in
 `~/.cache/rice/theme-name`, and the engine marker is `static`.
+
+[Atmosphere](atmosphere.md) uses a separate location and weather-driven scene picker.
 
 ## Build a static theme
 
@@ -110,7 +112,7 @@ themes and wallpaper-derived palettes use Warm.
 | Perilune | Perilune |
 | Warm | Lamplight, Gruvbox, Marginalia |
 | Technical | Blueprint, Phosphor |
-| Nature | Alpenglow, Dune, Provence, Abyssal |
+| Nature | Atmosphere, Alpenglow, Dune, Provence, Abyssal |
 | Ink | Karesansui, Sumi, Yozakura |
 | Gallery | Bauhaus, Vermeer |
 | Racing | Gulf 917, McLaren F1, Red Bull Racing |
