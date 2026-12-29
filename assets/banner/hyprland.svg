@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="260" viewBox="0 0 1600 260" role="img" aria-labelledby="title">
+  <title id="title">Hyprland dotfiles by Kalactor for Arch Linux and Wayland</title>
+  <defs>
+    <radialGradient id="sky" cx=".83" cy=".4" r=".8">
+      <stop stop-color="#222941"/><stop offset=".74" stop-color="#0d111d"/>
+    </radialGradient>
+    <pattern id="scale" width="30" height="10" patternUnits="userSpaceOnUse">
+      <path d="M.5 0V8" stroke="#a6b7d3" opacity=".35"/>
+    </pattern>
+    <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V5" stroke="#151d32" stroke-width="2"/>
+    </pattern>
+    <g id="tick" fill="none" stroke="#adc1de" opacity=".52"><path d="M-8 0H8 M0-8V8"/></g>
+  </defs>
+  <rect width="1600" height="260" rx="20" fill="url(#sky)"/>
+  <g fill="none" stroke="#a1b3dc" opacity=".25">
+    <circle cx="1240" cy="130" r="119" stroke-dasharray="1 6" stroke-width="6"/>
+    <circle cx="1240" cy="130" r="138"/>
+    <circle cx="1240" cy="130" r="229" stroke-dasharray="4 8"/>
+    <path d="M883 130H1570 M1240 0V260"/>
+  </g>
+  <g fill="#f6eedc">
+    <circle cx="1240" cy="130" r="89"/>
+    <circle cx="1021" cy="58" r="2.5"/><circle cx="1521" cy="208" r="2.5"/>
+    <circle cx="946" cy="165" r="2"/><circle cx="1358" cy="222" r="2"/>
+  </g>
+  <path d="M1240 41a89 89 0 0 1 0 178c-74-11-74-167 0-178" fill="#36415e"/>
+  <circle cx="1240" cy="130" r="89" fill="url(#shade)" opacity=".22"/>
+  <g transform="rotate(-17 1240 130)">
+    <ellipse cx="1240" cy="130" rx="290" ry="53" fill="none" stroke="#ff905d" stroke-width="2"/>
+    <circle cx="976" cy="152" r="9" fill="#ff905d"/>
+    <circle cx="976" cy="152" r="16" fill="none" stroke="#ff905d" opacity=".7"/>
+  </g>
+  <use href="#tick" x="1458" y="178"/><use href="#tick" x="1096" y="99"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="96" y="68" font-size="22" letter-spacing="5" font-weight="bold" fill="#ff9062">KALACTOR</text>
+    <text x="90" y="166" font-size="86" font-weight="bold" letter-spacing="-4" fill="#f6eedc">Hyprland dotfiles</text>
+    <text x="96" y="218" font-size="24" letter-spacing="2" fill="#c1cee4">Arch Linux  /  Wayland</text>
+    <rect x="464" y="210" width="390" height="10" fill="url(#scale)"/>
+  </g>
+</svg>

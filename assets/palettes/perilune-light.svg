@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="68" viewBox="0 0 720 68">
+<rect x="0" width="120" height="68" fill="#F4EFE3"/>
+<text x="60" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#000000">#F4EFE3</text>
+<rect x="120" width="120" height="68" fill="#161D2B"/>
+<text x="180" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#FFFFFF">#161D2B</text>
+<rect x="240" width="120" height="68" fill="#A63712"/>
+<text x="300" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#FFFFFF">#A63712</text>
+<rect x="360" width="120" height="68" fill="#254E73"/>
+<text x="420" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#FFFFFF">#254E73</text>
+<rect x="480" width="120" height="68" fill="#F47742"/>
+<text x="540" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#000000">#F47742</text>
+<rect x="600" width="120" height="68" fill="#15553C"/>
+<text x="660" y="41" text-anchor="middle" font-family="monospace" font-size="21" fill="#FFFFFF">#15553C</text>
+</svg>
