@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rice Control Center
+Comment=Customize desktop themes, wallpaper, windows, widgets and sound
+Exec=rice-center
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=Rice;Hyprland;Themes;Wallpapers;Waybar;Rofi;Widgets;

@@ -74,6 +74,11 @@ for path in \
     .config/rice/download-extension/manifest.chrome.json \
     .config/rice/download-extension/manifest.firefox.json \
     .local/bin/theme-set \
+    .local/bin/rice-center \
+    .local/share/applications/io.github.kalactor.RiceCenter.desktop \
+    .config/rice/control_center.py \
+    .config/rice/control_center.css \
+    .config/rice/control_data.py \
     .local/bin/rice-theme \
     .config/rice/theme_picker.py \
     .config/rice/theme_picker.css \
@@ -133,6 +138,12 @@ grep -Fq 'rice-widgets waybar-weather' "$target/.config/waybar/config.jsonc"
 grep -Fq 'rice-overview' "$target/.config/hypr/binds.lua"
 
 # The same panel is reachable through the compositor and the bar.
+[ -x "$target/.local/bin/rice-center" ]
+grep -Fq 'rice-center' "$target/.config/hypr/binds.lua"
+grep -Fq 'rice-center' "$target/.local/bin/rice-quick"
+if command -v desktop-file-validate >/dev/null; then
+    desktop-file-validate "$target/.local/share/applications/io.github.kalactor.RiceCenter.desktop"
+fi
 [ -x "$target/.local/bin/rice-quick" ]
 [ -s "$target/.config/rice/quick_controls.py" ]
 [ -s "$target/.config/rice/quick.css" ]

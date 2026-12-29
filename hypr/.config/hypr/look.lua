@@ -5,15 +5,27 @@ local vars = require("vars")
 local look = {}
 local home = os.getenv("HOME")
 if home then
-    local file = io.open(home .. "/.cache/rice/look.env", "r")
-    if file then
+    local function read_look(path)
+        local file = io.open(path, "r")
+        if not file then return end
         for line in file:lines() do
             local key, value = line:match("^([%w_]+)=(.-)%s*$")
-            if key and value and value ~= "" then
-                look[key] = value
-            end
+            if key and value and value ~= "" then look[key] = value end
         end
         file:close()
+    end
+    read_look(home .. "/.cache/rice/look.env")
+    -- theme-set stages the incoming profile before updating theme-name.
+    local profile = look.profile
+    if not profile and next(look) then
+        local current = io.open(home .. "/.cache/rice/theme-name", "r")
+        if current then
+            profile = current:read("*l")
+            current:close()
+        end
+    end
+    if profile and profile:match("^[%w_%-]+$") then
+        read_look(home .. "/.local/state/rice/looks/" .. profile .. ".env")
     end
 end
 

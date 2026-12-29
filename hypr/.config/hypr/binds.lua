@@ -20,6 +20,7 @@ end
 bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal), "Terminal: kitty")
 bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), "Files: Dolphin")
 bind(mainMod .. " + A", hl.dsp.exec_cmd(menu), "Application launcher")
+bind(mainMod .. " + SHIFT + comma", hl.dsp.exec_cmd("$HOME/.local/bin/rice-center"), "Rice Control Center")
 bind(mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.local/bin/rice-quick"), "Quick settings")
 bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.local/bin/rice-widgets toggle"), "Show or hide desktop widgets")
 bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("$HOME/.local/bin/rice-widgets pick"), "Choose desktop widgets")

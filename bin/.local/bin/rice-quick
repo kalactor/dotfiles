@@ -183,6 +183,8 @@ class Panel:
         text.add(self.caption)
         row.pack_start(button(text, "Choose desktop theme", lambda: self.launch(controls.BIN / "rice-theme"),
                               "theme"), True, True, 0)
+        row.add(button(icon("preferences-system"), "Rice Control Center",
+                       lambda: self.launch(controls.BIN / "rice-center"), "header-icon"))
         row.add(button(icon("weather-clear-night"), "Appearance", self.appearance_page, "header-icon"))
         row.add(button(icon("window-close"), "Close", self.window.destroy, "header-icon"))
         cover.add_overlay(row)

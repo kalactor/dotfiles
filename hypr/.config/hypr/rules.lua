@@ -151,6 +151,7 @@ hl.window_rule({
 
 -- Apps that should not be transparent.
 tagged_rule(opaque_tag, {
+    "io[.]github[.]kalactor[.]RiceCenter",
     "mpv",
     "swayimg",
     "satty",
@@ -193,6 +194,7 @@ tagged_rule(float_60_70_tag, {
 }, "class")
 
 tagged_rule(float_70_80_tag, {
+    "io[.]github[.]kalactor[.]RiceCenter",
     "org.gnome.Settings|gnome-control-center",
 }, "class")
 

@@ -1,0 +1,83 @@
+#rice, #rice * {
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 14px;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    box-shadow: none;
+    transition-duration: 120ms;
+}
+#rice { background: @background; color: @foreground; }
+#rice viewport, #rice scrolledwindow { background: transparent; border: none; }
+#rice #top, #rice #body, #rice #rail, #rice #subtitle, #rice #profile { color: @foreground; }
+#rice label, #rice image { color: inherit; }
+#rice #rail {
+    padding: 22px 14px 18px;
+    min-width: 190px;
+    background: mix(@background, @surface_alt, 0.65);
+    border-right: 1px solid alpha(@muted, 0.15);
+}
+#rice #brand { padding: 0 8px 10px; color: @accent; }
+#rice #brandname { font-weight: 800; font-size: 21px; color: @foreground; }
+#rice #section {
+    padding: 19px 12px 6px;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: @muted;
+}
+#rice #profile { margin: 12px 3px 0; padding: 13px 10px; border-top: 1px solid alpha(@muted,0.24); }
+#rice #title { font-size: 25px; font-weight: 700; letter-spacing: -0.7px; }
+#rice #subtitle { font-size: 17px; font-weight: 700; }
+#rice #item, #rice #buttontext { font-size: 14px; font-weight: 600; }
+#rice #hint { font-size: 13px; color: @muted; }
+#rice #top { padding: 22px 26px 16px; }
+#rice #body { padding: 4px 28px 28px; }
+#rice #notice { margin: 0 28px 12px; padding: 12px; border-radius: 10px; background: alpha(@accent,0.10); color: @accent; }
+#rice #notice.failed { color: @danger; background: alpha(@danger,0.1); }
+#rice button, #rice entry {
+    min-height: 20px;
+    min-width: 0;
+    padding: 9px 14px;
+    border: 1px solid alpha(@muted,0.21);
+    border-radius: 10px;
+    background: @surface;
+    color: @surface_fg;
+}
+#rice button:hover { background: mix(@surface,@accent,0.09); border-color: alpha(@accent,0.55); }
+#rice button:disabled { opacity: 0.6; }
+#rice button:focus, #rice entry:focus, #rice switch:focus { outline: 2px solid @accent; outline-offset: 1px; }
+#rice #nav, #rice #tool, #rice #mode { background: transparent; color: @muted; border-color: transparent; }
+#rice #nav { padding: 10px 12px; }
+#rice #navtitle { font-weight: 500; }
+#rice #nav:hover, #rice #mode:hover, #rice #tool:hover { background: alpha(@accent,0.09); color: @accent; }
+#rice #nav.selected, #rice #primary, #rice #choice.selected { background: @selection_bg; color: @selection_fg; }
+#rice #nav.selected #navtitle { font-weight: 700; }
+#rice #tool { padding: 8px; }
+#rice #choice { padding: 12px 5px; }
+#rice #modes { padding: 3px; background: @surface_alt; border-radius: 12px; }
+#rice #mode { padding: 6px 10px; border-radius: 9px; }
+#rice #modetitle { font-size: 13px; font-weight: 600; }
+#rice #mode.selected { background: @surface; color: @accent; border-color: alpha(@muted,0.19); }
+#rice #cover { margin: 20px 28px; color: white; }
+#rice #eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; color: #e7e6e4; }
+#rice #headline { font-size: 32px; font-weight: 700; letter-spacing: -1px; color: white; }
+#rice #heroaction { margin-top: 13px; background: white; color: #191b1e; border: none; padding: 10px 17px; }
+#rice #heroaction:hover { background: #dedfe2; }
+#rice #tile { padding: 6px; border-radius: 15px; border: 2px solid alpha(@muted,0.11); }
+#rice #tile:hover { border-color: alpha(@accent,0.55); }
+#rice #tile.current { border-color: @accent; }
+#rice #tiletitle { padding: 2px 7px 7px; }
+#rice #tiletitle image { color: @accent; }
+#rice #line { padding: 12px 16px; border-radius: 11px; background: @surface; color: @surface_fg; }
+#rice #line image { color: @accent; }
+#rice #value { color: @accent; font-weight: 600; font-family: "JetBrains Mono",monospace; font-size: 13px; }
+#rice #report { background: @surface; color: @surface_fg; border-radius: 12px; padding: 20px; font-family: monospace; font-size: 13px; }
+#rice switch { background: alpha(@muted,0.36); border-radius: 18px; padding: 3px; min-width: 36px; border: none; }
+#rice switch slider { border: none; min-height: 18px; min-width: 18px; border-radius: 12px; background: @surface; }
+#rice switch:checked, #rice scale highlight { background: @accent; }
+#rice switch image { opacity: 0; }
+#rice scale trough { background: alpha(@muted,0.21); border: none; min-height: 6px; border-radius: 8px; }
+#rice scale slider { background: @accent; border: 2px solid @surface; border-radius: 50%; min-width: 14px; min-height: 14px; }
+#rice #terminal { border-radius: 13px; padding: 22px; background: @surface; color: @surface_fg; }
+#rice #prompt, #rice #command { font-family: "JetBrainsMono Nerd Font", monospace; }
+#rice #prompt { color: @accent; font-size: 13px; font-weight: bold; }

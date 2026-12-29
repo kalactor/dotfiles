@@ -111,6 +111,7 @@ for key in gaps_in gaps_out single_window_gaps_out border_size rounding active_o
     look_count=$((look_count + 1))
 done
 if [ "$look_count" -gt 0 ]; then
+    printf 'profile=%s\n' "$theme" >> "$look_tmp"
     mv -f "$look_tmp" "$CACHE/look.env"
 else
     rm -f "$look_tmp" "$CACHE/look.env"
