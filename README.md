@@ -3,6 +3,7 @@
 <p align="center">
   <a href="docs/installation.md"><strong>Install</strong></a> ·
   <a href="docs/themes.md"><strong>20 themes</strong></a> ·
+  <a href="#atmosphere">Atmosphere</a> ·
   <a href="docs/features.md">Desktop tour</a> ·
   <a href="docs/shortcuts.md">Shortcuts</a> ·
   <a href="docs/customization.md">Customize</a> ·
@@ -25,7 +26,23 @@ A personal **Arch Linux + Hyprland** desktop with 20 themes, each drawn for dayl
 
 **[Browse all 40 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
 
-**[Atmosphere](docs/atmosphere.md)** follows your local weather. Choose a city once to see the lighthouse change through 40 scenes, from dawn mist to a midnight snowstorm.
+## Atmosphere
+
+The Cape Meridian lighthouse stays in place as fog rolls across the bay, showers clear and the lantern comes on at dusk. **Atmosphere** pairs eight weather conditions with five times of day for **40 bundled wallpapers** at 2560 × 1440.
+
+| [The coast from dawn to night](assets/features/atmosphere-coast.webp) | [Five-day forecast and scene controls](assets/features/atmosphere.webp) |
+|:---:|:---:|
+| [![Eight views of the same lighthouse in sunshine, fog, showers, thunderstorms and snow](assets/features/atmosphere-coast.webp)](assets/features/atmosphere-coast.webp) | [![Atmosphere panel showing a sample forecast, eight weather choices and the motion switch](assets/features/atmosphere.webp)](assets/features/atmosphere.webp) |
+
+**Set it up once.** Press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> and choose **Nature → Atmosphere**, or run `theme-set atmosphere`. Search for your city and select the matching region. You can also enter coordinates. Choose **Auto** in Rice Control Center to follow local sunrise and sunset.
+
+The sky sets the colors of Waybar, Kitty, menus and the lock screen. Temperature shifts the accents. Fog increases background blur and slows window transitions, while storms speed them up. Optional rain, snow, mist and stars pause when a window goes fullscreen.
+
+**Try a different sky.** Click the weather in Waybar or press <kbd>Super</kbd> + <kbd>F8</kbd>. Pick a thumbnail to pin that weather, toggle **Motion** to turn effects on or off, or choose **Follow weather** to return to local conditions.
+
+While Atmosphere is active, it checks Open-Meteo about every 15 minutes using rounded coordinates. If the connection drops, it keeps the last known weather and continues the daylight cycle.
+
+[Light and dark desktop previews](docs/themes.md#atmosphere) · [Commands and setup](docs/atmosphere.md) · [Location and privacy](docs/atmosphere.md#location-and-privacy)
 
 ## Make it yours
 
@@ -51,7 +68,7 @@ cd ~/dotfiles
 ./tests/smoke.sh
 ```
 
-Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Perilune and Lamplight include both default wallpapers. Other themes may require [additional artwork](docs/credits.md).
+Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Atmosphere includes all 40 scenes. Perilune and Lamplight include both default wallpapers. Other themes may require [additional artwork](docs/credits.md).
 
 Once installed, try these commands from Hyprland.
 
@@ -77,6 +94,7 @@ rice-doctor              # Check the running desktop
 |---|---|
 | [Desktop tour](docs/features.md) | Screenshots, controls and optional integrations |
 | [Theme gallery](docs/themes.md) | Six collections, 20 themes, 40 palettes and desktop previews |
+| [Atmosphere](docs/atmosphere.md) | Location setup, weather controls, offline behavior and artwork generation |
 | [Shortcut reference](docs/shortcuts.md) | Applications, windows, workspaces, media and capture |
 | [Customization](docs/customization.md) | Create a theme, change layouts or generate colors from a wallpaper |
 | [Architecture](docs/architecture.md) | Stow packages, the theme pipeline and generated files |
