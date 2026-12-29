@@ -18,7 +18,7 @@
   "modules-center": ["clock#date", "clock", "custom/weather"],
   "modules-right": [
     "custom/notification", "pulseaudio", "network", "custom/seed4",
-    "custom/mode", "group/tools", "custom/power"
+    "custom/mode", "group/tools", "custom/quick", "custom/power"
   ],
 
   "custom/theme": {
@@ -172,6 +172,7 @@
       "custom/awake",
       "power-profiles-daemon",
       "group/tray-expander",
+      "custom/quick",
       "custom/power"
     ]
   },
@@ -180,7 +181,7 @@
     "format": "{}°",
     "tooltip": true,
     "interval": 900,
-    "exec": "wttrbar --location \"$($HOME/.local/bin/rice-mode location)\" --nerd",
+    "exec": "$HOME/.local/bin/rice-widgets waybar-weather",
     "return-type": "json"
   },
 
@@ -236,6 +237,12 @@
     "on-click-right": "swaync-client -d -sw",
     "on-click-middle": "swaync-client -C",
     "escape": true
+  },
+
+  "custom/quick": {
+    "format": "",
+    "on-click": "$HOME/.local/bin/rice-quick",
+    "tooltip-format": "Quick settings · Super + ,"
   },
 
   "custom/power": {
@@ -350,9 +357,10 @@
   "pulseaudio": {
     "format": "{icon}   {volume}%",
     "on-click": "pavucontrol",
-    "on-click-right": "pamixer -t",
+    "on-click-right": "$HOME/.local/bin/rice-osd volume-mute",
+    "on-scroll-up": "$HOME/.local/bin/rice-osd volume-up",
+    "on-scroll-down": "$HOME/.local/bin/rice-osd volume-down",
     "tooltip-format": "Playing at {volume}%",
-    "scroll-step": 5,
     "format-muted": "",
     "format-icons": {
       "headphone": "",

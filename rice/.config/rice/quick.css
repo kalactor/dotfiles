@@ -1,0 +1,75 @@
+#quick { background: rgba(7, 9, 17, .20); }
+#quick * {
+    font: 500 14px "Inter", sans-serif;
+    color: @surface_fg;
+    min-height: 0;
+    min-width: 0;
+    border: 0;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+#quick #panel {
+    background: @surface;
+    border: 1px solid alpha(@surface_fg,.21);
+    border-radius: 23px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.2);
+}
+#quick button { background: transparent; padding: 0; border-radius: 13px; transition: background 150ms; }
+#quick button:hover { background: alpha(@surface_fg,.08); }
+#quick button:focus { outline: 2px solid @accent; outline-offset: -3px; }
+#quick button:disabled, #quick scale:disabled { opacity: .55; }
+#quick #header { padding: 0 19px; }
+#quick #header * { color: white; }
+#quick #title { font: 700 23px "Inter Display"; }
+#quick #caption { font-size: 13px; }
+#quick #header-icon { background: rgba(0,0,0,.54); min-width: 34px; min-height: 34px; margin: 8px 0; border-radius: 18px; }
+#quick #header-icon:hover, #quick #theme:hover { background: rgba(255,255,255,.19); }
+#quick #body { padding: 18px; }
+#quick #tile, #quick #sliders, #quick #options, #quick #option {
+    background: @surface_alt;
+    border-radius: 15px;
+}
+#quick #tile.on { background: mix(@surface, @accent, .18); }
+#quick #tile.on image { color: @accent; }
+#quick #switch { padding: 12px 4px 12px 14px; min-height: 38px; }
+#quick #name { font-size: 14px; font-weight: 600; }
+#quick #detail, #quick #monitor { color: @muted; font-size: 12px; }
+#quick #tile.on #detail { color: @surface_fg; }
+#quick #more { min-width: 30px; }
+#quick #more image { color: @muted; }
+#quick #sliders { padding: 10px 9px; }
+#quick #sliders image { color: @accent; }
+#quick #sound.muted image { color: @danger; }
+#quick #value { font: 600 13px "Inter"; font-feature-settings: "tnum"; }
+#quick #section { font-weight: 600; }
+#quick scale { padding: 7px 3px; }
+#quick scale trough { background: mix(@surface_alt,@surface_fg,.22); min-height: 10px; border-radius: 10px; }
+#quick scale highlight { background: @accent; border-radius: 10px; }
+#quick scale slider { background: @accent; min-width: 16px; min-height: 16px; border: 2px solid @surface; margin: -5px; border-radius: 12px; }
+#quick #options { padding: 4px; }
+#quick #profile { padding: 9px 3px; border-radius: 11px; }
+#quick #profile label { font: 600 13px "Inter"; }
+#quick #profile.selected, #quick #option.selected { background: @selection_bg; }
+#quick #profile.selected label, #quick #option.selected * { color: @selection_fg; }
+#quick #option { padding: 13px 15px; }
+#quick #option.enabled { background: mix(@surface, @accent, .11); }
+#quick #option.enabled image, #quick #option.enabled #value { color: @accent; }
+#quick #option:hover { box-shadow: inset 0 0 0 1px @accent; }
+#quick #action { padding: 9px; }
+#quick #error { color: @danger; padding: 0 18px 12px; }
+#quick scrolledwindow, #quick viewport, #quick stack { background: transparent; }
+#quick #option.selected:disabled { opacity: 1; }
+
+/* Share the geometry and lettering of the desktop's theme family. */
+#quick #panel.technical #tile, #quick #panel.technical button,
+#quick #panel.technical #options, #quick #panel.technical #sliders,
+#quick #panel.gallery #tile, #quick #panel.gallery button,
+#quick #panel.gallery #options, #quick #panel.gallery #sliders { border-radius: 5px; }
+#quick #panel.technical #title, #quick #panel.technical #value { font-family: "JetBrainsMono Nerd Font"; }
+#quick #panel.ink #tile, #quick #panel.ink #options, #quick #panel.ink #sliders,
+#quick #panel.ink button { border-radius: 9px; }
+#quick #panel.ink #title, #quick #panel.warm #title { font: 600 21px "Noto Serif"; }
+#quick #panel.racing #tile, #quick #panel.racing button { border-radius: 5px 17px; }
+#quick #panel.racing #title { font-style: italic; font-weight: 900; }
+#quick #panel.perilune #tile, #quick #panel.perilune button { border-radius: 24px; }

@@ -1,31 +1,65 @@
 #!/usr/bin/env bash
-# usage: rice-brightness up|down|set VALUE
-# Controls DP-3 over DDC/CI (ddcutil). STEP overrides the 5% step.
+# DP-3 over DDC/CI. Values are percentages, even for panels with a different VCP maximum.
 set -uo pipefail
-
-step="${STEP:-5}"
-
-# Find the ddcutil display number for DP-3
-disp=$(ddcutil detect --brief 2>/dev/null | awk '
-  /^Display [0-9]+/ { n=$2 }
-  /DRM connector:.*DP-3/ { print n; exit }
-')
-disp="${disp:-1}"
-
-cur=$(ddcutil getvcp 10 --display "$disp" 2>/dev/null | sed -n 's/.*current value = *\([0-9]*\).*/\1/p')
-[ -z "${cur:-}" ] && cur=50
-
-case "${1:-}" in
-  up)   new=$((cur + step)) ;;
-  down) new=$((cur - step)) ;;
-  set)  new="${2:-$cur}" ;;
-  *)    echo "usage: rice-brightness up|down|set VALUE"; exit 1 ;;
+export LC_ALL=C
+action=${1:-}
+case "$action" in
+    get) ;;
+    up|down) [[ ${STEP:-5} =~ ^[1-9][0-9]{0,2}$ ]] || exit 1 ;;
+    adjust) [[ ${2:-} =~ ^[+-]+$ ]] || exit 1 ;;
+    set) [[ ${2:-} =~ ^[0-9]{1,3}$ ]] || exit 1 ;;
+    *) echo "usage: rice-brightness get|up|down|set VALUE" >&2; exit 1 ;;
 esac
 
-[ "$new" -lt 1 ] && new=1
-[ "$new" -gt 100 ] && new=100
-
-if ! ddcutil setvcp 10 "$new" --display "$disp" >/dev/null 2>&1; then
-  notify-send -u low "Brightness" "ddcutil failed on display $disp (i2c permissions?)"
-  exit 1
+# A disconnected DP-3 must never redirect a write to another monitor.
+fail() {
+    if [[ $action != get && $action != adjust ]]; then
+        notify-send -u low "Brightness" "Could not control DP-3 over DDC/CI"
+    fi
+    exit 1
+}
+# Quick Settings and the media keys share one read/modify/write operation.
+runtime=${XDG_RUNTIME_DIR:-}
+if [[ -d $runtime ]]; then
+    exec 9>"$runtime/rice-brightness.lock" || fail
+    flock -w 4 9 || fail
 fi
+remember() {
+    if [[ -d $runtime ]]; then
+        printf '%s\n' "$1" > "$runtime/rice-brightness.percent"
+    fi
+}
+disp=$(ddcutil detect --brief 2>/dev/null | awk '
+    /^Display [0-9]+/ { n=$2 }
+    /^Invalid display/ { n="" }
+    /DRM connector:.*-DP-3[[:space:]]*$/ && n { print n }
+')
+[[ $disp =~ ^[0-9]+$ ]] || fail
+read -r tag code type cur max _ < <(ddcutil getvcp 10 --display "$disp" --terse 2>/dev/null) || fail
+[[ $tag == VCP && $code == 10 && $type == C && $cur =~ ^[0-9]+$ && $max =~ ^[1-9][0-9]*$ ]] || fail
+percent=$(( (cur * 100 + max / 2) / max ))
+case "$action" in
+    get) remember "$percent"; echo "$percent"; exit 0 ;;
+    up) new=$((percent + ${STEP:-5})) ;;
+    down) new=$((percent - ${STEP:-5})) ;;
+    set) new=$((10#$2)) ;;
+    # Replay a burst in order so reversing at a limit works correctly.
+    adjust)
+        new=$percent
+        for ((i=0; i<${#2}; i++)); do
+            if [[ ${2:i:1} == + ]]; then ((new+=5)); else ((new-=5)); fi
+            ((new < 1)) && new=1
+            ((new > 100)) && new=100
+        done
+        ;;
+esac
+((new < 1)) && new=1
+((new > 100)) && new=100
+level=$(( (new * max + 50) / 100 ))
+((level < 1)) && level=1
+if ((level != cur)); then
+    ddcutil setvcp 10 "$level" --display "$disp" >/dev/null 2>&1 || fail
+fi
+percent=$(( (level * 100 + max / 2) / max ))
+remember "$percent"
+if [[ $action == adjust ]]; then echo "$percent"; fi

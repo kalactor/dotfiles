@@ -75,3 +75,6 @@ tooltip {
     padding: 6px;
 }
 tooltip label { color: @bar_fg; font-size: 12px; font-weight: 500; }
+
+#custom-quick { color: @bar_accent; font-size: 15px; }
+#custom-quick:hover { background: @hover; }

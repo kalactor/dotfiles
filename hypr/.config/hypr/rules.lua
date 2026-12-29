@@ -262,3 +262,4 @@ hl.layer_rule({ name = "swaync-blur", match = { namespace = "^swaync" }, blur = 
 -- wlogout 1.2.x uses the "logout_dialog" layer namespace.
 hl.layer_rule({ name = "wlogout-blur", match = { namespace = "^logout_dialog$" }, blur = true })
 hl.layer_rule({ name = "wlogout-animation", match = { namespace = "^logout_dialog$" }, animation = "fade" })
+hl.layer_rule({ name = "overview-animation", match = { namespace = "^rice-overview$" }, animation = "fade" })

@@ -67,6 +67,7 @@ def preview(profile, icon, now):
     tools = Gtk.Box(name="tools")
     right.add(tools)
     module(tools, "custom-memory", "", "tools", "normal")
+    module(right, "custom-quick", "")
     module(right, "custom-power", "")
 
     # A provider on the screen would make the last profile style every row.

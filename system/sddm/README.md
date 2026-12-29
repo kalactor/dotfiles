@@ -1,78 +1,67 @@
-# SDDM “rice” theme — handoff
+# Rice login screen
 
-The theme lives in `system/sddm/themes/rice/` and is **not** stowed into `$HOME`.
-Installing it needs `sudo`, so run the commands below yourself.
+SDDM loads this Qt 6 theme before login. The theme has a built-in wallpaper
+and palette, so it can start without access to a home directory. It uses
+Qt Quick Controls Basic and SDDM’s own user, session and keyboard models.
 
-The theme was previewed with:
+## Preview
 
-```bash
-sddm-greeter-qt6 --test-mode --theme ~/dotfiles/system/sddm/themes/rice
-```
-
-and renders correctly (wallpaper background, clock, dark copper-bordered card,
-username/password/session, Login/Reboot/Shutdown).
-
-## Install
+Run either command from the repository root. Test mode uses sample data
+and may hide power actions. Close the preview with your window manager.
+Use dummy text only.
 
 ```bash
-sudo mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d
-sudo cp -r ~/dotfiles/system/sddm/themes/rice /usr/share/sddm/themes/
-sudo cp ~/dotfiles/system/etc/sddm.conf.d/10-theme.conf /etc/sddm.conf.d/
-sudo chown -R "$USER:$USER" /usr/share/sddm/themes/rice
-sudo chmod -R u+rwX,go+rX /usr/share/sddm/themes/rice
-```
-
-The theme directory is deliberately owned by your user so `wall`/`theme-apply`
-can keep its wallpaper and `Colors.qml` in sync without sudo. On a single-user
-home PC that is a reasonable trade-off; if you prefer root ownership, use
-`root:root` and re-run the manual update steps below instead.
-
-Preview the installed copy without logging out:
-
-```bash
+sddm-greeter-qt6 --test-mode --theme "$PWD/system/sddm/themes/rice"
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rice
 ```
 
-Apply it (this **ends the graphical session**):
+Tab moves between controls. Enter in the password field signs in. Escape
+clears the password. The keyboard switch appears when multiple layouts
+are available. Reboot and shutdown require a second click within four seconds.
+
+## Install or upgrade
+
+The system theme is separate from Stow. Upgrading from the old `Colors.qml`
+theme requires installing the new QML files and metadata once. Back up any
+existing theme and SDDM configuration you want to keep. Run from the repo root.
 
 ```bash
-sudo systemctl restart sddm
+theme=/usr/share/sddm/themes/rice
+sudo install -d -m 0755 "$theme" "$theme/data" /etc/sddm.conf.d
+sudo install -m 0644 system/sddm/themes/rice/{*.qml,metadata.desktop,background.jpg} "$theme/"
+sudo install -m 0644 system/sddm/themes/rice/data/theme.conf "$theme/data/"
+sudo chown root:root "$theme"
+sudo chown "$USER:$(id -gn)" "$theme/data"
+sudo install -m 0644 system/etc/sddm.conf.d/10-theme.conf /etc/sddm.conf.d/
 ```
 
-or simply reboot.
+For automatic updates, select a theme with `rice-theme` or change the
+wallpaper with `wall`. The next greeter start picks up the changes. Restarting
+SDDM ends the desktop session, so use test mode for previews.
+
+## How matching works
+
+`rice-contrast` renders `~/.cache/rice/sddm.conf` from the selected palette,
+lock screen profile, window rounding and wallpaper focus point. `theme-apply`
+stages the settings and image before replacing each file in `data/`.
+Qt detects the image format from the file contents. If the image cannot load,
+the bundled `background.jpg` takes its place.
+
+The wallpaper and settings in `data/` are readable before login and shared
+by all users. Only that directory needs to be writable for updates. For a
+fixed theme, keep it root-owned and install the two files manually after
+choosing a wallpaper.
+
+```bash
+sudo install -m 0644 ~/.cache/rice/sddm.conf /usr/share/sddm/themes/rice/data/theme.conf
+sudo install -m 0644 ~/.cache/rice/wallpaper /usr/share/sddm/themes/rice/data/wallpaper
+```
 
 ## Rollback
 
-If the greeter does not appear, switch to a TTY (`Ctrl+Alt+F3`), log in, then:
+Switch to a TTY with Ctrl+Alt+F3 if needed. Restore the previous SDDM
+configuration or disable the Rice override and reboot when ready.
 
 ```bash
-sudo rm -f /etc/sddm.conf.d/10-theme.conf
-sudo systemctl restart sddm
+sudo mv /etc/sddm.conf.d/10-theme.conf /etc/sddm.conf.d/10-theme.conf.disabled
 ```
-
-The stock `maldives` theme will be used again. The theme directory can stay in
-place; removing `/usr/share/sddm/themes/rice` is optional.
-
-## Changing wallpaper / palette later
-
-After the install above, `wall`/`theme-apply` updates SDDM automatically:
-it copies the new wallpaper to `background.jpg` and writes the generated
-`Colors.qml` palette into the theme directory. The greeter reads both on its
-next start, so the login screen matches the desktop with no sudo.
-
-This works because the theme directory is owned by your user. If you switch it
-back to `root:root`, either restore the `chown` above or update it by hand:
-
-```bash
-sudo cp "$(readlink -f ~/.cache/rice/wallpaper)" /usr/share/sddm/themes/rice/background.jpg
-sudo cp ~/.cache/rice/Colors.qml /usr/share/sddm/themes/rice/Colors.qml
-```
-
-Current default palette (2026-11-13, gothic wallpaper): `#0F1112`, `#FCF5E7`,
-`#BD7E50`, `#BA97B1`, `#A9A295`, `#38393B`, `#E06C75`.
-
-## Why the greeter stays X11
-
-The installed SDDM uses the X11 greeter and the theme is pure QML, so it works
-there. Switching to the Wayland greeter would require `weston` (extra package)
-and is not needed for this theme.

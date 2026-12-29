@@ -158,6 +158,7 @@ case "$engine" in
     ;;
 esac
 
+rendered=false
 if [ -x "$HOME/.local/bin/rice-contrast" ]; then
   if [ "$engine" = static ]; then
     # Static palettes are pre-validated.  --trusted renders the templates
@@ -167,7 +168,9 @@ if [ -x "$HOME/.local/bin/rice-contrast" ]; then
     contrast_args=(--image "$img" --mode "$mode")
     [ -n "$ansi_scheme" ] && contrast_args+=(--ansi "$ansi_scheme")
   fi
-  if ! "$HOME/.local/bin/rice-contrast" "${contrast_args[@]}"; then
+  if "$HOME/.local/bin/rice-contrast" "${contrast_args[@]}"; then
+    rendered=true
+  else
     record_failure "contrast enforcement failed"
   fi
 else
@@ -254,14 +257,20 @@ if [ -x "$HOME/.local/bin/telegram-theme" ]; then
     || record_failure "Telegram theme generation/sync failed"
 fi
 
-# 4. SDDM is system-level. If the theme directory is user-writable (installed
-# with the chown from system/sddm/README.md), keep its wallpaper and palette in
-# sync automatically; otherwise leave it untouched.
-sddm_theme="/usr/share/sddm/themes/rice"
-if [ -w "$sddm_theme" ] && [ -f "$HOME/.cache/rice/Colors.qml" ]; then
-  cp -f "$HOME/.cache/rice/Colors.qml" "$sddm_theme/Colors.qml" \
-    && cp -f "$img" "$sddm_theme/background.jpg" \
-    || record_failure "SDDM palette/wallpaper copy failed"
+# 4. Only the installed greeter's data directory needs write access. Stage
+# both files on the same filesystem so the greeter never reads a partial file.
+sync_sddm() (
+  local data="$1" stage
+  stage=$(mktemp -d "$data/.sync.XXXXXXXX") || return 1
+  trap 'rm -rf -- "$stage"' EXIT
+  install -m 0644 -- "$img" "$stage/wallpaper" &&
+    install -m 0644 -- "$HOME/.cache/rice/sddm.conf" "$stage/theme.conf" &&
+    mv -fT -- "$stage/wallpaper" "$data/wallpaper" &&
+    mv -fT -- "$stage/theme.conf" "$data/theme.conf"
+)
+sddm_data="/usr/share/sddm/themes/rice/data"
+if "$rendered" && [ -w "$sddm_data" ] && [ -s "$HOME/.cache/rice/sddm.conf" ]; then
+  sync_sddm "$sddm_data" || record_failure "SDDM palette/wallpaper copy failed"
 fi
 
 # 5. GTK 3/4 cannot reload gtk.css in place. Restart the common, stateless
@@ -287,15 +296,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ] && hyprctl monitors >/dev/null 2>&1; then
   timeout 4 swaync-client -rs >/dev/null 2>&1 || record_failure "SwayNC stylesheet reload failed"
 fi
 pkill -USR2 -x btop 2>/dev/null || true         # btop re-reads config + active theme
-[ -f "$HOME/.config/cava/config" ] && touch "$HOME/.config/cava/config"  # cava live-config reload
-# The clock reads the generated palette once. Stop it when leaving Perilune.
-if [ -n "${WAYLAND_DISPLAY:-}" ] && hyprctl monitors >/dev/null 2>&1; then
-  if [ "$engine" = static ] && [ "$theme_name" = perilune ]; then
-    systemctl --user restart rice-perilune.service || record_failure "Perilune clock failed"
-  elif systemctl --user is-active --quiet rice-perilune.service; then
-    systemctl --user stop rice-perilune.service || record_failure "Could not stop Perilune clock"
-  fi
-fi
+pkill -USR2 -x cava 2>/dev/null || true         # reload colors without restarting audio capture
 # 7. User hooks: every executable in the folder gets the image path as $1 and
 # the palette mode as $RICE_MODE.
 export RICE_MODE="$mode"
@@ -325,6 +326,22 @@ if [ "$engine" = static ]; then
 else
   rm -f "$HOME/.cache/rice/theme-name"
   rm -f "$HOME/.cache/rice/waybar-overrides.json"
+fi
+
+# Both desktop layers read the committed theme name and palette.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -x "$HOME/.local/bin/rice-widgets" ]; then
+  if ! "$HOME/.local/bin/rice-widgets" sync 9>&-; then
+    notify-send -u critical "Desktop widgets" "Could not refresh desktop widgets" 2>/dev/null || true
+    exit 1
+  fi
+fi
+
+# Rofi reads the layout on its next invocation. Update it even without Wayland.
+if [ -x "$HOME/.local/bin/rice-rofi" ]; then
+  if ! "$HOME/.local/bin/rice-rofi" --sync 9>&-; then
+    notify-send -u critical "Rofi" "Could not refresh the launcher layout" 2>/dev/null || true
+    exit 1
+  fi
 fi
 
 # Read the committed theme and mode before refreshing the bar. A palette-only

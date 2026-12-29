@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Select a native Rofi layout. Theme colours always follow the desktop."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+CONF = Path.home() / ".config/rofi"
+CACHE = Path.home() / ".cache/rice"
+STYLES = {
+    "vista": ("Vista", ("lamplight", "provence", "alpenglow", "dune")),
+    "orbit": ("Orbit", ("perilune", "abyssal")),
+    "folio": ("Folio", ("marginalia", "vermeer", "night-riviera")),
+    "ink": ("Ink", ("karesansui", "sumi", "yozakura")),
+    "gallery": ("Gallery", ("bauhaus", "gruvbox")),
+    "console": ("Console", ("blueprint", "phosphor")),
+    "paddock": ("Paddock", ("mclaren", "gulf", "redbull")),
+}
+ART = {"ink": ("textbox-print", 208, 500), "vista": ("textbox-view", 718, 134)}
+
+
+def read(name):
+    try:
+        return (CACHE / name).read_text().strip()
+    except FileNotFoundError:
+        return ""
+
+
+def default():
+    theme = read("theme-name")
+    return next((key for key, (_, themes) in STYLES.items() if theme in themes), "vista")
+
+
+def choice():
+    saved = read("rofi-style")
+    return saved if saved in STYLES else "auto"
+
+
+def publish(name, content):
+    target = CACHE / name
+    tmp = target.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(content)
+    tmp.replace(target)
+
+
+def wallpaper(width, height):
+    """Cache a centre crop so opening the menu never decodes the full wallpaper."""
+    try:
+        import gi
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import GdkPixbuf, GLib
+    except (ImportError, ValueError):
+        return None
+
+    path = str(CACHE / "wallpaper")
+    try:
+        info = GdkPixbuf.Pixbuf.get_file_info(path)
+        if not info:
+            return None
+        _, w, h = info
+        size = (width, -1) if width*h >= height*w else (-1, height)
+        image = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, *size, True)
+        crop = image.new_subpixbuf((image.get_width()-width)//2, (image.get_height()-height)//2,
+                                   width, height)
+        target = CACHE / f"rofi-{width}.png"
+        tmp = target.with_suffix(f".{os.getpid()}.tmp")
+        crop.savev(str(tmp), "png", [], [])
+        tmp.replace(target)
+        return target
+    except GLib.Error:
+        return None
+
+
+def style_import(name):
+    return f'@import "~/.config/rofi/styles/{name}.rasi"'
+
+
+def sync(selected):
+    name = default() if selected == "auto" else selected
+    path = CONF / "styles" / f"{name}.rasi"
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    lines = [style_import(name)]
+    if name in ART:
+        widget, width, height = ART[name]
+        image = wallpaper(width, height)
+        if image:
+            lines.append(f'{widget} {{ background-image: url({json.dumps(str(image))}, both); }}')
+        else:
+            lines.append(f'{widget} {{ enabled: false; }}')
+    publish("rofi-active.rasi", "\n".join(lines) + "\n")
+
+
+def thumbnail(name, colors):
+    """Schematic preview. The picker never reads the app list or clipboard."""
+    bg, fg, accent, alt, well = (colors[k] for k in ("bg", "fg", "selected", "accent-alt", "well"))
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">']
+
+    def rect(x, y, w, h, color, radius=2, opacity=1):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" '
+                   f'fill="{color}" opacity="{opacity}"/>')
+
+    width, height = {"orbit": (110, 144), "paddock": (158, 67), "console": (150, 117),
+                     "folio": (141, 128)}.get(name, (156, 112))
+    x, y = (160-width)//2, (160-height)//2
+    rect(x, y, width, height, bg, 10 if name in ("vista", "orbit", "gallery") else 4)
+    x, y, width, height = x+7, y+7, width-14, height-14
+    if name in ART:
+        w, h = (width, 26) if name == "vista" else (38, height)
+        rect(x, y, w, h, colors["accent"], 3)
+        rect(x+5, y+5, 10, 10, alt, 5)
+        out.append(f'<path d="M{x} {y+h-4} l{w*.4} {-h*.46} l{w*.28} {h*.23} '
+                   f'L{x+w} {y+h*.38} V{y+h} H{x}Z" fill="{bg}" opacity=".6"/>')
+        if name == "vista":
+            y, height = y+h+5, height-h-5
+        else:
+            x, width = x+w+6, width-w-6
+    if name == "orbit":
+        rect(x, y, 10, 10, accent, 5)
+        rect(x+16, y+3, 29, 4, fg)
+        y, height = y+16, height-16
+    rect(x, y, width, 12, well, 4)
+    rect(x+4, y+4, 17, 4, colors["accent"])
+    rect(x+26, y+4, width*.36, 4, fg, opacity=.4)
+    y, height = y+16, height-27
+    cols, rows = {"gallery": (5, 3), "paddock": (6, 1), "vista": (2, 4),
+                  "console": (1, 9)}.get(name, (1, 6))
+    cw, rh = width/cols, height/rows
+    for i in range(cols*rows):
+        left, top = x+(i%cols)*cw, y+(i//cols)*rh
+        if not i or cols > 2:
+            rect(left, top, cw-2, rh-2, accent if not i else well, 3)
+        color = fg if i else colors["selected-fg"]
+        if cols > 2:
+            rect(left+cw/2-5, top+3, 9, 9, color, 3, .8)
+            rect(left+4, top+rh-8, cw-9, 2.5, color, 1, .6)
+        else:
+            rect(left+4, top+rh/2-3, 5, 5, color if not i or i%2 else alt, 2, .9)
+            rect(left+14, top+rh/2-2, cw*(.30+.08*(i%4)), 2.6, color, 1, .7)
+    for i in range(3):
+        rect(x+i*width/3+4, y+height+5, width/3-8, 4, accent if i==0 else fg, 2, .55)
+    return "".join(out) + "</svg>"
+
+
+def pick(keys, saved, auto):
+    colors = dict(re.findall(r"([\w-]+):\s*(#[\da-fA-F]{6});", (CONF / "colors.rasi").read_text()))
+    with tempfile.TemporaryDirectory(prefix="rice-rofi-", dir=os.environ.get("XDG_RUNTIME_DIR")) as tmp:
+        entries = []
+        for key in keys:
+            name = auto if key == "auto" else key
+            title = STYLES[name][0]
+            label = "Auto · " + title if key == "auto" else title
+            if key == saved:
+                label = "✓  " + label
+            icon = Path(tmp) / f"{key}.svg"
+            icon.write_text(thumbnail(name, colors))
+            entries.append(f"{label}\0icon\x1f{icon}")
+        cmd = ["rofi", "-dmenu", "-i", "-no-custom", "-show-icons", "-format", "i",
+               "-theme", str(CONF / "picker.rasi"), "-p", "Launcher layout",
+               "-kb-move-char-back", "Control+b", "-kb-move-char-forward", "Control+f",
+               "-kb-row-left", "Left", "-kb-row-right", "Right",
+               "-selected-row", str(keys.index(saved)), "-mesg",
+               "Auto follows your desktop theme     ·     Enter to choose     ·     Esc to cancel"]
+        result = subprocess.run(cmd, input="\n".join(entries), text=True, stdout=subprocess.PIPE)
+        if result.returncode == 0 and result.stdout.strip().isdigit():
+            return keys[int(result.stdout)]
+    return None
+
+
+def main(argv=None):
+    keys = ["auto", *STYLES]
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--check", action="store_true", help="verify the active layout and files")
+    group.add_argument("--list", action="store_true", help="show the saved choice and theme default")
+    group.add_argument("--set", choices=keys, help="pin a style or follow the desktop")
+    group.add_argument("--pick", action="store_true", help="choose visually and open the launcher")
+    group.add_argument("--sync", action="store_true", help="refresh after switching themes")
+    args = parser.parse_args(argv)
+    saved, auto = choice(), default()
+    if args.check:
+        for path in ["base", "menus", "picker", "colors", "config", *("styles/" + key for key in STYLES)]:
+            if not (CONF / f"{path}.rasi").stat().st_size:
+                raise ValueError(f"empty {path}.rasi")
+        active = auto if saved == "auto" else saved
+        if not read("rofi-active.rasi").startswith(style_import(active)):
+            raise ValueError("stale layout, run rice-rofi --sync")
+        print(f"Rofi layout: {STYLES[active][0]} ({saved})")
+        return 0
+    if args.list:
+        for key in keys:
+            title = "Follow desktop theme · " + STYLES[auto][0] if key == "auto" else STYLES[key][0]
+            print(f"{'●' if key == saved else ' '} {key:10} {title}")
+        return 0
+    selected = pick(keys, saved, auto) if args.pick else args.set or saved
+    if selected is None:
+        return 0
+    sync(selected)
+    if not args.sync:
+        publish("rofi-style", selected + "\n")
+    if args.pick:
+        os.execlp("rofi", "rofi", "-show", "drun")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, KeyError) as error:
+        print(f"rice-rofi: {error}", file=sys.stderr)
+        raise SystemExit(1)

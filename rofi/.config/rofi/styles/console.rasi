@@ -1,0 +1,10 @@
+/* A compact command palette with a live result counter. */
+* { radius: 4px; inset-radius: 2px; font: "JetBrainsMono Nerd Font 11"; }
+window { width: 670px; border-color: @accent; padding: 14px; }
+inputbar { children: [prompt, textbox-chevron, entry, num-filtered-rows, textbox-split, num-rows]; spacing: 8px; }
+textbox-chevron { content: "›"; text-color: @accent; expand: false; }
+textbox-split { content: "/"; text-color: @muted; expand: false; }
+prompt, button { font: "JetBrainsMono Nerd Font Bold 11"; }
+listview { lines: 10; spacing: 2px; }
+element { children: [element-index, element-icon, element-text]; padding: 7px 12px; }
+element-icon { size: 21px; }

@@ -1,0 +1,31 @@
+@import "base.rasi"
+window { width: calc( 966px min 94% ); padding: 22px; }
+mainbox { children: [heading, listview, message]; spacing: 16px; }
+heading { orientation: horizontal; children: [prompt, entry]; spacing: 30px; expand: false; }
+prompt { font: "Inter Bold 17"; text-color: @fg; }
+entry {
+    background-color: @well;
+    padding: 10px 14px;
+    border-radius: 10px;
+    placeholder: "Find a layout…";
+}
+listview { lines: 2; columns: 4; spacing: 12px; flow: horizontal; fixed-columns: true; }
+element {
+    orientation: vertical;
+    padding: 12px 8px;
+    background-color: @well;
+    spacing: 10px;
+    border: 2px;
+    border-color: @well;
+}
+element selected { border-color: @accent; background-color: @well; text-color: @accent; }
+element-icon { size: 158px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; font: "Inter SemiBold 11"; }
+textbox { horizontal-align: 0.5; }
+@media (max-width: 895) {
+    listview { columns: 2; }
+    element-icon { size: 110px; }
+}
+@media (max-height: 695) {
+    element-icon { size: 88px; }
+}

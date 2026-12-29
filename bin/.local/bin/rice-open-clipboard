@@ -237,14 +237,16 @@ def prompt_path(initial: str = "") -> str | None:
         "-p",
         PROMPT,
         "-mesg",
-        "Enter a file path; images and PDFs use their viewer",
+        "Images and PDFs open in their default viewer",
+        "-theme-str",
+        '@media (enabled: DMENU) { entry { placeholder: "Enter a path…"; } listview { enabled: false; } }',
     ]
     if initial:
         command += ["-filter", initial]
     try:
         result = subprocess.run(
             command,
-            input=(initial + "\n") if initial else "",
+            input="",
             capture_output=True,
             text=True,
             check=False,

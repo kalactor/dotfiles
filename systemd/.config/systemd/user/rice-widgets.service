@@ -1,0 +1,13 @@
+[Unit]
+Description=Themed desktop widgets
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+# Applying several choices in succession recreates the layer.
+StartLimitBurst=24
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -B %h/.config/rice/widget_view.py
+Restart=on-failure
+RestartSec=3

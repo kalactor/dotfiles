@@ -73,6 +73,7 @@
         "custom/awake",
         "custom/sep",
         "group/tray-expander",
+        "custom/quick",
         "custom/power"
       ]
     },
@@ -167,6 +168,7 @@
         "custom/notification",
         "custom/awake",
         "group/tray-expander",
+        "custom/quick",
         "custom/power"
       ]
     }

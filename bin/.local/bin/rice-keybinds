@@ -56,9 +56,11 @@ def main() -> int:
             "-p",
             "Keybinds",
             "-mesg",
-            "Live bindings from Hyprland · numeric workspaces 1–10",
+            "Live Hyprland shortcuts   ·   Search by key or action",
             "-theme-str",
-            "window { width: 58%; } listview { lines: 16; }",
+            '@media (enabled: DMENU) { window { width: calc( 870px min 94% ); } '
+            'listview { lines: 10; } element { children: [element-text]; } '
+            'element-text { font: "JetBrainsMono Nerd Font 11"; } }',
         ],
         input=text,
         text=True,

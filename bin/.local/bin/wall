@@ -250,7 +250,8 @@ case "${1:-}" in
 
     if $THUMBS; then
       sel=$(for f in "${files[@]}"; do printf '%s\0icon\x1f%s\n' "${f#$root/}" "$f"; done \
-            | rofi -dmenu -i -show-icons -p "Wallpaper ($mode)") || exit
+            | rofi -dmenu -i -no-custom -show-icons -p "Wallpaper ($mode)" \
+                -theme-str '@media (enabled: DMENU) { listview { lines: 5; } element-icon { size: 72px; } }') || exit
     else
       sel=$(printf '%s\n' "${files[@]#$root/}" | rofi -dmenu -i -p "Wallpaper ($mode)") || exit
     fi

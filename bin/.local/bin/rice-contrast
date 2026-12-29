@@ -628,6 +628,35 @@ def lock_style(theme: str) -> str:
     return next((style for style, themes in LOCK_STYLES.items() if theme in themes), "almanac")
 
 
+# Horizontal subject position on the default wallpapers (dark, light).
+# Keep the form on the other side and crop around the subject.
+SDDM_FOCUS = {
+    "abyssal": (35, 42), "alpenglow": (50, 60), "bauhaus": (44, 58),
+    "blueprint": (46, 65), "dune": (55, 55), "gruvbox": (43, 38),
+    "gulf": (47, 51), "karesansui": (68, 52), "lamplight": (51, 48),
+    "marginalia": (52, 43), "mclaren": (50, 40), "night-riviera": (66, 62),
+    "perilune": (65, 65), "phosphor": (70, 52), "provence": (56, 46),
+    "redbull": (48, 52), "sumi": (46, 45), "vermeer": (46, 56),
+    "yozakura": (35, 48),
+}
+
+
+def sddm_layout(theme: str, mode: str) -> str:
+    settings = {}
+    if theme in SDDM_FOCUS:
+        path = HOME / ".config/rice/themes" / theme / "theme.conf"
+        if path.is_file():
+            settings = read_palette(path)
+    title = settings.get("name", "Hyprland")
+    if not re.fullmatch(r"[A-Za-z0-9 -]{1,36}", title):
+        title = "Hyprland"
+    radius = settings.get("look_rounding", "12")
+    rounding = int(radius) if re.fullmatch(r"[0-9]{1,2}", radius) else 12
+    focus = SDDM_FOCUS.get(theme, (50, 50))[mode == "light"]
+    return (f"title={title}\nprofile={lock_style(theme)}\nrounding={rounding}\n"
+            f"focusX={focus}\ncustomWallpaper=1\n")
+
+
 def parse_wallust_templates(config: Path) -> list[tuple[str, Path, Path]]:
     data = tomllib.loads(config.read_text(encoding="utf-8"))
     entries = data.get("templates", {})
@@ -773,6 +802,10 @@ def main(argv: list[str] | None = None) -> int:
             except (OSError, ValueError) as error:
                 print(f"rice-contrast: cannot read {config}: {error}", file=sys.stderr)
                 return 1
+            theme = args.theme or ""
+            current = HOME / ".cache/rice/theme-name"
+            if args.trusted and not theme and current.is_file():
+                theme = current.read_text().strip()
             for name, template_path, target_path in entries:
                 try:
                     text = template_path.read_text(encoding="utf-8")
@@ -780,11 +813,9 @@ def main(argv: list[str] | None = None) -> int:
                     if name == "hyprlock":
                         # Publish the layout and colours together. A concurrent
                         # lock always sees a complete, matching configuration.
-                        theme = args.theme or ""
-                        current = HOME / ".cache/rice/theme-name"
-                        if args.trusted and not theme and current.is_file():
-                            theme = current.read_text().strip()
                         content += f"\n$lockStyle = {lock_style(theme)}\n$lockMode = {mode}\n"
+                    elif name == "sddm":
+                        content += sddm_layout(theme, mode)
                     write_text_atomic(target_path, content)
                 except (OSError, KeyError, ValueError) as error:
                     print(f"rice-contrast: {name}: {error}", file=sys.stderr)

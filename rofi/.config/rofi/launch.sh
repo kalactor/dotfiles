@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-if [[ -f $HOME/.cache/rice/theme-name && $(<"$HOME/.cache/rice/theme-name") == perilune ]]; then
-    exec rofi -show drun -theme "$HOME/.config/rofi/perilune.rasi" -display-drun '◉' -show-icons
+# Restore the optional layout after a cache cleanup. A plain Rofi list still
+# works if the desktop helper is unavailable.
+active="$HOME/.cache/rice/rofi-active.rasi"
+if [[ ! -s "$active" ]] && [[ -x "$HOME/.local/bin/rice-rofi" ]]; then
+    "$HOME/.local/bin/rice-rofi" --sync
 fi
 exec rofi -show drun

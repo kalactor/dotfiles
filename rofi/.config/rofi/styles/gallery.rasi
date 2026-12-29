@@ -1,0 +1,11 @@
+/* A grid of app tiles that stays in place while typing. */
+* { radius: 22px; inset-radius: 12px; }
+window { width: 850px; padding: 22px; }
+listview { columns: 5; lines: 3; flow: horizontal; fixed-columns: true; spacing: 10px; }
+element { orientation: vertical; padding: 16px 8px; spacing: 12px; background-color: @well; }
+element selected { background-color: @selected; }
+element-icon { size: 50px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; font: "Inter Medium 11"; }
+@media (enabled: DMENU) {
+    element normal, element alternate { background-color: transparent; }
+}

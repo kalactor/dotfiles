@@ -1,0 +1,26 @@
+/* A side launcher that leaves the moon on the right of the desktop. */
+* { radius: 28px; inset-radius: 16px; }
+window { width: 530px; location: west; anchor: west; x-offset: 8%; padding: 22px; }
+mainbox { children: [orbit, inputbar, message, listview, mode-switcher]; }
+orbit {
+    expand: false;
+    orientation: horizontal;
+    children: [textbox-mark, prompt, num-filtered-rows];
+    padding: 0 10px;
+    spacing: 14px;
+}
+textbox-mark {
+    content: "◉";
+    font: "Inter 22";
+    text-color: @accent;
+    expand: false;
+}
+prompt { font: "Inter Display SemiBold 19"; expand: true; }
+inputbar { children: [textbox-find, entry]; border-radius: 26px; }
+textbox-find { content: "";
+    font: "JetBrainsMono Nerd Font Propo 12"; text-color: @accent; expand: false; }
+element-icon { size: 32px; }
+element { padding: 9px 12px; }
+@media (enabled: DMENU) {
+    prompt { font: "Inter Bold 12"; }
+}

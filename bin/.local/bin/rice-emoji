@@ -33,32 +33,33 @@ def main() -> int:
         print(f"rice-emoji: cannot read {CATALOG}: {error}", file=sys.stderr)
         return 1
 
-    text = render_entries(rows)
     if "--list" in sys.argv[1:]:
-        print(text)
+        print(render_entries(rows))
         return 0
 
+    # Keep aliases searchable without displaying them in every result.
+    text = "\n".join(f"{emoji}   {name}\0meta\x1f{keywords}" for emoji, name, keywords in rows)
     selected = subprocess.run(
         [
-            "rofi", "-dmenu", "-i", "-p", "Emoji",
-            "-theme-str", "window { width: 46%; } listview { lines: 12; }",
+            "rofi", "-dmenu", "-i", "-no-custom", "-format", "i", "-p", "Emoji",
+            "-theme-str",
+            '@media (enabled: DMENU) { window { width: calc( 740px min 92% ); } '
+            'listview { lines: 7; columns: 2; flow: horizontal; } '
+            'element { children: [element-text]; } entry { placeholder: "Search by name or keyword…"; } } '
+            '@media (max-width: 720) { listview { columns: 1; } }',
         ],
         input=text,
         capture_output=True,
         text=True,
     )
-    if selected.returncode != 0 or not selected.stdout.strip():
+    if selected.returncode != 0 or not selected.stdout.strip().isdigit():
         return 0
 
     try:
-        index = next(
-            number for number, line in enumerate(text.splitlines())
-            if line == selected.stdout.rstrip("\n")
-        )
-        emoji, name, _ = rows[index]
+        emoji, name, _ = rows[int(selected.stdout)]
         subprocess.run(["wl-copy"], input=emoji, text=True, check=True)
         subprocess.run(["notify-send", "Emoji copied", f"{emoji}  {name}"], check=False)
-    except (OSError, StopIteration, subprocess.SubprocessError) as error:
+    except (OSError, IndexError, subprocess.SubprocessError) as error:
         print(f"rice-emoji: {error}", file=sys.stderr)
         return 1
     return 0

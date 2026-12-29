@@ -1,0 +1,12 @@
+/* An index with a serif heading, rules and a narrow page margin. */
+* { radius: 10px; inset-radius: 5px; }
+window { width: 620px; padding: 24px 30px; }
+mainbox { children: [inputbar, message, listview, mode-switcher]; }
+inputbar { background-color: @bg; border: 0 0 2px; border-color: @accent; padding: 6px 6px 18px; }
+prompt { font: "Noto Serif Bold 17"; }
+entry { font: "Noto Serif Italic 14"; }
+element { children: [element-index, element-icon, element-text]; padding: 10px 12px; spacing: 16px; }
+element-text { font: "Noto Serif 12"; }
+element-icon { size: 23px; }
+listview { lines: 8; spacing: 2px; }
+button { font: "Noto Serif Bold 10"; }

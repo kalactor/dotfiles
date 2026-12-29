@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Use the existing session process for key repeat. Recover if it exited.
+set -eu
+case ${1:-} in
+    serve) ;;
+    volume|volume-up|volume-down|volume-mute|mic|mic-mute|brightness|brightness-up|brightness-down)
+        if gapplication action org.rice.OSD adjust "'$1'" 2>/dev/null; then exit 0; fi ;;
+    *) echo 'usage: rice-osd serve|volume[-up|-down|-mute]|mic[-mute]|brightness[-up|-down]' >&2; exit 2 ;;
+esac
+exec python3 -B "$HOME/.config/rice/osd.py" "$1"

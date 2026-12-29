@@ -1,0 +1,13 @@
+/* A low, wide pit board with a split stripe and a row of shortcuts. */
+* { radius: 9px; inset-radius: 5px; }
+window { width: 930px; location: south; anchor: south; y-offset: -9%; padding: 17px; }
+inputbar { children: [textbox-stripe, prompt, entry, num-filtered-rows]; padding: 14px; }
+textbox-stripe { content: "///";
+    font: "Inter Heavy Italic 15"; text-color: @accent-alt; expand: false; }
+prompt { font: "Inter Heavy Italic 14"; }
+listview { columns: 6; lines: 1; spacing: 8px; fixed-columns: true; flow: horizontal; }
+element { orientation: vertical; padding: 13px 5px; spacing: 12px; border: 0 0 3px; }
+element selected { border-color: @accent-alt; }
+element-icon { size: 44px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; font: "Inter Bold Italic 11"; }
+button { font: "Inter Bold Italic 11"; }

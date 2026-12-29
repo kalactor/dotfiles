@@ -24,6 +24,12 @@ if ! "$HOME/.local/bin/rice-mode" resume >/dev/null 2>&1; then
     failed=1
 fi
 
+# The palette can already be current while a fresh Wayland session has no layers.
+if ! "$HOME/.local/bin/rice-widgets" restore 9>&-; then
+    log "desktop widgets did not recover"
+    failed=1
+fi
+
 waybar_on_primary() {
     hyprctl layers -j 2>/dev/null | jq -e '
         to_entries[]

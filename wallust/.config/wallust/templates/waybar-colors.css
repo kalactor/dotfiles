@@ -3,6 +3,7 @@
 @define-color foreground {{foreground}};
 @define-color surface {{surface}};
 @define-color surface_alt {{surface_alt}};
+@define-color surface_fg {{surface_fg}};
 @define-color bar_bg {{bar_bg}};
 @define-color bar_fg {{bar_fg}};
 @define-color bar_accent {{bar_accent}};

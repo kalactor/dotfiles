@@ -63,7 +63,11 @@ fi
 if [[ -n "$KITTY_WINDOW_ID" && "$RICE_FASTFETCH_SHOWN" != "$KITTY_WINDOW_ID" ]] \
    && command -v fastfetch >/dev/null 2>&1; then
   export RICE_FASTFETCH_SHOWN="$KITTY_WINDOW_ID"
-  fastfetch -c ~/.config/fastfetch/terminal-startup-config.jsonc
+  if (( ${COLUMNS:-80} >= 76 && ${LINES:-24} >= 18 )) && [[ -r ~/.cache/rice/fastfetch.jsonc ]]; then
+    fastfetch -c ~/.cache/rice/fastfetch.jsonc
+  else
+    fastfetch -c ~/.config/fastfetch/terminal-startup-config.jsonc
+  fi
 fi
 
 # Fish-like autosuggestions and history search.  The plugin enables async

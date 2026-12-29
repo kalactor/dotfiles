@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Manage optional desktop widgets on the primary display."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path.home()/".config/rice"))
+import widget_data as data
+
+
+def services(lunar, items, action):
+    for service, enabled in (("rice-perilune", lunar), ("rice-widgets", bool(items))):
+        refresh = action == "sync" or (service == "rice-widgets" and action != "restore")
+        verb = ("restart" if refresh else "start") if enabled else "stop"
+        subprocess.run(["systemctl", "--user", verb, service + ".service"], check=True, timeout=12)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", default="toggle",
+                        choices=["toggle", "on", "off", "pick", "reset", "status",
+                                 "sync", "restore", "waybar-weather", *data.ITEMS])
+    action = parser.parse_args().action
+    if action == "waybar-weather":
+        payload, stale = data.weather()
+        if not payload:
+            print(json.dumps({"text": "", "tooltip": "Weather unavailable"}))
+        else:
+            if stale:
+                payload["tooltip"] = "Last available reading\n" + payload["tooltip"]
+            print(json.dumps(payload))
+        return
+    if action == "pick":
+        os.execl(str(Path.home()/".local/bin/rice-quick"), "rice-quick", "--widgets")
+    with data.lock(data.STATE):
+        slug = data.theme()
+        state = data.load(data.STATE)
+        if action == "status":
+            visible, items = data.preferences(slug, state)
+            print(json.dumps({"theme": slug, "visible": visible and bool(items), "widgets": items}))
+            return
+        if action not in ("sync", "restore"):
+            data.change(slug, state, action)
+            data.write(data.STATE, state)
+        services(*data.layers(slug, state), action=action)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.exit(f"rice-widgets: {error}")

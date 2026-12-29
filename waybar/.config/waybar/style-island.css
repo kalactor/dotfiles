@@ -167,6 +167,7 @@ window#waybar {
 #waybar #custom-updates,
 #waybar #custom-awake,
 #waybar #power-profiles-daemon,
+#waybar #custom-quick,
 #waybar #custom-power {
     margin: 0;
     padding: 0 6px;

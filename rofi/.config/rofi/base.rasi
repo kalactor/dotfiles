@@ -1,0 +1,79 @@
+/* Shared controls for native Rofi modes, dmenu and the layout picker. */
+@import "colors.rasi"
+* {
+    background-color: transparent;
+    text-color: @fg;
+    border-color: @line;
+    spacing: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    font: "Inter Medium 12";
+    radius: 22px;
+    inset-radius: 12px;
+}
+window {
+    width: 600px;
+    location: center;
+    anchor: center;
+    padding: 20px;
+    background-color: @bg;
+    border: 1px;
+    border-radius: @radius;
+}
+mainbox { children: [inputbar, message, listview, mode-switcher]; spacing: 14px; }
+inputbar {
+    children: [prompt, entry, num-filtered-rows];
+    background-color: @well;
+    border-radius: @inset-radius;
+    padding: 14px 16px;
+    spacing: 14px;
+}
+prompt {
+    font: "Inter Bold 12";
+    text-color: @accent;
+    vertical-align: 0.5;
+}
+entry {
+    cursor-color: @accent;
+    placeholder: "Search…";
+    placeholder-color: @muted;
+    vertical-align: 0.5;
+}
+num-filtered-rows, num-rows {
+    font: "JetBrainsMono Nerd Font 10";
+    text-color: @muted;
+    vertical-align: 0.5;
+}
+message { padding: 4px 10px; }
+textbox { text-color: @muted; font: "Inter Medium 11"; }
+listview {
+    columns: 1;
+    lines: 7;
+    spacing: 4px;
+    fixed-height: true;
+    scrollbar: false;
+}
+element {
+    children: [element-icon, element-text];
+    orientation: horizontal;
+    spacing: 14px;
+    padding: 9px 14px;
+    border-radius: @inset-radius;
+}
+element normal.active, element alternate.active { text-color: @accent; }
+element normal.urgent, element alternate.urgent { text-color: @urgent; }
+element selected { background-color: @selected; text-color: @selected-fg; }
+element-text { text-color: inherit; vertical-align: 0.5; highlight: bold underline; }
+element-icon { size: 28px; vertical-align: 0.5; }
+element-index { text-color: inherit; vertical-align: 0.5; font: "JetBrainsMono Nerd Font 10"; }
+mode-switcher { spacing: 8px; padding: 12px 0 0; border: 1px 0 0; }
+button {
+    padding: 7px 12px;
+    text-color: @muted;
+    font: "Inter SemiBold 11";
+    border-radius: @inset-radius;
+    horizontal-align: 0.5;
+    cursor: pointer;
+}
+button selected { text-color: @accent; background-color: @well; }

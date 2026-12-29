@@ -178,7 +178,7 @@ def rofi_choose(lines: list[str], prompt: str) -> str | None:
         result = subprocess.run(
             [
                 "rofi", "-dmenu", "-i", "-p", prompt,
-                "-theme-str", "window { width: 38%; } listview { lines: 8; }",
+                "-theme-str", "@media (enabled: DMENU) { element { children: [element-text]; } }",
             ],
             input="\n".join(lines),
             capture_output=True,

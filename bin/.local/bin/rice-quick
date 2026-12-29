@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""A single, on-demand Quick Settings surface for the focused display."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+from threading import Thread
+
+import cairo
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, GtkLayerShell as Layer, Pango
+
+ROOT = Path.home() / ".config/rice"
+CACHE = Path.home() / ".cache/rice"
+COLORS = Path.home() / ".config/waybar/colors.css"
+sys.path.insert(0, str(ROOT))
+import quick_controls as controls
+import widget_data
+
+TILES = {
+    "wifi": ("Wi-Fi", "network-wireless-signal-excellent", "network-wireless-offline"),
+    "bluetooth": ("Bluetooth", "bluetooth-active", "bluetooth-disabled"),
+    "night": ("Night light", "night-light", "night-light-disabled"),
+    "dnd": ("Do not disturb", "notifications-disabled", "preferences-system-notifications"),
+    "awake": ("Stay awake", "video-display", "video-display"),
+    "mic": ("Microphone", "audio-input-microphone", "microphone-disabled"),
+}
+PAGES = {
+    "wifi": ("Saved Wi-Fi networks", "Join another network", ("kitty", "-e", "nmtui-connect")),
+    "bluetooth": ("Paired devices", "Manage Bluetooth", ("blueman-manager",)),
+    "volume": ("Sound output", "Audio mixer", ("pavucontrol",)),
+    "mic": ("Microphone input", "Audio mixer", ("pavucontrol",)),
+}
+SLIDERS = {"volume": "Volume", "brightness": "Brightness"}
+VERTICAL = Gtk.Orientation.VERTICAL
+
+
+def read(name, fallback=""):
+    try:
+        return (CACHE / name).read_text().strip()
+    except OSError:
+        return fallback
+
+
+def icon(name, size=18):
+    image = Gtk.Image.new_from_icon_name(name + "-symbolic", Gtk.IconSize.BUTTON)
+    image.set_pixel_size(size)
+    return image
+
+
+def label(text="", name="text"):
+    widget = Gtk.Label(label=text, name=name, xalign=0)
+    widget.set_ellipsize(Pango.EllipsizeMode.END)
+    return widget
+
+
+def button(child, tooltip, callback, name="action"):
+    widget = Gtk.Button(name=name)
+    widget.add(child)
+    widget.set_tooltip_text(tooltip)
+    widget.get_accessible().set_name(tooltip)
+    widget.connect("clicked", lambda *_: callback())
+    return widget
+
+
+def style(widget, name, yes):
+    context = widget.get_style_context()
+    (context.add_class if yes else context.remove_class)(name)
+
+
+def output():
+    display = Gdk.Display.get_default()
+    try:
+        monitors = json.loads(controls.run("hyprctl", "monitors", "-j", timeout=1))
+        target = next(m for m in monitors if m["focused"])
+        for i in range(display.get_n_monitors()):
+            monitor = display.get_monitor(i)
+            geo = monitor.get_geometry()
+            if (geo.x, geo.y) == (target["x"], target["y"]):
+                return monitor, target["reserved"]
+    except (OSError, RuntimeError, ValueError, KeyError, StopIteration, subprocess.SubprocessError):
+        pass
+    return display.get_monitor(0), [0, 0, 0, 0]
+
+
+class Panel:
+    def __init__(self, app):
+        self.app = app
+        self.window = win = Gtk.ApplicationWindow(application=app, name="quick", decorated=False)
+        self.closed = False
+        self.states, self.tiles, self.sliders, self.profiles = {}, {}, {}, {}
+        self.busy, self.pending, self.debounce = set(), {}, {}
+        self.updating = False
+        self.page = None
+        self.message_id = 0
+        monitor, reserved = output()
+        geo = monitor.get_geometry()
+        if Layer.is_supported():
+            Layer.init_for_window(win)
+            Layer.set_namespace(win, "rice-quick")
+            Layer.set_monitor(win, monitor)
+            Layer.set_layer(win, Layer.Layer.OVERLAY)
+            Layer.set_exclusive_zone(win, -1)
+            Layer.set_keyboard_mode(win, Layer.KeyboardMode.EXCLUSIVE)
+            for edge in (Layer.Edge.TOP, Layer.Edge.BOTTOM, Layer.Edge.LEFT, Layer.Edge.RIGHT):
+                Layer.set_anchor(win, edge, True)
+        else:
+            win.set_default_size(geo.width, geo.height)
+        win.set_visual(win.get_screen().get_rgba_visual())
+        win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        win.connect("button-press-event", self.outside)
+        win.connect("key-press-event", self.key)
+        win.connect("destroy", self.close)
+
+        self.css = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_screen(
+            win.get_screen(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        bottom = reserved[3] > reserved[1]
+        self.panel = panel = Gtk.Box(name="panel", orientation=VERTICAL, halign=Gtk.Align.END,
+                                    valign=Gtk.Align.END if bottom else Gtk.Align.START)
+        panel.set_margin_end(16)
+        panel.set_margin_top(reserved[1]+12)
+        panel.set_margin_bottom(reserved[3]+12)
+        win.add(panel)
+        self.width = min(444, geo.width-32)
+        panel.set_size_request(self.width, -1)
+        self.header()
+        self.stack = Gtk.Stack(transition_duration=160, transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT,
+                               homogeneous=False)
+        self.home = Gtk.Box(name="body", orientation=VERTICAL, spacing=14)
+        self.stack.add_named(self.home, "main")
+        self.detail = Gtk.Box(name="body", orientation=VERTICAL, spacing=12)
+        self.stack.add_named(self.detail, "detail")
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_max_content_height(max(170, geo.height-reserved[1]-reserved[3]-180))
+        scroll.set_propagate_natural_height(True)
+        scroll.add(self.stack)
+        panel.add(scroll)
+        self.message = label(name="error")
+        self.message.set_no_show_all(True)
+        panel.add(self.message)
+
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=9, row_spacing=9)
+        self.home.add(grid)
+        for i, key in enumerate(TILES):
+            grid.attach(self.tile(key), i % 2, i // 2, 1, 1)
+        sliders = Gtk.Box(orientation=VERTICAL, name="sliders", spacing=6)
+        for key in SLIDERS:
+            sliders.add(self.slider(key))
+        self.home.add(sliders)
+        power = Gtk.Box(orientation=VERTICAL, spacing=9)
+        power.add(label("Power profile", "section"))
+        options = Gtk.Box(homogeneous=True, spacing=4, name="options")
+        for key, title in controls.PROFILES.items():
+            widget = button(Gtk.Label(label=title), title, lambda k=key: self.change("power", k), "profile")
+            widget.set_sensitive(False)
+            self.profiles[key] = widget
+            options.add(widget)
+        power.add(options)
+        self.home.add(power)
+        self.palette_stamp = None
+        self.appearance()
+        win.show_all()
+        self.stack.set_visible_child_name("main")
+        self.refresh()
+        self.fast = GLib.timeout_add_seconds(2, self.refresh)
+        self.slow = GLib.timeout_add_seconds(10, self.brightness)
+        self.brightness()
+
+    def header(self):
+        cover = Gtk.Overlay()
+        self.art = Gtk.DrawingArea(height_request=100)
+        self.art.connect("draw", self.paint)
+        cover.add(self.art)
+        row = Gtk.Box(name="header", spacing=8, valign=Gtk.Align.CENTER)
+        text = Gtk.Box(orientation=VERTICAL, spacing=5)
+        text.add(label("Quick settings", "title"))
+        self.caption = label(name="caption")
+        text.add(self.caption)
+        row.pack_start(button(text, "Choose desktop theme", lambda: self.launch(controls.BIN / "rice-theme"),
+                              "theme"), True, True, 0)
+        row.add(button(icon("weather-clear-night"), "Appearance", self.appearance_page, "header-icon"))
+        row.add(button(icon("window-close"), "Close", self.window.destroy, "header-icon"))
+        cover.add_overlay(row)
+        self.panel.add(cover)
+
+    def appearance(self):
+        stamp = tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in (COLORS, CACHE/"wallpaper", CACHE/"mode"))
+        if stamp == self.palette_stamp:
+            return
+        self.palette_stamp = stamp
+        self.css.load_from_data((COLORS.read_text() + (ROOT / "quick.css").read_text()).encode())
+        self.slug = slug = read("theme-name")
+        # The panel follows the desktop family even when a Waybar style is pinned.
+        try:
+            profiles = json.loads((COLORS.parent / "layouts.json").read_text())["profiles"]
+        except (OSError, KeyError, ValueError):
+            profiles = {}
+        for family, names in profiles.items():
+            style(self.panel, family, slug in names)
+        title = slug.replace("-", " ").title() if slug else "Wallpaper"
+        mode = read("effective-mode", "dark").title()
+        self.caption.set_text(title + "  ·  " + mode + (" (auto)" if read("mode") == "auto" else ""))
+        self.photo = None
+        try:
+            self.photo = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(CACHE/"wallpaper"), self.width, -1, True)
+        except GLib.Error:
+            pass
+        self.art.queue_draw()
+
+    def paint(self, widget, cr):
+        w, h = widget.get_allocated_width(), widget.get_allocated_height()
+        cr.move_to(0, h)
+        cr.line_to(0, 22)
+        cr.curve_to(0, 7, 7, 0, 22, 0)
+        cr.line_to(w-22, 0)
+        cr.curve_to(w-7, 0, w, 7, w, 22)
+        cr.line_to(w, h)
+        cr.clip()
+        if self.photo:
+            cr.save()
+            scale = max(w/self.photo.get_width(), h/self.photo.get_height())
+            cr.scale(scale, scale)
+            anchor = .22 if self.slug == "yozakura" else .50
+            Gdk.cairo_set_source_pixbuf(cr, self.photo, 0, (h/scale-self.photo.get_height())*anchor)
+            cr.paint()
+            cr.restore()
+        shade = cairo.LinearGradient(0, 0, w, 0)
+        shade.add_color_stop_rgba(0, .025, .033, .065, .89)
+        shade.add_color_stop_rgba(.65, .025, .033, .065, .55)
+        shade.add_color_stop_rgba(1, .025, .033, .065, .22)
+        cr.set_source(shade)
+        cr.paint()
+
+    def tile(self, key):
+        title, _, off = TILES[key]
+        tile = Gtk.Box(name="tile")
+        row = Gtk.Box(spacing=10)
+        image = icon(off, 20)
+        row.add(image)
+        labels = Gtk.Box(orientation=VERTICAL, spacing=3, valign=Gtk.Align.CENTER)
+        labels.add(label(title, "name"))
+        description = label("Checking…", "detail")
+        labels.add(description)
+        row.pack_start(labels, True, True, 0)
+        toggle = button(row, "Toggle " + title, lambda: self.change(key, not self.states[key].active), "switch")
+        toggle.set_sensitive(False)
+        tile.pack_start(toggle, True, True, 0)
+        if key in PAGES:
+            tile.add(button(icon("go-next", 15), PAGES[key][0], lambda: self.device_page(key), "more"))
+        self.tiles[key] = tile, toggle, image, description
+        return tile
+
+    def slider(self, key):
+        sound = key == "volume"
+        row = Gtk.Box(spacing=10)
+        image = icon("audio-volume-high" if sound else "display-brightness", 19)
+        control = button(image, "Mute or unmute audio", lambda: self.change(key, not self.states[key].active),
+                         "sound") if sound else image
+        control.set_size_request(34, 34)
+        control.set_sensitive(False)
+        row.add(control)
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0 if sound else 1, 100, 1)
+        scale.get_accessible().set_name(SLIDERS[key])
+        scale.set_tooltip_text("Output volume" if sound else "DP-3 brightness")
+        scale.set_draw_value(False)
+        scale.set_sensitive(False)
+        scale.connect("value-changed", self.slide, key)
+        row.pack_start(scale, True, True, 0)
+        number = Gtk.Label(label="—", name="value", width_chars=5, xalign=1)
+        row.add(number)
+        if sound:
+            row.add(button(icon("go-next", 15), "Sound output", lambda: self.device_page(key), "more"))
+        else:
+            row.add(Gtk.Label(label="DP-3", name="monitor", width_request=30))
+        self.sliders[key] = control, image, scale, number
+        return row
+
+    def job(self, task, done, *, key=None):
+        # Finish an in-flight command and the last slider position even if the
+        # surface is dismissed. No worker touches GTK directly.
+        self.app.hold()
+
+        def work():
+            try:
+                value, error = task(), None
+            except (OSError, ValueError, IndexError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                value, error = None, str(exc)
+            GLib.idle_add(finish, value, error)
+
+        def finish(value, error):
+            try:
+                if not self.closed:
+                    done(value, error)
+                elif key in self.pending:
+                    self.busy.discard(key)
+                    self.flush(key)
+            finally:
+                self.app.release()
+
+        Thread(target=work, daemon=True).start()
+
+    def refresh(self):
+        self.appearance()
+        for key in (*TILES, "volume", "power"):
+            self.query(key)
+        return True
+
+    def brightness(self):
+        self.query("brightness")
+        return True
+
+    def query(self, key):
+        if key in self.busy or key in self.pending:
+            return
+        self.busy.add(key)
+        self.job(lambda: controls.state(key), lambda state, error: self.update(key, state, error), key=key)
+
+    def update(self, key, state, error):
+        self.busy.discard(key)
+        if key in self.pending:
+            if key not in self.debounce:
+                self.flush(key)
+            return
+        self.states[key] = state
+        if key in TILES:
+            tile, toggle, image, detail = self.tiles[key]
+            title, on, off = TILES[key]
+            active = bool(state and state.active)
+            style(tile, "on", active)
+            image.set_from_icon_name((on if active else off)+"-symbolic", Gtk.IconSize.BUTTON)
+            detail.set_text(state.detail if state else "Unavailable")
+            toggle.set_sensitive(state is not None)
+            toggle.set_tooltip_text(f"{title} · {state.detail}" if state else error)
+            toggle.get_accessible().set_name(f"{title}, {detail.get_text()}")
+        elif key in SLIDERS:
+            control, image, scale, number = self.sliders[key]
+            control.set_sensitive(state is not None)
+            scale.set_sensitive(state is not None)
+            if state:
+                self.updating = True
+                scale.set_value(state.value)
+                self.updating = False
+                if key == "volume":
+                    glyph = "high" if state.active else "muted"
+                    image.set_from_icon_name(f"audio-volume-{glyph}-symbolic", Gtk.IconSize.BUTTON)
+                    style(control, "muted", not state.active)
+            number.set_text(f"{state.value}%" if state else "—")
+        elif key == "power":
+            for name, widget in self.profiles.items():
+                widget.set_visible(not state or name in state.profiles)
+                widget.set_sensitive(bool(state))
+                style(widget, "selected", bool(state and state.detail == name))
+
+    def slide(self, scale, key):
+        if self.updating:
+            return
+        value = round(scale.get_value())
+        self.sliders[key][3].set_text(f"{value}%")
+        self.pending[key] = value
+        if key in self.debounce:
+            GLib.source_remove(self.debounce[key])
+        self.debounce[key] = GLib.timeout_add(75 if key == "volume" else 340, self.flush, key)
+
+    def change(self, key, value):
+        if key in self.debounce:
+            return
+        self.pending[key] = value
+        self.flush(key)
+
+    def flush(self, key):
+        self.debounce.pop(key, None)
+        if key in self.busy:
+            return
+        self.busy.add(key)
+        value = self.pending.pop(key)
+
+        def finish(_, error):
+            self.busy.discard(key)
+            if error:
+                self.warn("Could not change " + (TILES[key][0] if key in TILES else key))
+            if key in self.pending and key not in self.debounce:
+                self.flush(key)
+            else:
+                self.query(key)
+
+        self.job(lambda: controls.change(key, value), finish, key=key)
+
+    def warn(self, text):
+        self.message.set_text(text)
+        self.message.show()
+        if self.message_id:
+            GLib.source_remove(self.message_id)
+        def clear():
+            self.message.hide()
+            self.message_id = 0
+        self.message_id = GLib.timeout_add_seconds(5, clear)
+
+    def launch(self, *cmd):
+        try:
+            subprocess.Popen(cmd, start_new_session=True, stdin=subprocess.DEVNULL)
+        except OSError:
+            self.warn("Could not open " + Path(cmd[0]).name)
+            return
+        self.window.destroy()
+
+    def page_header(self, name, title):
+        for child in self.detail.get_children():
+            child.destroy()
+        self.page = name
+        header = Gtk.Box(spacing=10)
+        header.add(button(icon("go-previous"), "Back", self.back))
+        header.add(label(title, "section"))
+        self.detail.add(header)
+
+    def appearance_page(self):
+        self.page_header("appearance", "Appearance")
+        for mode in ("auto", "light", "dark"):
+            title = "Automatic · sunrise and sunset" if mode == "auto" else mode.title()
+            self.option(title, mode == read("mode"), lambda m=mode: self.launch(controls.BIN / "rice-mode", m))
+        self.detail.add(button(Gtk.Label(label="Choose desktop theme"), "Choose desktop theme",
+                               lambda: self.launch(controls.BIN / "rice-theme"), "option"))
+        self.detail.add(button(Gtk.Label(label="Desktop widgets"), "Desktop widgets",
+                               self.widget_page, "option"))
+        self.detail.show_all()
+        self.stack.set_visible_child_name("detail")
+
+    def widget_page(self):
+        self.page_header("widgets", "Desktop widgets")
+        slug = widget_data.theme()
+        visible, items = widget_data.preferences(slug, widget_data.load(widget_data.STATE))
+        self.option("Show on desktop    ·    Super + W", visible and bool(items),
+                    lambda: self.widget_action("toggle"))
+        self.detail.add(label("Saved for " + widget_data.title(slug), "detail"))
+        for key, glyph, title in (
+            ("clock", "alarm", "Lunar clock" if slug == "perilune" else "Clock and date"),
+            ("weather", "weather-clear", "Local weather"),
+            ("music", "audio-x-generic", "Music and playback"),
+            ("system", "utilities-system-monitor", "CPU, memory and disk"),
+        ):
+            row = Gtk.Box(spacing=12)
+            row.add(icon(glyph))
+            row.pack_start(label(title), True, True, 0)
+            row.add(label("On" if key in items else "Off", "value"))
+            item = button(row, title, lambda k=key: self.widget_action(k), "option")
+            style(item, "enabled", key in items)
+            self.detail.add(item)
+        self.detail.add(button(Gtk.Label(label="Restore all four"), "Restore all four",
+                               lambda: self.widget_action("reset"), "option"))
+        self.detail.show_all()
+        self.stack.set_visible_child_name("detail")
+
+    def widget_action(self, action):
+        self.detail.set_sensitive(False)
+        def finish(_, error):
+            self.detail.set_sensitive(True)
+            if self.page == "widgets":
+                self.widget_page()
+            if error:
+                self.warn("Could not update widgets. Check the desktop services.")
+        self.job(lambda: controls.run(controls.BIN / "rice-widgets", action, timeout=26), finish)
+
+    def option(self, title, selected, action):
+        row = Gtk.Box(spacing=8)
+        row.pack_start(label(title), True, True, 0)
+        if selected:
+            row.add(icon("object-select"))
+        item = button(row, title, action, "option")
+        style(item, "selected", selected)
+        self.detail.add(item)
+        return item
+
+    def device_page(self, key):
+        title, manage, command = PAGES[key]
+        self.page_header(key, title)
+        hint = label("Checking…", "detail")
+        self.detail.add(hint)
+        self.detail.show_all()
+        self.stack.set_visible_child_name("detail")
+
+        def loaded(rows, error):
+            if self.page != key or hint.get_parent() is None:
+                return
+            empty = {"wifi": "No saved networks", "bluetooth": "No paired devices"}
+            hint.set_text("Unavailable" if error else empty.get(key, "No devices found"))
+            if rows:
+                hint.hide()
+                for device in sorted(rows, key=lambda d: not d.selected):
+                    item = self.option(device.title, device.selected, lambda d=device: self.select(key, d))
+                    if device.selected and key != "bluetooth":
+                        item.set_sensitive(False)
+                    if key == "bluetooth":
+                        item.set_tooltip_text("Disconnect" if device.selected else "Connect")
+            self.detail.add(button(Gtk.Label(label=manage), manage, lambda: self.launch(*command), "option"))
+            self.detail.show_all()
+            hint.set_visible(not rows)
+
+        self.job(lambda: controls.devices(key), loaded)
+
+    def select(self, key, device):
+        self.detail.set_sensitive(False)
+        def finish(_, error):
+            self.detail.set_sensitive(True)
+            if error:
+                self.warn("Could not switch device. Try the full settings.")
+            if self.page == key:
+                self.device_page(key)
+            self.query(key)
+        self.job(lambda: controls.run(*device.command, timeout=18), finish)
+
+    def back(self):
+        self.page = None
+        self.stack.set_visible_child_name("main")
+
+    def key(self, _, event):
+        if event.keyval in (Gdk.KEY_w, Gdk.KEY_W) and event.state & (Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.MOD4_MASK):
+            if event.state & Gdk.ModifierType.SHIFT_MASK:
+                if self.page == "widgets":
+                    self.window.destroy()
+                else:
+                    self.widget_page()
+            else:
+                self.widget_action("toggle")
+            return True
+        if event.keyval == Gdk.KEY_Escape:
+            if self.page:
+                self.back()
+            else:
+                self.window.destroy()
+            return True
+        if event.keyval == Gdk.KEY_comma and event.state & (Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.MOD4_MASK):
+            self.window.destroy()
+            return True
+        return False
+
+    def outside(self, _, event):
+        rect = self.panel.get_allocation()
+        _, x0, y0 = self.window.get_window().get_origin()
+        if not (rect.x <= event.x_root-x0 < rect.x+rect.width and rect.y <= event.y_root-y0 < rect.y+rect.height):
+            self.window.destroy()
+
+    def close(self, *_):
+        self.closed = True
+        for timer in [self.fast, self.slow, self.message_id, *self.debounce.values()]:
+            if timer:
+                GLib.source_remove(timer)
+        self.debounce.clear()
+        for key in list(self.pending):
+            self.flush(key)
+
+
+def command(app, request):
+    widgets = "--widgets" in request.get_arguments()[1:]
+    if app.get_windows() and (not widgets or app.panel.page == "widgets"):
+        app.get_windows()[0].destroy()
+    else:
+        if not app.get_windows():
+            app.panel = Panel(app)
+        if widgets:
+            app.panel.widget_page()
+    return 0
+
+
+if __name__ == "__main__":
+    application = Gtk.Application(application_id="org.rice.QuickSettings",
+                                  flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+    application.connect("command-line", command)
+    raise SystemExit(application.run(sys.argv))

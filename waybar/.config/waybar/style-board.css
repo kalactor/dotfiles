@@ -120,6 +120,7 @@ window#waybar {
 #waybar #custom-awake,
 #waybar #custom-expand-icon,
 #waybar #tray,
+#waybar #custom-quick,
 #waybar #custom-power {
     color: #f3edde;
     margin: 0 1px;

@@ -77,7 +77,7 @@ def rofi(text: str) -> int | None:
             "-mesg",
             "Static themes · colours stay fixed when the wallpaper changes",
             "-theme-str",
-            "window { width: 52%; } listview { lines: 10; }",
+            "@media (enabled: DMENU) { window { width: calc( 940px min 92% ); } element { children: [element-text]; } }",
         ],
         input=text,
         capture_output=True,

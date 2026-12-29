@@ -1,0 +1,21 @@
+{
+  "logo": {
+    "type": "data",
+    "source": "  $4·      ✦         $1▄▄▄▄\n     $4▄            $1██████\n    $4▄█▄      $4·    $1▀████▀\n   $2▄████▄   $3▄█▄       $4·\n $2▄████████$3▄█████▄     $2▄█▄\n$2▀▀▀▀▀▀▀▀$3▀▀▀▀▀▀▀▀▀▀$1▀▀▀▀$2▀▀▀▀\n  $3─  ━━      ─   $1━━━━  $3─",
+    "color": { "1": "{{ accent }}", "2": "{{ accent_alt }}", "3": "{{ muted }}", "4": "{{ foreground }}" },
+    "padding": { "left": 1, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "{{ accent_alt }}", "title": "{{ accent }}" }
+  },
+  "modules": [
+    "title",
+    { "type": "os", "key": "  System  ", "format": "{name}  ·  {kernel-release}" },
+    { "type": "wm", "key": "󰖲  Desktop ", "format": "{pretty-name} {version}" },
+    { "type": "shell", "key": "  Shell   ", "format": "{pretty-name} {version}" },
+    { "type": "packages", "key": "󰏗  Packages", "format": "{all}" },
+    { "type": "memory", "key": "󰍛  Memory  ", "format": "{used} / {total}" },
+    { "type": "uptime", "key": "  Uptime  " }
+  ]
+}

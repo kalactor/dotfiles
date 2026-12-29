@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""On-demand overview of the two five-workspace displays."""
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+import io
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+from time import monotonic
+
+import cairo
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+gi.require_version("PangoCairo", "1.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell as Layer, Pango, PangoCairo
+
+ROOT = Path.home() / ".config/rice"
+CACHE = Path.home() / ".cache/rice"
+sys.path.insert(0, str(ROOT))
+import overview as ov
+from overview import Rect
+
+ERRORS = (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError)
+DEFAULTS = dict(surface="142019", surface_alt="1a2820", surface_fg="ede3ce",
+                accent="8fd6b8", accent_fg="08130f", muted="a89a80")
+
+
+def read(name):
+    try:
+        return (CACHE / name).read_text().strip()
+    except OSError:
+        return ""
+
+
+def palette():
+    colors = dict(re.findall(r"^(\w+)=#([0-9a-fA-F]{6})$", read("colors.env"), re.M))
+    return {key: tuple(v/255 for v in bytes.fromhex(colors.get(key, fallback)))
+            for key, fallback in DEFAULTS.items()}
+
+
+def wallpaper(path, size):
+    try:
+        return GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), size, -1, True)
+    except GLib.Error:
+        return None
+
+
+def output(focused):
+    display = Gdk.Display.get_default()
+    for index in range(display.get_n_monitors()):
+        monitor = display.get_monitor(index)
+        pos = monitor.get_geometry()
+        if (pos.x, pos.y) == (focused["x"], focused["y"]):
+            return monitor
+    return display.get_monitor(0)
+
+
+def ease(t):
+    return 1 - (1 - min(1, max(0, t)))**3
+
+
+def rounded(cr, box, radius):
+    x, y, w, h = box.x, box.y, box.w, box.h
+    r = min(radius, w/2, h/2)
+    cr.new_sub_path()
+    for i, (cx, cy) in enumerate(((x+w-r, y+r), (x+w-r, y+h-r),
+                                  (x+r, y+h-r), (x+r, y+r))):
+        cr.arc(cx, cy, r, (i-1)*math.pi/2, i*math.pi/2)
+    cr.close_path()
+
+
+def picture(cr, image, box, alpha=1):
+    if image is None:
+        return
+    w, h = image.get_width(), image.get_height()
+    scale = max(box.w/w, box.h/h)
+    cr.save()
+    cr.rectangle(box.x, box.y, box.w, box.h)
+    cr.clip()
+    cr.translate(box.x+(box.w-w*scale)/2, box.y+(box.h-h*scale)/2)
+    cr.scale(scale, scale)
+    if isinstance(image, cairo.ImageSurface):
+        cr.set_source_surface(image)
+    else:
+        Gdk.cairo_set_source_pixbuf(cr, image, 0, 0)
+    cr.paint_with_alpha(alpha)
+    cr.restore()
+
+
+def app_name(win):
+    return win.name.split(".")[-1].replace("-", " ").capitalize() or "Window"
+
+
+class Overview:
+    def __init__(self, app):
+        self.desktop = ov.read()
+        self.selected = self.desktop.focused["activeWorkspace"]["id"]
+        if self.selected not in ov.SPACES:
+            self.selected = 1
+        self.colors = palette()
+        self.wall = wallpaper(CACHE / "wallpaper", 1024)
+        self.upper = None
+        if read("theme-name") == "perilune":
+            mode = "light" if read("effective-mode") == "light" else "dark"
+            self.upper = wallpaper(ROOT / "themes/perilune/horizon" / (mode+".jpg"), 480)
+        self.pool = ThreadPoolExecutor(max_workers=2)
+        self.images, self.icons, self.updated = {}, {}, {}
+        self.pending = set()
+        self.closed = self.reading = self.dragging = False
+        self.press = self.chosen = self.hover = self.undo = None
+        self.pointer = (-1, -1)
+        self.message = ""
+        self.until = self.animation = 0
+        self.started = monotonic()
+        self.transitions = {}
+        self.window = win = Gtk.ApplicationWindow(application=app, decorated=False)
+        monitor = output(self.desktop.focused)
+        if Layer.is_supported():
+            Layer.init_for_window(win)
+            Layer.set_namespace(win, "rice-overview")
+            Layer.set_monitor(win, monitor)
+            Layer.set_layer(win, Layer.Layer.OVERLAY)
+            Layer.set_keyboard_mode(win, Layer.KeyboardMode.EXCLUSIVE)
+            Layer.set_exclusive_zone(win, -1)
+            for edge in (Layer.Edge.TOP, Layer.Edge.RIGHT, Layer.Edge.BOTTOM, Layer.Edge.LEFT):
+                Layer.set_anchor(win, edge, True)
+        else:
+            geo = monitor.get_geometry()
+            win.set_default_size(geo.width, geo.height)
+        win.set_visual(win.get_screen().get_rgba_visual())
+        self.canvas = area = Gtk.DrawingArea()
+        area.get_accessible().set_name("Workspace overview")
+        area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK |
+                        Gdk.EventMask.POINTER_MOTION_MASK)
+        area.connect("draw", self.draw)
+        area.connect("button-press-event", self.down)
+        area.connect("button-release-event", self.up)
+        area.connect("motion-notify-event", self.motion)
+        win.connect("key-press-event", self.key)
+        win.connect("destroy", self.close)
+        win.add(area)
+        win.show_all()
+        self.animate(.45)
+        self.refresh = GLib.timeout_add(850, self.poll)
+        self.snapshots()
+
+    def close(self, *_):
+        self.closed = True
+        for timer in (self.refresh, self.animation):
+            if timer:
+                GLib.source_remove(timer)
+        self.pool.shutdown(wait=False, cancel_futures=True)
+        self.images.clear()
+
+    def animate(self, seconds=.24):
+        self.until = monotonic() + seconds
+        if not self.animation:
+            self.animation = GLib.timeout_add(16, self.tick)
+
+    def tick(self):
+        self.canvas.queue_draw()
+        if monotonic() >= self.until:
+            self.animation = 0
+            self.transitions.clear()
+            return False
+        return True
+
+    def poll(self):
+        if not self.reading and not self.press:
+            self.reading = True
+            before = self.desktop
+            self.pool.submit(ov.read).add_done_callback(
+                lambda result: GLib.idle_add(self.update, result, before))
+        return True
+
+    def update(self, result, before):
+        self.reading = False
+        if self.closed or self.press:
+            return
+        if self.desktop is not before:
+            self.poll()
+            return
+        try:
+            desktop = result.result()
+        except ERRORS:
+            self.notice("Could not refresh workspaces")
+            return
+        self.set_desktop(desktop)
+        self.snapshots()
+        self.canvas.queue_draw()
+
+    def set_desktop(self, desktop):
+        if desktop != self.desktop:
+            now = monotonic()
+            for win in desktop.windows:
+                old = self.desktop.find(win.key)
+                if old and old != win:
+                    # Keep the original start when the tiler adjusts the new bounds.
+                    start = ov.preview(old.workspace).project(old.area)
+                    if old.workspace != win.workspace or win.key not in self.transitions:
+                        self.transitions[win.key] = (start, now)
+            self.desktop = desktop
+            chosen = desktop.find(self.chosen)
+            if not chosen or chosen.workspace != self.selected:
+                self.chosen = None
+            self.animate()
+
+    def snapshots(self):
+        live = {w.key for w in self.desktop.windows}
+        for key in self.updated.keys() - live:
+            self.updated.pop(key)
+            self.images.pop(key, None)
+        # Fill new previews first, then refresh at most two per poll.
+        for win in sorted(self.desktop.windows, key=lambda w: self.updated.get(w.key, 0)):
+            if len(self.pending) >= 2:
+                break
+            if win.key in self.pending or monotonic()-self.updated.get(win.key, 0) < 1.5:
+                continue
+            self.pending.add(win.key)
+            self.pool.submit(ov.capture, win).add_done_callback(
+                lambda result, key=win.key: GLib.idle_add(self.captured, key, result))
+
+    def captured(self, key, result):
+        self.pending.discard(key)
+        if self.closed:
+            return
+        self.updated[key] = monotonic()
+        try:
+            data = result.result()
+            if data and self.desktop.find(key):
+                self.images[key] = cairo.ImageSurface.create_from_png(io.BytesIO(data))
+                self.canvas.queue_draw()
+            else:
+                self.images.pop(key, None)
+        except (*ERRORS, cairo.Error):
+            self.images.pop(key, None)
+        if not self.press and any(w.key not in self.updated for w in self.desktop.windows):
+            self.snapshots()
+
+    def notice(self, message):
+        self.message = message
+        self.expires = monotonic()+2.6
+        self.canvas.queue_draw()
+
+    def select(self, ws, win=None):
+        self.selected, self.chosen = ws, win.key if win else None
+        self.canvas.queue_draw()
+
+    def act(self, ws, win=None, undo=False):
+        moving = win and ws != win.workspace
+        if moving and win.pinned:
+            self.notice("Pinned windows stay on their display")
+            return
+        try:
+            ov.dispatch(ws, win)
+        except ERRORS:
+            self.notice("Window unavailable  ·  Try again")
+            self.poll()
+            return
+        if not moving:
+            self.window.destroy()
+            return
+        # The compositor has confirmed the target. Start the animation now,
+        # then pick up the resulting tiling geometry on the next read.
+        windows = [replace(w, workspace=ws) if w.key == win.key else w for w in self.desktop.windows]
+        self.set_desktop(replace(self.desktop, windows=windows))
+        self.undo = None if undo else (win.key, ws, win.workspace)
+        self.select(ws, win)
+        self.notice(f"{app_name(win)}  →  {ws}" + ("    ·    Ctrl+Z to undo" if not undo else "    ·    Restored"))
+        self.poll()
+
+    def point(self, event):
+        s, x, y = ov.viewport(self.canvas.get_allocated_width(), self.canvas.get_allocated_height())
+        return (event.x-x)/s, (event.y-y)/s
+
+    def down(self, _, event):
+        if event.button == 1:
+            self.pointer = self.point(event)
+            self.press = (*ov.hit(self.desktop, *self.pointer), self.pointer)
+
+    def motion(self, _, event):
+        previous = self.hover, self.selected, ov.CLOSE.contains(*self.pointer)
+        self.pointer = self.point(event)
+        ws, win = ov.hit(self.desktop, *self.pointer)
+        if self.press and self.press[1] and math.dist(self.press[2], self.pointer) > 7:
+            self.dragging = True
+        self.hover = win.key if win else None
+        if ws and (self.selected != ws or self.chosen):
+            self.select(ws)
+        if self.dragging or previous != (self.hover, self.selected, ov.CLOSE.contains(*self.pointer)):
+            self.canvas.queue_draw()
+
+    def up(self, _, event):
+        if event.button != 1 or not self.press:
+            return
+        source, win, origin = self.press
+        self.press = None
+        point = self.point(event)
+        ws, _ = ov.hit(self.desktop, *point)
+        dragged = self.dragging or math.dist(origin, point) > 7
+        self.dragging = False
+        self.canvas.queue_draw()
+        if dragged:
+            if ws and win and source != ws:
+                self.act(ws, win)
+        elif ws and ws == source:
+            self.act(ws, win)
+        elif ov.CLOSE.contains(*point) or not Rect(0, 0, ov.WIDTH, ov.HEIGHT).contains(*point):
+            self.window.destroy()
+
+    def key(self, _, event):
+        key = Gdk.keyval_name(event.keyval)
+        mods = event.state
+        if key == "Escape" and self.press:
+            self.press, self.dragging = None, False
+            self.canvas.queue_draw()
+        elif key == "Escape" or (key == "o" and mods & (Gdk.ModifierType.MOD4_MASK | Gdk.ModifierType.SUPER_MASK)):
+            self.window.destroy()
+        elif not self.press:
+            self.keyboard(key, mods)
+        return True
+
+    def keyboard(self, key, mods):
+        ws = self.selected
+        self.hover = None
+        win = self.desktop.find(self.chosen)
+        if key in ("Left", "Right", "Up", "Down"):
+            self.select(ov.navigate(ws, key))
+        elif key in ("Tab", "ISO_Left_Tab"):
+            windows = self.desktop.on(ws)
+            if windows:
+                reverse = key == "ISO_Left_Tab"
+                i = windows.index(win) if win in windows else (0 if reverse else -1)
+                self.select(ws, windows[(i+(-1 if reverse else 1)) % len(windows)])
+        elif key in ("Return", "KP_Enter"):
+            self.act(ws, win)
+        elif key == "z" and mods & Gdk.ModifierType.CONTROL_MASK and self.undo:
+            identity, target, original = self.undo
+            moved = self.desktop.find(identity)
+            if moved and moved.workspace == target:
+                self.act(original, moved, undo=True)
+            else:
+                self.notice("Window is no longer on that workspace")
+        else:
+            shifted = ("parenright", "exclam", "at", "numbersign", "dollar",
+                       "percent", "asciicircum", "ampersand", "asterisk", "parenleft")
+            if key in shifted or key in tuple("0123456789"):
+                dest = (shifted.index(key) if key in shifted else int(key)) or 10
+                if mods & Gdk.ModifierType.SHIFT_MASK:
+                    if not win:
+                        self.notice("Press Tab to select a window first")
+                    elif dest != ws:
+                        self.act(dest, win)
+                else:
+                    self.act(dest)
+
+    def box(self, rect, radius, color, alpha=1, stroke=0):
+        cr = self.cr
+        rounded(cr, rect, radius)
+        cr.set_source_rgba(*self.colors[color], alpha)
+        if stroke:
+            cr.set_line_width(stroke)
+            cr.stroke()
+        else:
+            cr.fill()
+
+    def text(self, text, x, y, size, color="surface_fg", bold=False, width=None, center=False):
+        cr = self.cr
+        layout = PangoCairo.create_layout(cr)
+        font = Pango.FontDescription("Inter Semi-Bold" if bold else "Inter")
+        font.set_absolute_size(size*Pango.SCALE)
+        layout.set_font_description(font)
+        layout.set_text(text, -1)
+        layout.set_single_paragraph_mode(True)
+        if width:
+            layout.set_width(int(width*Pango.SCALE))
+            layout.set_ellipsize(Pango.EllipsizeMode.END)
+        w, h = layout.get_pixel_size()
+        cr.move_to(x-w/2 if center else x, y-h/2)
+        cr.set_source_rgb(*self.colors[color])
+        PangoCairo.show_layout(cr, layout)
+
+    def icon(self, win, rect):
+        if win.name not in self.icons:
+            theme = Gtk.IconTheme.get_default()
+            names = (win.name, win.name.lower(), win.name.split(".")[-1].lower())
+            self.icons[win.name] = None
+            for name in names:
+                if theme.has_icon(name):
+                    try:
+                        self.icons[win.name] = theme.load_icon(name, 48, Gtk.IconLookupFlags.FORCE_SIZE)
+                        break
+                    except GLib.Error:
+                        continue
+        if self.icons[win.name]:
+            picture(self.cr, self.icons[win.name], rect)
+        else:
+            self.box(rect, rect.w*.3, "accent")
+            self.text(app_name(win)[0], rect.x+rect.w/2, rect.y+rect.h/2, rect.w*.64,
+                      "accent_fg", True, center=True)
+
+    def thumbnail(self, win, box, highlighted=False):
+        cr = self.cr
+        cr.save()
+        rounded(cr, box, 6)
+        cr.clip()
+        cr.set_source_rgb(*self.colors["surface_alt"])
+        cr.paint()
+        if win.key in self.images:
+            picture(cr, self.images[win.key], box)
+        else:
+            s = min(40, box.w*.6, box.h*.6)
+            self.icon(win, Rect(box.x+(box.w-s)/2, box.y+(box.h-s)/2, s, s))
+        if self.dragging and self.press[1] == win and not highlighted:
+            self.box(box, 6, "surface", .7)
+        cr.restore()
+        self.box(box, 6, "accent" if highlighted else "surface_fg",
+                 1 if highlighted else .18, 3 if highlighted else 1)
+
+    def card(self, ws, now):
+        cr = self.cr
+        card, screen = ov.CARDS[ws], ov.preview(ws)
+        selected = ws == self.selected
+        active = ws in self.desktop.active
+        windows = self.desktop.on(ws)
+        highlight = self.chosen or self.hover
+        target = self.dragging and card.contains(*self.pointer) and self.press[0] != ws
+        self.box(card, 17, "surface_alt")
+        cr.save()
+        rounded(cr, card, 17)
+        cr.clip()
+        cr.rectangle(screen.x, screen.y, screen.w, screen.h)
+        cr.clip()
+        picture(cr, (self.upper if ws > 5 else None) or self.wall, screen)
+        self.box(screen, 0, "surface", .12 if windows else .47)
+        if not windows:
+            cx, cy = screen.x+160, screen.y+90
+            self.box(Rect(cx-21, cy-21, 42, 42), 21, "surface", .76)
+            self.text("+", cx, cy-1, 28, center=True)
+        for win in windows:
+            if win.key not in self.transitions:
+                self.thumbnail(win, screen.project(win.area), win.key == highlight and not self.dragging)
+        if target:
+            self.box(screen, 0, "accent", .26)
+            self.box(Rect(screen.x+93, screen.y+69, 134, 42), 21, "accent")
+            self.text("Move here", screen.x+160, screen.y+90, 18, "accent_fg", True, center=True)
+        cr.restore()
+        cy = card.y+206
+        self.box(Rect(card.x+12, cy-15, 33, 30), 9, "accent" if active else "surface_fg",
+                 1 if active else .09)
+        self.text(str(ws), card.x+28, cy, 17, "accent_fg" if active else "surface_fg", True, center=True)
+        count = len(windows)
+        label = "Empty" if not windows else (app_name(windows[0]) if count == 1 else f"{count} windows")
+        self.text(label, card.x+56, cy, 17, "surface_fg" if windows else "muted",
+                  width=244-min(178, count*32))
+        for win, handle in ov.handles(ws, windows):
+            if highlight == win.key:
+                self.box(handle, 9, "accent", .36)
+            self.icon(win, handle.inset(handle.w*.13))
+        self.box(card, 17, "accent" if selected else "surface_fg", 1 if selected else .13,
+                 3 if selected else 1.2)
+
+    def footer(self, now):
+        win = self.desktop.find(self.chosen or self.hover)
+        if self.dragging:
+            msg = f"Moving {app_name(self.press[1])}    ·    Esc to cancel"
+        elif self.message and now < self.expires:
+            msg = self.message
+        elif win:
+            msg = app_name(win) + ("    ·    Pinned" if win.pinned else "    ·    Drag to move")
+        else:
+            msg = "Drag a window or its icon to move it"
+        self.text(msg, 30, 773, 19, "accent", True, width=612)
+        for x, key, hint, w in ((692, "1 – 0", "Switch", 64), (880, "Tab", "Select window", 56),
+                                (1124, "Shift + 1 – 0", "Move", 125), (1360, "Ctrl + Z", "Undo", 87),
+                                (1551, "Esc", "Close", 52)):
+            self.box(Rect(x, 755, w, 36), 9, "surface_fg", .09)
+            self.text(key, x+w/2, 773, 16, bold=True, center=True)
+            self.text(hint, x+w+10, 773, 17)
+
+    def draw(self, area, cr):
+        self.cr = cr
+        width, height = area.get_allocated_width(), area.get_allocated_height()
+        scale, x, y = ov.viewport(width, height)
+        now = monotonic()
+        cr.set_source_rgb(*self.colors["surface"])
+        cr.paint()
+        picture(cr, self.wall, Rect(0, 0, width, height), .13)
+        cr.translate(x, y)
+        cr.scale(scale, scale)
+        for i in range(4):
+            self.box(Rect(30+i%2*19, 32+i//2*19, 15, 15), 4, "accent", .48 if i == 3 else 1)
+        self.text("Workspace overview", 84, 48, 36, bold=True)
+        count = len(self.desktop.windows)
+        self.text(f"{count} window" + ("" if count == 1 else "s"), 1540, 48, 19, "muted", center=True)
+        self.box(ov.CLOSE, 20, "surface_fg", .18 if ov.CLOSE.contains(*self.pointer) else .09)
+        self.text("×", 1668, 47, 26, center=True)
+        for row, spaces in enumerate(ov.ROWS):
+            cy = 119+306*row
+            name = next((self.desktop.active[n] for n in spaces if n in self.desktop.active), None)
+            label = ("Upper display" if row == 0 else "Lower display") if len(self.desktop.active)>1 else "Workspaces"
+            self.text(label, 30, cy, 21, bold=True)
+            self.text(name or "", 205, cy, 17, "muted")
+            self.box(Rect(340, cy, 1160, 1), 0, "surface_fg", .18)
+            active = next((n for n in spaces if n in self.desktop.active), None)
+            if active:
+                self.box(Rect(1545, cy-5, 10, 10), 5, "accent")
+                self.text(f"{active} active", 1569, cy, 18, "accent", True)
+            for col, ws in enumerate(spaces):
+                cr.save()
+                t = ease((now-self.started-.024*col-.04*row)/.26)
+                cr.translate(0, 30*(1-t))
+                self.card(ws, now)
+                cr.restore()
+        self.box(Rect(28, 725, 1664, 1), 0, "surface_fg", .18)
+        self.footer(now)
+        for identity, (start, time) in self.transitions.items():
+            win = self.desktop.find(identity)
+            if win:
+                end = ov.preview(win.workspace).project(win.area)
+                self.thumbnail(win, start.blend(end, ease((now-time)/.24)))
+        if self.dragging:
+            win = self.press[1]
+            x, y = self.pointer
+            ratio = max(.5, min(2, win.area.w*16/(win.area.h*9)))
+            w, h = min(148, 110*ratio), min(110, 148/ratio)
+            self.thumbnail(win, Rect(x-w*.5, y-h-12, w, h), True)
+        self.cr = None
+
+
+def activate(app):
+    if app.get_windows():
+        app.get_windows()[0].destroy()
+    else:
+        try:
+            app.panel = Overview(app)
+        except ERRORS as error:
+            print(f"Cannot open workspace overview: {error}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    application = Gtk.Application(application_id="org.rice.WorkspaceOverview")
+    application.connect("activate", activate)
+    raise SystemExit(application.run(sys.argv))

@@ -44,8 +44,10 @@ def main() -> int:
             "-p",
             "Calculate",
             "-theme-str",
-            'entry { placeholder: "Example: 0.18 * 2400 or sqrt(81) + 5"; }',
+            '@media (enabled: DMENU) { entry { placeholder: "Try 0.18 * 2400 or sqrt(81) + 5"; } '
+            'listview { enabled: false; } }',
         ],
+        input="",
         capture_output=True,
         text=True,
     )

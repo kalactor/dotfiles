@@ -1,138 +1,38 @@
 {
-    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-    "logo": {
-        "type": "builtin",
-        "height": 15,
-        "width": 30,
-        "padding": {
-            "top": 5,
-            "left": 3
-        }
-    },
-    "modules": [
-        "break",
-        {
-            "type": "custom",
-            "format": "\u001b[90m┌──────────────────────Hardware──────────────────────┐"
-        },
-        {
-            "type": "host",
-            "key": "󰌢  PC",
-            "keyColor": "green"
-        },
-        {
-            "type": "cpu",
-            "key": "│ ├󰻠 ",
-            "keyColor": "green"
-        },
-        {
-            "type": "gpu",
-            "key": "│ ├󰍹 ",
-            "keyColor": "green"
-        },
-        {
-            "type": "memory",
-            "key": "│ ├󰑭 ",
-            "keyColor": "green"
-        },
-        {
-            "type": "disk",
-            "key": "└ └󰋊 ",
-            "keyColor": "green"
-        },
-        {
-            "type": "custom",
-            "format": "\u001b[90m└────────────────────────────────────────────────────┘"
-        },
-        "break",
-        {
-            "type": "custom",
-            "format": "\u001b[90m┌──────────────────────Software──────────────────────┐"
-        },
-        {
-            "type": "os",
-            "key": "  OS",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "kernel",
-            "key": "│ ├󰌽 ",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "bios",
-            "key": "│ ├󰖡 ",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "packages",
-            "key": "│ ├󰏗 ",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "shell",
-            "key": "└ └󰞷 ",
-            "keyColor": "yellow"
-        },
-        "break",
-        {
-            "type": "de",
-            "key": "󰧨  DE",
-            "keyColor": "blue"
-        },
-        {
-            "type": "lm",
-            "key": "│ ├󰍁 ",
-            "keyColor": "blue"
-        },
-        {
-            "type": "wm",
-            "key": "│ ├󱂬 ",
-            "keyColor": "blue"
-        },
-        {
-            "type": "wmtheme",
-            "key": "│ ├󰉦 ",
-            "keyColor": "blue"
-        },
-        {
-            "type": "terminal",
-            "key": "└ └󰆍 ",
-            "keyColor": "blue"
-        },
-        {
-            "type": "custom",
-            "format": "\u001b[90m└────────────────────────────────────────────────────┘"
-        },
-        "break",
-        {
-            "type": "custom",
-            "format": "\u001b[90m┌────────────────────Uptime / Age / DT────────────────────┐"
-        },
-        {
-            "type": "command",
-            "key": "  ›  OS Age  ",
-            "keyColor": "magenta",
-            "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days"
-        },
-        {
-            "type": "uptime",
-            "key": "  ›  Uptime  ",
-            "keyColor": "magenta"
-        },
-        {
-            "type": "datetime",
-            "key": "  ›  DateTime  ",
-            "keyColor": "magenta"
-        },
-        {
-            "type": "custom",
-            "format": "\u001b[90m└─────────────────────────────────────────────────────────┘"
-        },
-        {
-            "type": "colors",
-            "paddingLeft": 2,
-            "symbol": "circle"
-        }
-    ]
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "builtin", "source": "arch",
+    "color": { "1": "cyan", "2": "blue" },
+    "padding": { "left": 1, "right": 4, "top": 1 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "cyan", "title": "yellow" }
+  },
+  "modules": [
+    "title",
+    "separator",
+    { "type": "os",       "key": "  System  " },
+    { "type": "kernel",   "key": "󰌽  Kernel  ", "format": "{release}" },
+    { "type": "wm",       "key": "󰖲  Desktop " },
+    { "type": "de",       "key": "󰧨  Session " },
+    { "type": "lm",       "key": "󰍹  Login   " },
+    { "type": "wmtheme",  "key": "󰉦  WM theme" },
+    { "type": "terminal", "key": "  Terminal" },
+    { "type": "shell",    "key": "  Shell   " },
+    { "type": "packages", "key": "󰏗  Packages" },
+    "break",
+    { "type": "host",     "key": "󰌢  Board   ", "keyColor": "blue" },
+    { "type": "bios",     "key": "󰍛  Firmware", "keyColor": "blue", "format": "{vendor} {version}" },
+    { "type": "cpu",      "key": "  CPU     ", "keyColor": "blue", "format": "{name}" },
+    { "type": "gpu",      "key": "󰢮  GPU     ", "keyColor": "blue", "format": "{name}" },
+    { "type": "memory",   "key": "󰍛  Memory  ", "keyColor": "blue" },
+    { "type": "disk",     "key": "󰋊  Storage ", "keyColor": "blue", "folders": "/", "format": "{size-used} / {size-total}  ·  {filesystem}" },
+    "break",
+    { "type": "command", "key": "󰥔  OS age  ", "keyColor": "yellow", "text": "birth=$(stat -c %W /) && test \"$birth\" -gt 0 && echo $(( ($(date +%s) - birth) / 86400 )) days" },
+    { "type": "uptime",   "key": "  Uptime  ", "keyColor": "yellow" },
+    { "type": "datetime", "key": "󰃭  Local   ", "keyColor": "yellow" },
+    "break",
+    { "type": "colors", "symbol": "circle" }
+  ]
 }

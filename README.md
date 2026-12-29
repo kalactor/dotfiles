@@ -18,7 +18,7 @@ rice-mode status
 | `hypr/.config/hypr/` | modular Lua config (`hyprland.lua` + `monitors`, `env`, `look`, `input`, `autostart`, `binds`, `rules`, `workspaces`), `hyprlock.conf`, `hyprpaper.conf` |
 | `waybar/.config/waybar/` | seven theme profiles, three Night Riviera layouts and shared Waybar styles |
 | `swaync/.config/swaync/` | notification daemon + CSS |
-| `rofi/.config/rofi/` | launcher (imports generated `colors.rasi`) |
+| `rofi/.config/rofi/` | seven Rofi layouts, a visual picker and shared utility menus |
 | `wlogout/.config/wlogout/` | Seven theme-aware power-menu layouts (`rice-logout`, imports generated `colors.css`) |
 | `kitty/.config/kitty/` | terminal (includes generated `colors.conf`) |
 | `btop/.config/btop/` | resource monitor (generated `themes/wallust.theme`) |
@@ -26,7 +26,7 @@ rice-mode status
 | `mpv/.config/mpv/` | mpv playback config |
 | `chrome/.config/chrome-flags.conf` | Chrome Wayland/keyring flags |
 | `vim/.vimrc` | vim + vim-plug + coc.nvim (generated colorscheme) |
-| `fastfetch/.config/fastfetch/` | minimal kitty startup summary |
+| `fastfetch/.config/fastfetch/` | full terminal report and compact startup summary |
 | `dolphin/.config/dolphinrc` | minimal Dolphin (Icons view, previews on, no status bar) |
 | `telegram/.local/share/rice/` | upstream Telegram palette snapshot for theme generation |
 | `matugen/.config/matugen/` | Material You engine config + base palette template |
@@ -35,7 +35,7 @@ rice-mode status
 | `bin/.local/bin/` | `wall`, `theme-apply`, `rice-contrast`, `rice-theme-audit`, `rice-walls`, `rice-mode`, `kde-theme`, `telegram-theme`, `rice-*` helpers |
 | `gtk/.config/gtk-{3,4}.0/` | GTK settings + generated `gtk.css` |
 | `rice/.config/rice/hooks/` | optional `theme-set.d/` hooks |
-| `systemd/.config/systemd/user/` | Sunrise and sunset timer, Stay Awake and Perilune services |
+| `systemd/.config/systemd/user/` | Sunrise and sunset timer, Stay Awake, Perilune and desktop widgets |
 | `tests/` | unit fixtures plus failure-path, syntax and isolated-Stow smoke tests |
 | `system/` | **copies only** — system config, SDDM theme, package lists |
 
@@ -138,6 +138,92 @@ in those windows. Clicking the module focuses that browser and sends `Ctrl+J`
 with `wtype`, which is in `pkglists/native.txt`; without it the bar falls back
 to launching the browser's downloads URL.
 
+### Desktop widgets
+
+**Super + W** shows or hides all widgets on the primary display. Use
+**Super + Shift + W** or **Quick Settings → Appearance → Desktop widgets**
+to choose the clock, weather, music and system meters individually.
+
+Each desktop theme remembers its own selection across light and dark modes.
+The master visibility setting applies across themes and survives login and
+sleep. **Restore all four** enables the complete set for the current theme.
+Preferences live in `~/.local/state/rice/widgets.json`.
+
+- The clock and date follow the theme. Perilune keeps its lunar clock and
+  places the other widgets below it. Other themes use a compact panel placed
+  for the default wallpaper.
+- Weather shares Waybar’s `wttrbar` reading and the location from
+  `rice-mode location`. A cached reading is marked when offline and expires
+  after two hours.
+- Music follows an active MPRIS player. Click previous, play/pause or next
+  when a track is available. The ring shows progress for tracks with a duration.
+- CPU, memory and root filesystem usage refresh every three seconds.
+
+The desktop layer sits behind applications, takes no keyboard focus and
+only accepts clicks on the playback controls. Use `rice-widgets status` to
+inspect the selection, `rice-widgets off` or `rice-widgets on` to hide or
+show it, and `rice-widgets sync` to rebuild the layers.
+
+### Workspace overview
+
+Press **Super + O** to see all ten workspaces on the focused display.
+The upper row mirrors HDMI-A-1 (6–10) and the lower row mirrors DP-3 (1–5).
+Filled numbers mark the workspaces currently on screen. The outline shows
+the keyboard selection.
+
+- Click a preview to focus a window or click a workspace number to switch.
+- Drag a window or its app icon onto another card. Both displays stay on
+  their current workspaces. **Ctrl + Z** undoes the last move while open.
+- Use the arrows to select a card and **Tab** or **Shift + Tab** to cycle
+  through its windows. Press **Enter** to focus the selection.
+- **1–0** switches directly. **Shift + 1–0** moves the selected window.
+  Use **0** for workspace 10.
+- **Esc** cancels a drag or dismisses the overview.
+
+`rice-overview` uses GTK layer shell and the current theme. It reads Hyprland
+window geometry and refreshes individual previews with `grim -T` while open.
+Previews stay in memory. Windows without a capture show an app icon.
+Hidden windows and special workspaces are excluded. Pinned windows stay put.
+
+### Volume and brightness overlays
+
+Use the media keys or scroll over Waybar’s speaker to change volume.
+Right-click the speaker to mute. The microphone mute key controls the default
+input. Audio appears on the focused monitor. Brightness keys adjust DP-3 over
+DDC/CI and show the result there. The Quick Settings sliders provide their
+own feedback.
+
+The overlay slides in above the bottom edge, follows the active palette,
+rounding and animation speed, then fades out. It accepts no mouse or keyboard
+input. Repeated presses update one meter in five-point steps. A slow monitor
+can briefly show an estimated value before the hardware adjustment completes.
+
+Hyprland starts `rice-osd serve` at login. The next media key relaunches it
+if needed. Run `rice-osd volume`, `rice-osd mic` or `rice-osd brightness`
+to preview the current level without changing it.
+
+### Quick Settings
+
+Click the **gear** beside the power button on any Waybar layout or press
+**Super + comma**. The panel opens on the focused display and follows the
+current wallpaper and palette. Press the shortcut again or click outside to
+close it. Escape goes back one page or closes the panel.
+
+- Click Wi-Fi or Bluetooth to switch the radio on or off. The arrows open
+  saved networks or paired devices. For a new connection, use the network
+  or Bluetooth manager at the bottom of the list.
+- Click the speaker to mute and the volume arrow to pick the default output.
+  The Microphone tile toggles mute. Its arrow selects the input.
+- The brightness slider controls DP-3 over DDC/CI. It stays disabled when
+  that monitor is unavailable. The brightness keys use the same helper.
+- Night light, Do not disturb and Stay awake use the existing desktop controls.
+  Stay awake keeps its state when you dismiss the panel or change themes.
+- Select any power profile offered by the system. Click the moon for
+  automatic, light or dark mode, or click the title to choose a desktop theme.
+
+`rice-quick` runs only while needed. Its GTK layout reads the palette in
+`~/.config/waybar/colors.css` and the styling in `~/.config/rice/quick.css`.
+
 ### Waybar controls
 
 The centered bar keeps workspaces and media on the left, the date, clock and
@@ -145,7 +231,7 @@ weather in the middle, and system controls on the right. The icon on the far
 left follows the active theme. Click it to open the theme picker or right-click
 for that theme’s wallpapers. Click the clock to show or hide seconds.
 
-Click the **sliders** next to power for CPU and RAM meters, temporary mail,
+Click the **sliders** beside the settings gear for CPU and RAM meters, temporary mail,
 passwords, Bluetooth, updates, stay-awake mode, power profiles and the system
 tray. Right-click the sliders to open btop. Hover for memory, swap and the
 three largest processes.
@@ -169,8 +255,31 @@ switch calendar views.
 
 `system/` is deliberately not stowed; see `system/README.md`.
 
-A minimal fastfetch summary is printed once per kitty window (the `.zshrc` and
-`.bashrc` guards use `KITTY_WINDOW_ID`, so nested shells stay quiet).
+### Terminal
+
+Open Kitty with **Super + T**. Each new terminal pane prints one short
+Fastfetch summary. At 76 columns by 18 rows or larger it includes a pixel
+landscape drawn in the active desktop colors. Smaller panes and fresh
+installs use a three-line summary. Nested shells stay quiet. Run
+`fastfetch` for the full hardware and software report.
+
+Starship keeps the command line on its own row. The row above shows the
+working directory, Git branch and changes, detected project tools, elapsed
+time for commands over 1.5 seconds and a clock. A failed command turns
+the prompt arrow red.
+
+| Kitty shortcut | Action |
+|---|---|
+| `Ctrl+Shift+T` | New tab in the current directory |
+| `Ctrl+Shift+Enter` | New pane in the current directory |
+| `Ctrl+Shift+F9` | Open btop in a Resources tab |
+| `Ctrl+Shift+F10` | Open Cava in a Spectrum tab |
+
+The tab strip appears with the second tab. Kitty colors the focused split
+and the selected tab with the same accent. btop uses the two accent colors
+to separate its panels. Cava mirrors its spectrum across the center line
+and blends both accents into the peaks. Press `q` in either tool to close it.
+
 
 The interactive shell is **zsh**. `zsh-autosuggestions`,
 `zsh-syntax-highlighting`, `zsh-history-substring-search` and
@@ -210,13 +319,14 @@ reloads the apps:
 | vim | `~/.vim/colors/wallust.vim` |
 | wlogout | `~/.config/wlogout/colors.css` |
 | starship | `~/.config/starship.toml` |
+| Fastfetch startup | `~/.cache/rice/fastfetch.jsonc` |
 | zsh suggestions/highlighting | `~/.cache/rice/zsh-colors.zsh` |
 | btop | `~/.config/btop/themes/wallust.theme` |
 | cava | `~/.config/cava/themes/wallust` |
 | KDE / Dolphin | `~/.config/kdeglobals` |
 | Kvantum | `~/.config/Kvantum/WallustFlat/` |
 | Telegram Desktop | `~/.cache/rice/telegram.tdesktop-theme` |
-| SDDM | `~/.cache/rice/Colors.qml` → installed theme |
+| SDDM | `~/.cache/rice/sddm.conf` and wallpaper → installed theme’s `data/` |
 | mode marker | `~/.cache/rice/theme-mode` |
 | engine marker | `~/.cache/rice/theme-engine` |
 | static theme marker | `~/.cache/rice/theme-name` |
@@ -580,9 +690,9 @@ follow the Material elevation system instead of reusing ANSI black as a
 surface. `rice-contrast --check` prints the measured ratios and exits nonzero
 if the palette regresses.
 
-btop reloads live on `SIGUSR2`; cava reloads when its config is touched; an
-open vim reloads its colorscheme within two seconds. `theme-apply` sends all
-three signals/updates for you. GTK apps cannot reload `gtk.css` in place, so
+`theme-apply` signals btop and Cava with `SIGUSR2`. Cava updates its colors
+without reopening the audio input. An open Vim reloads its colorscheme
+within two seconds. GTK apps cannot reload `gtk.css` in place, so
 `theme-apply` restarts the common settings apps (`pavucontrol`,
 `nm-connection-editor`, `blueman-manager`, `nwg-look`) automatically; set
 `RICE_GTK_RESTART=0` to disable that. GTK theme, icon theme and colour scheme
@@ -600,15 +710,50 @@ tooltips, icons, selection and view surfaces follow the same palette.
 |---|---|
 | Hyprland, Waybar, SwayNC, kitty | live reload |
 | btop | live reload via `SIGUSR2` |
-| cava | live reload via `live-config` |
+| Cava | live color reload via `SIGUSR2` |
 | vim | live reload within 2 s (timer + focus) |
 | starship | next prompt |
+| Fastfetch startup | next Kitty pane |
 | rofi, wlogout, hyprlock, swayimg | next time they open |
 | Telegram Desktop | live reload via its theme-file watcher |
 | SDDM | next greeter start (after install) |
 | GTK apps | gsettings theme/icon switch; common settings apps restart automatically, others on next open |
 | Qt apps | next open (qt6ct + Kvantum) |
 | Chrome | not themed by hellwal; Chrome's own UI theme is separate |
+
+### Rofi launcher
+
+Press **Super+A** to search apps. Click the tabs or use **Ctrl+Tab** to
+switch between Apps, Run and Windows. Press **Super+Alt+A** to browse
+miniature previews in your current colours. Use the arrow keys or type a
+name. Enter applies the choice and opens the launcher. Escape cancels.
+
+| Layout | Design | Automatic for |
+|---|---|---|
+| `vista` | Wallpaper panorama and two columns | Provence, Lamplight, Alpenglow, Dune |
+| `orbit` | Rounded launcher on the left | Perilune, Abyssal |
+| `folio` | Numbered serif index | Marginalia, Vermeer, Night Riviera |
+| `ink` | Vertical print alongside the list | Karesansui, Sumi, Yozakura |
+| `gallery` | Five-column icon grid | Bauhaus, Gruvbox |
+| `console` | Compact monospaced rows with result counts | Blueprint, Phosphor |
+| `paddock` | Six shortcuts along the bottom | McLaren, Gulf, Red Bull |
+
+Auto follows the desktop theme, with Vista as the fallback. Choosing a layout
+pins its shape across theme switches. Colours always follow the active palette.
+The clipboard, calculator, emoji picker, shortcut reference and file prompt
+share the launcher styling. Long results use full-width rows, while the emoji
+picker keeps aliases searchable and displays just the emoji and name.
+
+```sh
+rice-rofi --list          # display the current choice
+rice-rofi --set gallery   # pin the grid without opening it
+rice-rofi --set auto      # follow the desktop theme
+rice-rofi --sync          # refresh the active layout and wallpaper crop
+```
+
+Edit layouts under `rofi/.config/rofi/styles/`. The launcher loads the active
+style from `~/.cache/rice/rofi-active.rasi`. The theme pipeline refreshes it
+and caches small wallpaper crops for Vista and Ink. Both work without an image.
 
 ### Lock screen
 
@@ -718,7 +863,12 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+F1` | live keybind cheatsheet |
 | `Super+Ctrl+C` | calculator (result copies to clipboard) |
 | `Super+Ctrl+E` | emoji picker |
-| `Super+A` | rofi launcher |
+| `Super+A` | Rofi launcher |
+| `Super+comma` | Quick Settings |
+| `Super+O` | Workspace overview |
+| `Super+W` | Show or hide desktop widgets |
+| `Super+Shift+W` | Choose widgets for the current theme |
+| `Super+Alt+A` | choose a launcher layout |
 | `Super+N` / `Super+Shift+N` / `Super+Ctrl+N` | notifications / DND / clear all |
 | `Super+Tab` / `Super+Shift+Tab` | next / previous window |
 | `Super+Ctrl+Left` / `Super+Ctrl+Right` | previous / next workspace (wraps 1–10) |
@@ -747,7 +897,7 @@ Mode state lives in `~/.cache/rice/`: `mode`, `effective-mode`, `location`,
 | `Super+Ctrl+A` | automatic light/dark mode |
 | `Super+Ctrl+T` | toggle forced light/dark |
 | `Super+M` | hyprshutdown menu |
-| `XF86Audio*` | volume via swayosd |
+| `XF86Audio*` | Volume and microphone controls with themed OSD |
 | `XF86MonBrightness*` | DP-3 brightness over DDC/CI |
 
 Waybar runs **only on `DP-3`**. Workspaces stay strictly numeric: 1–5 live
@@ -871,10 +1021,16 @@ timer tick to retry partial updates.
 
 ## SDDM
 
-The custom greeter theme is in `system/sddm/themes/rice/`. It needs `sudo` to
-install; see **`system/sddm/README.md`** for install, preview, rollback and
-wallpaper-update commands. Once installed with the documented `chown`, SDDM
-follows the wallpaper and light/dark palette automatically.
+The Qt 6 login screen follows the desktop wallpaper, palette, corner radius
+and lock screen style. Each light and dark wallpaper has its own framing.
+On narrow screens the login form takes the full width.
+
+See [SDDM setup and rollback](system/sddm/README.md) to install or upgrade.
+Preview the installed theme without ending the current session.
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rice
+```
 
 ## Recovery
 

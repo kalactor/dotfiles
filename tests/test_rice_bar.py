@@ -201,6 +201,8 @@ class RiceBarTests(unittest.TestCase):
                     self.assertNotEqual(config[key].get("interval"), 0)
                     modules.extend(config[key].get("modules", []))
                 self.assertNotIn("idle_inhibitor", visible)
+                self.assertEqual(visible.count("custom/quick"), 1, layout)
+                self.assertEqual(config["custom/quick"]["on-click"], "$HOME/.local/bin/rice-quick")
                 self.assertEqual(visible.count("custom/awake"), 1, layout)
                 awake = config["custom/awake"]
                 self.assertEqual(awake["signal"], 11)

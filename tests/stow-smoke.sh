@@ -35,12 +35,20 @@ for path in \
     .config/rice/themes/perilune/orbit.py \
     .config/rice/themes/perilune/horizon/light.jpg \
     .config/rice/themes/perilune/horizon/dark.jpg \
-    .config/rofi/perilune.rasi \
+    .config/rofi/base.rasi \
+    .config/rofi/menus.rasi \
+    .config/rofi/picker.rasi \
     .config/rofi/launch.sh \
     .config/systemd/user/rice-perilune.service \
+    .config/systemd/user/rice-widgets.service \
+    .config/rice/widget_data.py \
+    .config/rice/widget_view.py \
     .config/waybar/layouts.json \
     .config/waybar/style-island.css \
     .config/kitty \
+    .config/fastfetch/config.jsonc \
+    .config/fastfetch/terminal-startup-config.jsonc \
+    .config/wallust/templates/fastfetch-startup.jsonc \
     .config/matugen/config.toml \
     .config/matugen/templates/palette.env \
     .config/hellwal/templates/palette.env \
@@ -105,6 +113,37 @@ grep -q '"custom/memory"' "$target/.config/waybar/layouts.json"
 # Satty must float, and OCR must stay off the workspace-number row.
 grep -Fq 'com\\.gabm\\.satty' "$target/.config/hypr/rules.lua"
 grep -q 'SHIFT + X' "$target/.config/hypr/binds.lua"
+
+[ -x "$target/.local/bin/rice-osd" ]
+[ -s "$target/.config/rice/osd.py" ]
+[ -s "$target/.config/rice/osd_controls.py" ]
+grep -Fq 'rice-osd serve' "$target/.config/hypr/autostart.lua"
+for action in volume-up volume-down volume-mute mic-mute brightness-up brightness-down; do
+    grep -Fq "rice-osd $action" "$target/.config/hypr/binds.lua"
+done
+grep -Fq 'rice-osd volume-up' "$target/.config/waybar/config.jsonc"
+
+[ -x "$target/.local/bin/rice-widgets" ]
+grep -Fq 'rice-widgets toggle' "$target/.config/hypr/binds.lua"
+grep -Fq 'rice-widgets pick' "$target/.config/hypr/binds.lua"
+grep -Fq 'rice-widgets waybar-weather' "$target/.config/waybar/config.jsonc"
+
+[ -x "$target/.local/bin/rice-overview" ]
+[ -s "$target/.config/rice/overview.py" ]
+grep -Fq 'rice-overview' "$target/.config/hypr/binds.lua"
+
+# The same panel is reachable through the compositor and the bar.
+[ -x "$target/.local/bin/rice-quick" ]
+[ -s "$target/.config/rice/quick_controls.py" ]
+[ -s "$target/.config/rice/quick.css" ]
+grep -Fq 'rice-quick' "$target/.config/hypr/binds.lua"
+grep -Fq 'rice-quick' "$target/.config/waybar/config.jsonc"
+
+# Rofi carries a complete launcher and a fallback for a missing wallpaper.
+[ -x "$target/.local/bin/rice-rofi" ]
+grep -Fq 'rice-rofi --pick' "$target/.config/hypr/binds.lua"
+HOME="$target" "$target/.local/bin/rice-rofi" --sync
+grep -q '/styles/vista.rasi' "$target/.cache/rice/rofi-active.rasi"
 
 # Hyprlock resolves the profile at lock time, including on a fresh install.
 for file in almanac folio frame gallery ink instrument perilune racing; do

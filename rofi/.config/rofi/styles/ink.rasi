@@ -1,0 +1,16 @@
+/* An upright print beside the search column. */
+* { radius: 8px; inset-radius: 6px; }
+window { width: 768px; padding: 12px; }
+mainbox { orientation: horizontal; children: [textbox-print, tools]; spacing: 0; }
+textbox-print {
+    content: "";
+    expand: false;
+    width: 208px;
+    border-radius: 4px;
+}
+tools { orientation: vertical; children: [inputbar, message, listview, mode-switcher]; padding: 14px 12px 12px 24px; spacing: 14px; }
+inputbar { children: [textbox-seal, prompt, entry]; background-color: @bg; padding: 6px 2px 15px; border: 0 0 1px; }
+textbox-seal { content: "●"; text-color: @urgent;
+    font: "Inter 17"; expand: false; }
+prompt { font: "Noto Serif Bold 14"; }
+element { padding: 9px 12px; }

@@ -10,13 +10,15 @@ warn(){ warnings=$((warnings + 1)); printf '  \033[33m•\033[0m %s\n' "$1"; }
 
 echo "Commands:"
 for c in hyprctl waybar swaync swaync-client rofi wlogout hyprpaper \
-         hyprlock hypridle sddm kitty vim grim slurp satty wl-copy cliphist \
+         hyprlock hypridle sddm kitty starship fastfetch vim grim slurp satty wl-copy cliphist \
          gpu-screen-recorder swayimg jq notify-send powerprofilesctl pamixer \
-         gnome-keyring-daemon hyprsunset swayosd-server ddcutil hyprpicker \
+         gnome-keyring-daemon hyprsunset rice-osd gapplication flock ddcutil hyprpicker \
          qt6ct kvantummanager btop cava rice-gtk-reload rice-mode wall theme-apply \
+         rice-widgets rice-overview rice-quick rice-brightness rice-nightlight wpctl pactl pavucontrol \
+         nmcli nmtui-connect bluetoothctl blueman-manager \
          rice-resume rice-keybinds rice-calculator rice-emoji rice-screenshot \
          tesseract qalc rice-contrast kde-theme dolphin-view-defaults telegram-theme \
-         theme-set rice-theme rice-logout tempmail-waybar passgen-waybar curl python3 rice-memory rice-bar playerctl wttrbar checkupdates; do
+         theme-set rice-theme rice-rofi rice-logout tempmail-waybar passgen-waybar curl python3 rice-memory rice-bar playerctl wttrbar checkupdates; do
     command -v "$c" >/dev/null 2>&1 && ok "$c" || bad "$c missing"
 done
 command -v hellwal >/dev/null 2>&1 && ok "hellwal (default engine)" \
@@ -80,6 +82,20 @@ else
     ok "no waybar on HDMI-A-1"
 fi
 
+[ -s "$HOME/.config/rice/overview.py" ] && ok "Workspace overview" || bad "Workspace overview missing overview.py"
+
+for f in widget_data.py widget_view.py; do
+    [ -s "$HOME/.config/rice/$f" ] && ok "Desktop widgets: $f" || bad "Desktop widgets missing $f"
+done
+
+for f in osd.py osd_controls.py; do
+    [ -s "$HOME/.config/rice/$f" ] && ok "Media OSD: $f" || bad "Media OSD missing $f"
+done
+
+for f in quick_controls.py quick.css; do
+    [ -s "$HOME/.config/rice/$f" ] && ok "Quick Settings: $f" || bad "Quick Settings missing $f"
+done
+
 echo "Theme engine:"
 engine=$(cat "$HOME/.cache/rice/theme-engine" 2>/dev/null || printf 'hellwal')
 case "$engine" in
@@ -118,9 +134,10 @@ for f in "$HOME/.config/waybar/colors.css" \
          "$HOME/.config/gtk-4.0/gtk.css" \
          "$HOME/.vim/colors/wallust.vim" \
          "$HOME/.config/starship.toml" \
+         "$HOME/.cache/rice/fastfetch.jsonc" \
          "$HOME/.config/btop/themes/wallust.theme" \
          "$HOME/.config/cava/themes/wallust" \
-         "$HOME/.cache/rice/Colors.qml" \
+         "$HOME/.cache/rice/sddm.conf" \
          "$HOME/.config/wlogout/colors.css" \
          "$HOME/.cache/rice/colors.env" \
          "$HOME/.cache/rice/telegram.tdesktop-theme" \
@@ -131,6 +148,20 @@ for f in "$HOME/.config/waybar/colors.css" \
          "$HOME/.config/Kvantum/WallustFlat/WallustFlat.svg"; do
     [ -s "$f" ] && ok "${f#$HOME/}" || bad "${f#$HOME/} missing"
 done
+
+sddm_theme=/usr/share/sddm/themes/rice
+if [ -d "$sddm_theme" ]; then
+    if [ ! -f "$sddm_theme/data/theme.conf" ]; then
+        warn "SDDM theme needs an upgrade (see system/sddm/README.md)"
+    elif [ ! -w "$sddm_theme/data" ]; then
+        warn "SDDM theme is static (data directory is read-only)"
+    elif ! cmp -s "$HOME/.cache/rice/sddm.conf" "$sddm_theme/data/theme.conf" ||
+         ! cmp -s "$HOME/.cache/rice/wallpaper" "$sddm_theme/data/wallpaper"; then
+        warn "SDDM palette or wallpaper is out of sync"
+    else
+        ok "SDDM palette and wallpaper match the desktop"
+    fi
+fi
 
 lock_dir="$HOME/.config/hypr"
 lock_style=$(awk '$1 == "$lockStyle" {print $3}' "$lock_dir/hyprlock-colors.conf" 2>/dev/null)
@@ -166,9 +197,14 @@ done
 [ -L "$HOME/.config/systemd/user/rice-sun.service" ] && ok "~/.config/systemd/user/rice-sun.service" || bad "rice-sun.service is not a symlink"
 [ -L "$HOME/.config/systemd/user/rice-sun.timer" ] && ok "~/.config/systemd/user/rice-sun.timer" || bad "rice-sun.timer is not a symlink"
 [ -L "$HOME/.local/bin/rice-resume" ] && ok "~/.local/bin/rice-resume" || bad "~/.local/bin/rice-resume is not a symlink"
-for helper in rice-keybinds rice-calculator rice-emoji rice-screenshot rice-logout tempmail-waybar passgen-waybar rice-memory; do
+for helper in rice-keybinds rice-calculator rice-emoji rice-screenshot rice-rofi rice-logout tempmail-waybar passgen-waybar rice-memory; do
     [ -L "$HOME/.local/bin/$helper" ] && ok "~/.local/bin/$helper" || bad "~/.local/bin/$helper is not a symlink"
 done
+if result=$(rice-rofi --check); then
+    ok "$result"
+else
+    bad "Rofi layout missing or stale (run rice-rofi --sync)"
+fi
 if result=$(rice-logout --check); then
     ok "$result"
 else

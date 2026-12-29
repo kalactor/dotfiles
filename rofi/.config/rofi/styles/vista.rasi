@@ -1,0 +1,12 @@
+/* A wide slice of the current landscape above two columns of apps. */
+window { width: 760px; }
+mainbox { children: [textbox-view, inputbar, message, listview, mode-switcher]; }
+textbox-view {
+    content: "";
+    expand: false;
+    padding: 57px 0;
+    border-radius: 14px;
+}
+listview { columns: 2; lines: 4; flow: horizontal; fixed-columns: true; spacing: 6px; }
+element { padding: 11px 14px; }
+element-icon { size: 32px; }
