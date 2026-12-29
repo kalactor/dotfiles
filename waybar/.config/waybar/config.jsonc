@@ -8,8 +8,8 @@
   "gtk-layer-shell": true,
   "margin-top": 0,
   "margin-bottom": 0,
-  // One centered bar. Let Waybar grow for the drawer and longer media titles.
-  "width": 852,
+  // Keep the minimum below the idle content width so extra space never splits the controls.
+  "width": 600,
   "fixed-center": true,
   "modules-left": [
     "custom/theme", "hyprland/workspaces", "custom/mpris",
@@ -217,7 +217,7 @@
 
   "custom/notification": {
     "tooltip": true,
-    "format": "{icon}  {text}",
+    "format": "{icon}{text}",
     "hide-empty-text": false,
     "format-icons": {
       "notification": "󱅫",
@@ -258,14 +258,14 @@
     "tooltip": true,
     "format-icons": {
       "performance": "",
-      "balanced": " ",
+      "balanced": "",
       "power-saver": ""
     }
   },
 
   "cpu": {
     "interval": 5,
-    "format": "   {usage}%",
+    "format": "\u2002{usage}%",
     "on-click": "kitty -e btop",
     "states": {
       "warning": 50,
@@ -274,7 +274,7 @@
   },
 
   "memory": {
-    "format": "󰍛   {percentage}%",
+    "format": "󰍛\u2002{percentage}%",
     "interval": 3,
     "states": { "warning": 70, "critical": 90 },
     "on-click": "kitty -e btop"
@@ -292,7 +292,7 @@
     "exec": "$HOME/.local/bin/rice-memory --watch",
     "return-type": "json",
     "restart-interval": 5,
-    "format": "󰍛   {percentage}%",
+    "format": "󰍛\u2002{percentage}%",
     "on-click": "kitty -e btop",
     "exec-on-event": false
   },
@@ -347,15 +347,15 @@
   },
 
   "bluetooth": {
-    "format": "   {num_connections}",
-    "format-disabled": "󰂲 {status}",
-    "format-connected": "󰂱 {num_connections}",
+    "format": "\u2002{num_connections}",
+    "format-disabled": "󰂲\u2002{status}",
+    "format-connected": "󰂱\u2002{num_connections}",
     "tooltip-format": "Devices connected: {num_connections}",
     "on-click": "blueman-manager"
   },
 
   "pulseaudio": {
-    "format": "{icon}   {volume}%",
+    "format": "{icon}\u2002{volume}%",
     "on-click": "pavucontrol",
     "on-click-right": "$HOME/.local/bin/rice-osd volume-mute",
     "on-scroll-up": "$HOME/.local/bin/rice-osd volume-up",
@@ -402,13 +402,16 @@
   },
 
   "custom/updates": {
-    "format": "{} 󰏖",
+    "format": "{}\u2002󰏖",
     "tooltip": true,
     "interval": 3600,
+    "signal": 12,
+    "exec-on-event": false,
     "return-type": "json",
     "hide-empty-text": true,
     "exec": "$HOME/.config/waybar/updates.sh",
-    "on-click": "kitty -e sudo pacman -Syu"
+    "on-click": "$HOME/.config/waybar/updates.sh upgrade",
+    "on-click-right": "$HOME/.config/waybar/updates.sh refresh"
   },
 
   "group/tray-expander": {

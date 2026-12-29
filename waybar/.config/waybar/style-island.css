@@ -173,7 +173,6 @@ window#waybar {
     padding: 0 6px;
     border-right: 1px solid alpha(@bar_fg, 0.13);
     color: @bar_fg;
-    font-family: "JetBrainsMono Nerd Font";
     font-size: 11px;
 }
 

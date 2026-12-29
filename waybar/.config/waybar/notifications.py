@@ -23,6 +23,9 @@ def status(count, dnd, inhibited):
 
 
 def emit(data):
+    # Only reserve space after the bell when there is a count or status.
+    if data["text"]:
+        data = {**data, "text": "\u2002" + data["text"]}
     print(json.dumps(data), flush=True)
 
 

@@ -174,6 +174,12 @@ switch calendar views.
 
 See [Waybar styles and layouts](customization.md#waybar-styles-and-layouts) for profile selection. The optional Seed4 module needs the external personal scripts `seed4` and `seed4-toggle`.
 
+### Package updates
+
+The package icon shows pending Arch repository upgrades. Hover to see up to ten packages and their version changes. Left-click to run `sudo pacman -Syu` in Kitty. While the terminal is open, the count changes to an ellipsis and additional clicks are ignored. Closing the terminal triggers a fresh check, including after a cancellation.
+
+Waybar hides the icon when no upgrades remain. If the check fails, it shows **!**. Right-click to retry or recheck the count between hourly checks.
+
 ### Temporary mail and passwords
 
 - The [temporary mail module](../bin/.local/bin/tempmail-waybar) polls temp-mail.org every 30 seconds. Left-click to copy the address, middle-click to create a new one and right-click to open the inbox. A red icon signals an error. The address and API token live in `~/.local/state/tempmail-waybar`. Remove `custom/tempmail` from `group/tools` and `group/island-status` to disable it.

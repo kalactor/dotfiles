@@ -27,7 +27,7 @@ def frame(status: str, title: str, offset: int = 0) -> dict:
         else:
             visible = title[:SCROLL_TEXT_LENGTH - 1] + "…"
     return {
-        "text": f"{GLYPHS.get(status, EMPTY_GLYPH)}  {html.escape(visible)}",
+        "text": f"{GLYPHS.get(status, EMPTY_GLYPH)}\u2002{html.escape(visible)}",
         "tooltip": f"{status.title()}: {html.escape(title)}",
         "class": status,
     }

@@ -195,7 +195,7 @@ def tools_summary(data: dict, cpu: int) -> dict:
         data["class"] = "critical"
     elif alerts:
         data["class"] = "warning"
-    data["text"] = "  ".join(["", *alerts])
+    data["text"] = "\u2002".join(["", *alerts])
     data["tooltip"] = (
         "Click for tools and tray · Right-click for btop\n\n"
         f"CPU       {cpu}%\n{data['tooltip']}"

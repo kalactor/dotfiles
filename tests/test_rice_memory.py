@@ -94,12 +94,16 @@ class MemoryModuleTests(unittest.TestCase):
 
     def test_drawer_exposes_highest_alert_even_when_closed(self):
         normal = self.memory.tools_summary(self.memory.render(sample(), tops=[]), 24)
-        self.assertNotIn("%", normal["text"])
+        self.assertEqual(normal["text"], "")
         self.assertIn("24%", normal["tooltip"])
         alert = self.memory.tools_summary(self.memory.render(sample(available=4), tops=[]), 83)
         self.assertEqual(alert["class"], "critical")
-        self.assertIn("RAM 75%", alert["text"])
-        self.assertIn("CPU 83%", alert["text"])
+        self.assertEqual(alert["text"], "\u2002CPU 83%\u2002RAM 75%")
+
+    def test_single_alert_keeps_space_after_the_tools_icon(self):
+        for cpu, ram, label in [(50, 30, "CPU 50%"), (12, 100, "RAM 100%")]:
+            result = self.memory.tools_summary({"percentage": ram, "tooltip": ""}, cpu)
+            self.assertEqual(result["text"], "\u2002" + label)
 
     def test_unreadable_meminfo_degrades_gracefully(self):
         output = self.memory.render({}, tops=[])

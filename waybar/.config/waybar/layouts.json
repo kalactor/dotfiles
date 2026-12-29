@@ -54,9 +54,7 @@
       ],
       "modules-center": ["custom/board-clock"],
       "module-overrides": {
-        "network": { "format-wifi": "{icon} {essid}", "max-length": 16 },
-        "pulseaudio": { "format": "{icon}  {volume}%" },
-        "cpu": { "format": "  {usage}%" }
+        "network": { "format-wifi": "{icon} {essid}", "max-length": 16 }
       },
       "modules-right": [
         "custom/weather",
@@ -122,7 +120,7 @@
           "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>MODE </span>{}"
         },
         "custom/notification": {
-          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NOTIF</span> {icon} {text}"
+          "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>NOTIF</span> {icon}{text}"
         },
         "custom/tempmail": {
           "format": "<span font_family='JetBrainsMono Nerd Font' alpha='85%'>MAIL </span>{}"
@@ -157,8 +155,7 @@
       "modules-left": ["hyprland/workspaces"],
       "modules-center": ["clock"],
       "module-overrides": {
-        "clock": { "format": "{0:%H:%M:%S}", "format-alt": "{0:%H:%M}" },
-        "pulseaudio": { "format": "{icon}  {volume}%" }
+        "clock": { "format": "{0:%H:%M:%S}", "format-alt": "{0:%H:%M}" }
       },
       "modules-right": [
         "custom/mode",

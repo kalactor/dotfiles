@@ -16,9 +16,9 @@
     border: 1px solid alpha(@bar_fg, 0.18);
     box-shadow: 0 1px 3px alpha(black, 0.20);
 }
-#waybar .modules-center { margin: 0 16px; }
+#waybar .modules-center { margin: 0 6px 0 12px; }
 #waybar label.module, #tray {
-    font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+    font-family: "Inter", "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", sans-serif;
     font-weight: 600;
     font-size: 13px;
     font-feature-settings: "tnum";
@@ -31,7 +31,6 @@
 #waybar label.module:hover { background-color: @over; }
 #waybar #custom-theme {
     color: @bar_accent;
-    font-family: "JetBrainsMono Nerd Font";
     font-size: 17px;
     padding: 0 8px;
     min-width: 22px;
@@ -65,7 +64,7 @@
 }
 #waybar #workspaces button.urgent { background: @bar_danger; color: @bar_bg; }
 
-#waybar #custom-mpris { font-family: "JetBrainsMono Nerd Font"; font-size: 12px; font-weight: 500; }
+#waybar #custom-mpris { font-size: 12px; font-weight: 500; }
 #waybar #custom-mpris.empty { font-size: 15px; color: @subtle; }
 #waybar #custom-recorder.recording { font-size: 12px; font-weight: 800; }
 #waybar #clock {
@@ -79,16 +78,19 @@
     color: @subtle;
     font-weight: 500;
     font-size: 12px;
-    min-width: 72px;
     padding: 0 3px;
 }
-#waybar #custom-weather { font-family: "JetBrainsMono Nerd Font"; color: @bar_fg; font-size: 12px; }
+#waybar #custom-theme, #waybar #custom-mpris, #waybar #custom-weather {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+}
+#waybar #custom-weather {
+    color: @bar_fg;
+    padding-left: 7px;
+}
 #waybar #custom-mode, #waybar #network, #waybar #custom-power,
 #waybar #custom-memory.tools { font-size: 15px; }
 #waybar #custom-mode, #waybar #custom-memory.tools.normal,
 #waybar #custom-seed4.disconnected, #waybar #custom-power { color: @subtle; }
-#waybar #custom-notification { font-size: 13px; min-width: 29px; }
-#waybar #pulseaudio { min-width: 48px; }
 #waybar #custom-power:hover { color: @bar_bg; background: @bar_danger; }
 #waybar #tools {
     margin-left: 4px;

@@ -77,7 +77,8 @@ def capture(slug, mode, image, conf, colors, target):
             if isinstance(w, Gtk.Container):
                 w.foreach(sync_phase)
         sync_phase(bar)
-    width = {"board": WIDTH, "perilune": 1180}.get(profile, 852)
+    bar.show_all()
+    width = {"board": WIDTH, "perilune": 1180}.get(profile, bar.get_preferred_width().natural_width)
     bar.set_size_request(width, -1)
     win = Gtk.OffscreenWindow()
     fixed = Gtk.Fixed()

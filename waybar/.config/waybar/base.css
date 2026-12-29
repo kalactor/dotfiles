@@ -17,6 +17,10 @@
     box-shadow: none;
     text-shadow: none;
 }
+/* Propo reserves the painted width of each icon, including wide glyphs. */
+#waybar label.module {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+}
 window#waybar { color: @bar_fg; background: transparent; }
 #pulseaudio, #network, #bluetooth, #cpu, #memory, #custom-memory, #custom-mpris,
 #power-profiles-daemon, #custom-recorder, #custom-seed4 { color: @bar_fg; }
@@ -45,7 +49,7 @@ button:hover { background: @hover; }
 #custom-notification.inhibited-notification, #custom-downloads.paused,
 #cpu.warning, #memory.warning, #custom-memory.warning { color: @bar_warning; }
 #custom-seed4.connected, #power-profiles-daemon.power-saver { color: @bar_success; }
-#custom-seed4.connecting, #custom-downloads { color: @bar_info; }
+#custom-seed4.connecting, #custom-downloads, #custom-updates.updating { color: @bar_info; }
 #custom-notification, #custom-password, #custom-tempmail, #custom-seed4.disconnected,
 #custom-expand-icon, #custom-mpris.empty, #clock.date, #custom-awake.deactivated {
     color: @quiet;

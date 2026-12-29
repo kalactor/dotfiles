@@ -1,7 +1,7 @@
 @import "style.css";
 #waybar > box { border-radius: 4px; border-left: 3px solid @bar_accent; }
 #waybar label.module, #waybar #workspaces button { border-radius: 2px; }
-#waybar #workspaces button label, #waybar #clock, #waybar #custom-weather {
+#waybar #workspaces button label, #waybar #clock {
     font-family: "JetBrainsMono Nerd Font";
 }
 #waybar #clock:not(.date) { color: @bar_accent; letter-spacing: 1px; }

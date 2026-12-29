@@ -23,9 +23,16 @@ class NotificationTests(unittest.TestCase):
             module["on_signal"](proxy, None, "SubscribeV2", params)
         initial, update = [json.loads(c.args[0]) for c in output.call_args_list]
         self.assertEqual(initial, update)
-        self.assertEqual(update["text"], "DND 2")
+        self.assertEqual(update["text"], "\u2002DND 2")
         self.assertEqual(module["status"](0, False, True)["text"], "Paused")
         self.assertEqual(module["status"](0, False, False)["text"], "")
+
+    def test_bell_only_reserves_a_gap_for_visible_text(self):
+        module = runpy.run_path(str(ROOT / "waybar/.config/waybar/notifications.py"))
+        for count, expected in [(0, ""), (1, "\u20021"), (100, "\u2002100")]:
+            with patch("builtins.print") as output:
+                module["emit"](module["status"](count, False, False))
+            self.assertEqual(json.loads(output.call_args.args[0])["text"], expected)
 
     def test_screenshot_actions_target_the_saved_file(self):
         with tempfile.TemporaryDirectory() as tmp:
