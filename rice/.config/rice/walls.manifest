@@ -51,10 +51,10 @@ atmosphere/dark/13-rain-twilight.webp	2560x1440	bundled	Cape Meridian · rain ·
 atmosphere/dark/14-storm-twilight.webp	2560x1440	bundled	Cape Meridian · storm · twilight
 atmosphere/dark/15-snow-twilight.webp	2560x1440	bundled	Cape Meridian · snow · twilight
 atmosphere/dark/16-showers-twilight.webp	2560x1440	bundled	Cape Meridian · showers · twilight
-bauhaus/light/01-bauhaus-dessau-facade.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Dessau_Bauhaus-Geb%C3%A4ude_asv2024-06_img1.jpg
-bauhaus/light/02-bauhaus-kandinsky-composition-8.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Kandinsky_-_Composition_8,_July_1923.jpg
-bauhaus/dark/01-bauhaus-dessau-illuminated.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Erleuchtete_Fassadenseite_des_Bauhausgeb%C3%A4udes_in_Dessau,_2019.jpg
-bauhaus/dark/02-bauhaus-kandinsky-shapes-in-tension.jpg	3264x1836	-	https://commons.wikimedia.org/wiki/File:Kandinsky,_Wassily_-_Shapes_in_Tension,_1936,_GAC.jpg
+bauhaus/light/01-counterweight.webp	2560x1440	bundled	Bauhaus, Counterweight. AI-generated artwork.
+bauhaus/light/02-sun-stair.webp	2560x1440	bundled	Bauhaus, Sun Stair. AI-generated artwork.
+bauhaus/dark/01-eclipse.webp	2560x1440	bundled	Bauhaus, Eclipse. AI-generated artwork.
+bauhaus/dark/02-after-hours.webp	2560x1440	bundled	Bauhaus, After Hours. AI-generated artwork.
 blueprint/light/01-blueprint-stairs.jpg	3840x2160	-	https://unsplash.com/photos/architectural-drawings-of-curved-stairs-and-structures-1i1ncG9x1CE
 blueprint/light/02-blueprint-desk.jpg	3840x2160	-	https://unsplash.com/photos/architectural-blueprints-with-drafting-tools-Yn8D5B8C-eY
 blueprint/dark/01-blueprint-wireframe.jpg	3840x2160	-	https://unsplash.com/photos/website-wireframe-sketches-on-blue-_dJCBtdUu74
@@ -67,14 +67,14 @@ gruvbox/light/01-gruvbox-autumn-mist.jpg	3840x2160	wallhaven:l3g26l:0.5:0.5	http
 gruvbox/light/02-gruvbox-retro-pilot.jpg	2965x1668	wallhaven:lm73rl:0.5:0.5	https://wallhaven.cc/w/lm73rl
 gruvbox/dark/01-gruvbox-campfire-embers.jpg	3840x2160	wallhaven:5djkx1:0.5:0.5	https://wallhaven.cc/w/5djkx1
 gruvbox/dark/02-gruvbox-solar-system.jpg	3840x2160	wallhaven:pokg2e:0.5:0.5	https://wallhaven.cc/w/pokg2e
-gulf/light/01-gulf-917-livery-study.jpg	2560x1440	-	https://wallhaven.cc/w/j3e855
-gulf/light/02-gulf-gt40-daylight.jpg	2560x1440	wallhaven:ne1mo8:0.5:0.5	https://wallhaven.cc/w/ne1mo8
-gulf/dark/01-gulf-917-dusk-practice.jpg	3840x2160	-	https://wallhaven.cc/w/p8lvk3
-gulf/dark/02-gulf-night-run.jpg	3840x2160	wallhaven:lyd3op:0.5:0.5	https://wallhaven.cc/w/lyd3op
-karesansui/light/01-karesansui-raked.jpg	3840x2160	-	https://unsplash.com/photos/rocks-in-raked-gravel-zen-garden-Y2XA-1cDEF4
-karesansui/light/02-karesansui-moss.jpg	2560x1440	bundled	Mossy stones and a maple leaf on pale raked gravel.
-karesansui/dark/01-karesansui-lantern.jpg	3840x2160	-	https://unsplash.com/photos/a-japanese-style-lantern-glows-in-the-dark-garden-xqiRCHc2rqQ
-karesansui/dark/02-karesansui-shrine.jpg	3840x2160	-	https://unsplash.com/photos/japanese-shrine-entrance-with-glowing-lanterns-L1QC3g8BbsY
+gulf/light/01-coastal-sprint.webp	2560x1440	bundled	Gulf 917, Coastal Sprint. AI-generated artwork.
+gulf/light/02-parabolica.webp	2560x1440	bundled	Gulf 917, Parabolica. AI-generated artwork.
+gulf/dark/01-midnight-pit.webp	2560x1440	bundled	Gulf 917, Midnight Pit. AI-generated artwork.
+gulf/dark/02-long-exposure.webp	2560x1440	bundled	Gulf 917, Long Exposure. AI-generated artwork.
+karesansui/light/01-islands-of-moss.webp	2560x1440	bundled	Karesansui, Islands Of Moss. AI-generated artwork.
+karesansui/light/02-gravel-tide.webp	2560x1440	bundled	Karesansui, Gravel Tide. AI-generated artwork.
+karesansui/dark/01-the-moon-gate.webp	2560x1440	bundled	Karesansui, The Moon Gate. AI-generated artwork.
+karesansui/dark/02-rain-on-stone.webp	2560x1440	bundled	Karesansui, Rain On Stone. AI-generated artwork.
 lamplight/light/01-lamplight-morning.jpg	2560x1440	bundled	Original artwork for Lamplight
 lamplight/dark/01-lamplight-moonrise.jpg	2560x1440	bundled	Original artwork for Lamplight
 perilune/light/01-selenography.jpg	3840x2160	bundled	Perilune, near-side relief. NASA SVS CGI Moon Kit.
@@ -103,16 +103,16 @@ redbull/light/01-redbull-rb19-spa.jpg	2674x1504	wallhaven:zyk2ry:0.5:0.5	https:/
 redbull/light/02-redbull-rb22-airfield.jpg	3840x2160	-	-
 redbull/dark/01-redbull-night-lap.jpg	3840x2160	wallhaven:zyemxg:0.5:0.5	https://wallhaven.cc/w/zyemxg
 redbull/dark/02-redbull-rb22-logo.jpg	3840x2160	-	-
-sumi/light/01-sumi-fuji-woodblock.jpg	3840x2160	-	https://wallhaven.cc/w/vm3r73
-sumi/light/02-sumi-ink-samurai.jpg	3200x1800	-	https://wallhaven.cc/w/zxle9g
-sumi/dark/01-sumi-fuji-blue-hour.jpg	3840x2160	-	https://wallhaven.cc/w/xl2mov
-sumi/dark/02-sumi-onsen-night.jpg	3840x2160	-	https://wallhaven.cc/w/5ge7e5
-vermeer/light/01-vermeer-view-of-delft.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_View_of_Delft_-_92_-_Mauritshuis.jpg
-vermeer/light/02-vermeer-milkmaid.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg
-vermeer/dark/01-vermeer-astronomer.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg
-vermeer/dark/02-vermeer-woman-balance.jpg	3840x2160	-	https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Woman_Holding_a_Balance_-_Google_Art_Project.jpg
-yozakura/light/01-yozakura-fuji-blossoms.jpg	3840x2160	wallhaven:7351ze:0.5:0.5	https://wallhaven.cc/w/7351ze
-yozakura/light/02-yozakura-sakura-road.jpg	3840x2160	wallhaven:l3d1mp:0.5:0.5	https://wallhaven.cc/w/l3d1mp
-yozakura/light/03-yozakura-pink-blossoms.jpg	3840x2160	-	personal-collection:delicate-floral-pink-minimalist-desktop-wallpaper-4k.jpg
-yozakura/dark/01-yozakura-night-blossoms.jpg	3840x2160	wallhaven:7pqvdy:0.5:0.5	https://wallhaven.cc/w/7pqvdy
-yozakura/dark/02-yozakura-sky-lanterns.jpg	3840x2160	wallhaven:9d6q7d:0.5:0.5	https://wallhaven.cc/w/9d6q7d
+sumi/light/01-crane-crossing.webp	2560x1440	bundled	Sumi, Crane Crossing. AI-generated artwork.
+sumi/light/02-pines-in-mist.webp	2560x1440	bundled	Sumi, Pines In Mist. AI-generated artwork.
+sumi/dark/01-vermilion-moon.webp	2560x1440	bundled	Sumi, Vermilion Moon. AI-generated artwork.
+sumi/dark/02-winter-river.webp	2560x1440	bundled	Sumi, Winter River. AI-generated artwork.
+vermeer/light/01-delft-window.webp	2560x1440	bundled	Vermeer, Delft Window. AI-generated artwork.
+vermeer/light/02-the-harbour.webp	2560x1440	bundled	Vermeer, The Harbour. AI-generated artwork.
+vermeer/dark/01-celestial-globe.webp	2560x1440	bundled	Vermeer, Celestial Globe. AI-generated artwork.
+vermeer/dark/02-blue-hour.webp	2560x1440	bundled	Vermeer, Blue Hour. AI-generated artwork.
+yozakura/light/01-spring-tram.webp	2560x1440	bundled	Yozakura, Spring Tram. AI-generated artwork.
+yozakura/light/02-petal-tide.webp	2560x1440	bundled	Yozakura, Petal Tide. AI-generated artwork.
+yozakura/light/03-blossom-hill.webp	2560x1440	bundled	Yozakura, Blossom Hill. AI-generated artwork.
+yozakura/dark/01-lantern-canal.webp	2560x1440	bundled	Yozakura, Lantern Canal. AI-generated artwork.
+yozakura/dark/02-starfall.webp	2560x1440	bundled	Yozakura, Starfall. AI-generated artwork.

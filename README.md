@@ -21,8 +21,8 @@ A personal **Arch Linux + Hyprland** desktop with 20 themes, each drawn for dayl
 | [Lamplight](docs/themes.md#lamplight) · alpine mornings | [McLaren F1](docs/themes.md#mclaren-f1) · papaya and carbon |
 |:---:|:---:|
 | [![Lamplight in daylight with mountains and a lakeside cabin](assets/themes/lamplight-light.webp)](assets/themes/lamplight-light.webp) | [![McLaren F1 at night under a beam of orange light](assets/themes/mclaren-dark.webp)](assets/themes/mclaren-dark.webp) |
-| **[Sumi](docs/themes.md#sumi)** · woodblock landscapes | **[Blueprint](docs/themes.md#blueprint)** · drafting paper and wireframes |
-| [![Sumi in daylight with a Japanese woodblock print](assets/themes/sumi-light.webp)](assets/themes/sumi-light.webp) | [![Blueprint at night with technical drawings](assets/themes/blueprint-dark.webp)](assets/themes/blueprint-dark.webp) |
+| **[Sumi](docs/themes.md#sumi)** · ink and vermilion | **[Blueprint](docs/themes.md#blueprint)** · drafting paper and wireframes |
+| [![Sumi in daylight with cranes and an ink wash of Mount Fuji](assets/themes/sumi-light.webp)](assets/themes/sumi-light.webp) | [![Blueprint at night with technical drawings](assets/themes/blueprint-dark.webp)](assets/themes/blueprint-dark.webp) |
 
 **[Browse all 40 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
 
@@ -68,7 +68,7 @@ cd ~/dotfiles
 ./tests/smoke.sh
 ```
 
-Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Atmosphere includes all 40 scenes. Perilune and Lamplight include both default wallpapers. Other themes may require [additional artwork](docs/credits.md).
+Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Nine themes include both default wallpapers for offline use, including all 40 scenes for Atmosphere. Other themes may require [additional artwork](docs/credits.md).
 
 Once installed, try these commands from Hyprland.
 

@@ -73,7 +73,8 @@ class ManifestTests(unittest.TestCase):
     def test_all_bundled_art_is_present_and_matches_the_manifest(self):
         bundled = [entry for entry in self.entries if entry["recipe"] == "bundled"]
         self.assertEqual({entry["rel"].split("/")[0] for entry in bundled},
-                         {"atmosphere", "lamplight", "phosphor", "karesansui", "perilune"})
+                         {"atmosphere", "lamplight", "phosphor", "karesansui", "perilune",
+                          "gulf", "vermeer", "bauhaus", "sumi", "yozakura"})
         for entry in bundled:
             theme, mode, name = entry["rel"].split("/")
             source = THEMES / theme / "wallpapers" / mode / name

@@ -4,11 +4,11 @@
 
 ## What ships with the repo
 
-The manifest lists **113 wallpaper files**. 47 are bundled, 25 have Wallhaven fetch recipes and 41 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
+The manifest lists **113 wallpaper files**. 71 are bundled, 19 have Wallhaven fetch recipes and 23 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
 
 | Restore method | How it works |
 |---|---|
-| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Atmosphere includes all 40 scenes. Perilune and Lamplight have both defaults. Phosphor includes two alternate charts and Karesansui includes a moss garden. |
+| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Atmosphere includes all 40 scenes. Perilune and Lamplight have both defaults. Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura include all their light and dark options. Phosphor includes two alternate charts. |
 | Fetch | `rice-walls --fetch --theme dune` restores missing files with bundled or Wallhaven recipes. Review the source and its terms first. |
 | Manual | Place your local image under `~/Pictures/walls/<slug>/<mode>/`. Use the filename listed in the manifest. A source link alone does not enable automatic fetching. |
 
@@ -16,8 +16,9 @@ Run `rice-walls --check` for a report on missing files and dimensions. The table
 
 ## Attribution
 
+- The 25 wallpapers for Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura were generated with OpenAI image generation and scaled to 2560 × 1440 for the desktop. The Vermeer scenes are new compositions inspired by Dutch painting.
 - The [Perilune relief renderer](../rice/.config/rice/themes/perilune/README.md) uses the [NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) by Ernie Wright, with LRO imagery from the LROC team at Arizona State University and LOLA elevations from NASA Goddard. The lighting, orbit and scale are illustrative.
-- Lamplight uses original theme artwork. The bundled Phosphor charts and Karesansui garden are identified in the local artwork notes. The gallery fits the images to 16∶9 and adds desktop controls. The Night Riviera night photographs were also darkened.
+- Lamplight uses original theme artwork. The bundled Phosphor charts are identified in the local artwork notes. The gallery fits the images to 16∶9 and adds desktop controls. The Night Riviera night photographs were also darkened.
 - The power menu credits [HyDE](https://github.com/prasanthrangan/hyprdots) for Attached and Grid and [HyprNova](https://github.com/zDyant/HyprNova) for Cards. The [Telegram palette](../telegram/.local/share/rice/telegram-base.tdesktop-palette) is an upstream reference.
 - The desktop and documentation were developed with AI assistance. Screenshots and recordings use the local application components and staged examples. [How to reproduce the gallery](contributing.md#regenerate-the-gallery).
 
@@ -154,10 +155,10 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-karesansui-raked.jpg` | Manual | [Unsplash](<https://unsplash.com/photos/rocks-in-raked-gravel-zen-garden-Y2XA-1cDEF4>) · "Rocks on mossy islands in a raked gravel zen garden" — Stefan Szankowski |
-| `light/02-karesansui-moss.jpg` | Bundled | [Bundled artwork](../rice/.config/rice/themes/karesansui/wallpapers/light/02-karesansui-moss.jpg) · Mossy stones and a maple leaf on pale raked gravel. |
-| `dark/01-karesansui-lantern.jpg` | Manual | [Unsplash](<https://unsplash.com/photos/a-japanese-style-lantern-glows-in-the-dark-garden-xqiRCHc2rqQ>) · "A Japanese-style lantern glowing in a dark garden" — Bhanu Singh |
-| `dark/02-karesansui-shrine.jpg` | Manual | [Unsplash](<https://unsplash.com/photos/japanese-shrine-entrance-with-glowing-lanterns-L1QC3g8BbsY>) · "Japanese shrine entrance at night with glowing lanterns" — Hamin Yoon |
+| `light/01-islands-of-moss.webp` | Bundled | [Islands Of Moss](../rice/.config/rice/themes/karesansui/wallpapers/light/01-islands-of-moss.webp) |
+| `light/02-gravel-tide.webp` | Bundled | [Gravel Tide](../rice/.config/rice/themes/karesansui/wallpapers/light/02-gravel-tide.webp) |
+| `dark/01-the-moon-gate.webp` | Bundled | [The Moon Gate](../rice/.config/rice/themes/karesansui/wallpapers/dark/01-the-moon-gate.webp) |
+| `dark/02-rain-on-stone.webp` | Bundled | [Rain On Stone](../rice/.config/rice/themes/karesansui/wallpapers/dark/02-rain-on-stone.webp) |
 
 ### Sumi
 
@@ -165,10 +166,10 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-sumi-fuji-woodblock.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/vm3r73>) · Ukiyo-e woodblock of Mount Fuji and the coast. |
-| `light/02-sumi-ink-samurai.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/zxle9g>) · Ink-wash ronin portrait on washi paper. |
-| `dark/01-sumi-fuji-blue-hour.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/xl2mov>) · Mount Fuji at blue hour, snow and a red vending machine. |
-| `dark/02-sumi-onsen-night.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/5ge7e5>) · Ryokan onsen at night under an indigo sky. |
+| `light/01-crane-crossing.webp` | Bundled | [Crane Crossing](../rice/.config/rice/themes/sumi/wallpapers/light/01-crane-crossing.webp) |
+| `light/02-pines-in-mist.webp` | Bundled | [Pines In Mist](../rice/.config/rice/themes/sumi/wallpapers/light/02-pines-in-mist.webp) |
+| `dark/01-vermilion-moon.webp` | Bundled | [Vermilion Moon](../rice/.config/rice/themes/sumi/wallpapers/dark/01-vermilion-moon.webp) |
+| `dark/02-winter-river.webp` | Bundled | [Winter River](../rice/.config/rice/themes/sumi/wallpapers/dark/02-winter-river.webp) |
 
 ### Yozakura
 
@@ -176,11 +177,11 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-yozakura-fuji-blossoms.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/7351ze>) · Cherry blossom branches framing a blue sky and Mount Fuji. |
-| `light/02-yozakura-sakura-road.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/l3d1mp>) · A sakura tree beside a country road under a summer sky. |
-| `light/03-yozakura-pink-blossoms.jpg` | Manual | Pink blossom branch from the personal collection. Original source unknown. |
-| `dark/01-yozakura-night-blossoms.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/7pqvdy>) · A cherry tree in bloom on a starry night. |
-| `dark/02-yozakura-sky-lanterns.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/9d6q7d>) · A girl watching sky lanterns rise into a sunset. |
+| `light/01-spring-tram.webp` | Bundled | [Spring Tram](../rice/.config/rice/themes/yozakura/wallpapers/light/01-spring-tram.webp) |
+| `light/02-petal-tide.webp` | Bundled | [Petal Tide](../rice/.config/rice/themes/yozakura/wallpapers/light/02-petal-tide.webp) |
+| `light/03-blossom-hill.webp` | Bundled | [Blossom Hill](../rice/.config/rice/themes/yozakura/wallpapers/light/03-blossom-hill.webp) |
+| `dark/01-lantern-canal.webp` | Bundled | [Lantern Canal](../rice/.config/rice/themes/yozakura/wallpapers/dark/01-lantern-canal.webp) |
+| `dark/02-starfall.webp` | Bundled | [Starfall](../rice/.config/rice/themes/yozakura/wallpapers/dark/02-starfall.webp) |
 
 ### Bauhaus
 
@@ -188,10 +189,10 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-bauhaus-dessau-facade.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Dessau_Bauhaus-Geb%C3%A4ude_asv2024-06_img1.jpg>) · The Bauhaus building in Dessau, workshop wing with the vertical sign. Photograph by A.Savin — [Free Art License 1.3](https://artlibre.org/licence/lal/en/) |
-| `light/02-bauhaus-kandinsky-composition-8.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Kandinsky_-_Composition_8,_July_1923.jpg>) · Wassily Kandinsky, Composition 8 (1923). Public domain artwork. Reproduction by Xyxyzyz — CC0 |
-| `dark/01-bauhaus-dessau-illuminated.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Erleuchtete_Fassadenseite_des_Bauhausgeb%C3%A4udes_in_Dessau,_2019.jpg>) · The illuminated Bauhaus building in Dessau at dusk, 2019. Photograph by Leojng — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `dark/02-bauhaus-kandinsky-shapes-in-tension.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Kandinsky,_Wassily_-_Shapes_in_Tension,_1936,_GAC.jpg>) · Wassily Kandinsky, Shapes in Tension (1936). Public domain artwork |
+| `light/01-counterweight.webp` | Bundled | [Counterweight](../rice/.config/rice/themes/bauhaus/wallpapers/light/01-counterweight.webp) |
+| `light/02-sun-stair.webp` | Bundled | [Sun Stair](../rice/.config/rice/themes/bauhaus/wallpapers/light/02-sun-stair.webp) |
+| `dark/01-eclipse.webp` | Bundled | [Eclipse](../rice/.config/rice/themes/bauhaus/wallpapers/dark/01-eclipse.webp) |
+| `dark/02-after-hours.webp` | Bundled | [After Hours](../rice/.config/rice/themes/bauhaus/wallpapers/dark/02-after-hours.webp) |
 
 ### Vermeer
 
@@ -199,10 +200,10 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-vermeer-view-of-delft.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_View_of_Delft_-_92_-_Mauritshuis.jpg>) · Johannes Vermeer, View of Delft (c. 1660–1661), Mauritshuis. Public domain artwork |
-| `light/02-vermeer-milkmaid.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg>) · Johannes Vermeer, The Milkmaid (c. 1660), Rijksmuseum. Cropped to 16:9. Public domain artwork |
-| `dark/01-vermeer-astronomer.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg>) · Johannes Vermeer, The Astronomer (1668), Louvre. Cropped to 16:9 and brightened so the painting reads under the dark terminal. Public domain artwork |
-| `dark/02-vermeer-woman-balance.jpg` | Manual | [Commons](<https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Woman_Holding_a_Balance_-_Google_Art_Project.jpg>) · Johannes Vermeer, Woman Holding a Balance (c. 1664), National Gallery of Art. Cropped to 16:9 and brightened for the dark terminal. Public domain artwork |
+| `light/01-delft-window.webp` | Bundled | [Delft Window](../rice/.config/rice/themes/vermeer/wallpapers/light/01-delft-window.webp) |
+| `light/02-the-harbour.webp` | Bundled | [The Harbour](../rice/.config/rice/themes/vermeer/wallpapers/light/02-the-harbour.webp) |
+| `dark/01-celestial-globe.webp` | Bundled | [Celestial Globe](../rice/.config/rice/themes/vermeer/wallpapers/dark/01-celestial-globe.webp) |
+| `dark/02-blue-hour.webp` | Bundled | [Blue Hour](../rice/.config/rice/themes/vermeer/wallpapers/dark/02-blue-hour.webp) |
 
 ### Gulf 917
 
@@ -210,10 +211,10 @@ All 40 Cape Meridian scenes are original procedural illustrations. The [renderer
 
 | Image | Restore | Source and credits |
 |---|---|---|
-| `light/01-gulf-917-livery-study.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/j3e855>) · Gulf 917 livery study. |
-| `light/02-gulf-gt40-daylight.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/ne1mo8>) · Gulf-liveried Ford GT40 in daylight. |
-| `dark/01-gulf-917-dusk-practice.jpg` | Manual | [Wallhaven](<https://wallhaven.cc/w/p8lvk3>) · Gulf Porsche 917 pair in the dusk mist. |
-| `dark/02-gulf-night-run.jpg` | Fetch | [Wallhaven](<https://wallhaven.cc/w/lyd3op>) · Gran Turismo render of a Gulf-style racer on a night road. |
+| `light/01-coastal-sprint.webp` | Bundled | [Coastal Sprint](../rice/.config/rice/themes/gulf/wallpapers/light/01-coastal-sprint.webp) |
+| `light/02-parabolica.webp` | Bundled | [Parabolica](../rice/.config/rice/themes/gulf/wallpapers/light/02-parabolica.webp) |
+| `dark/01-midnight-pit.webp` | Bundled | [Midnight Pit](../rice/.config/rice/themes/gulf/wallpapers/dark/01-midnight-pit.webp) |
+| `dark/02-long-exposure.webp` | Bundled | [Long Exposure](../rice/.config/rice/themes/gulf/wallpapers/dark/02-long-exposure.webp) |
 
 ### McLaren F1
 

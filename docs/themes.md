@@ -214,7 +214,7 @@ Lavender rows and limestone tones lead into a violet evening sky. Honey highligh
 
 ### Karesansui
 
-Raked gravel, moss and olive ink give the daylight layout its texture. A single garden lantern anchors the night view. A second moss garden image ships with the theme.
+Moss islands interrupt the lines in a pale gravel garden. After dark, a round window frames the lantern and pine. The alternate pair looks closer at the raked patterns and a rain-wet stone basin.
 
 | [Light palette](../rice/.config/rice/themes/karesansui/light.env) | [Dark palette](../rice/.config/rice/themes/karesansui/dark.env) |
 |:---:|:---:|
@@ -229,7 +229,7 @@ Raked gravel, moss and olive ink give the daylight layout its texture. A single 
 
 ### Sumi
 
-A woodblock view of Fuji pairs warm washi paper with vermilion. Blue hour brings the mountain back in indigo, with the same red accent in the foreground.
+Cranes cross an ink-wash view of Fuji on pale washi. A vermilion moon lights a small sail on an indigo lake after dark. The second pair travels from a misty mountain pass to a snowbound river.
 
 | [Light palette](../rice/.config/rice/themes/sumi/light.env) | [Dark palette](../rice/.config/rice/themes/sumi/dark.env) |
 |:---:|:---:|
@@ -244,7 +244,7 @@ A woodblock view of Fuji pairs warm washi paper with vermilion. Blue hour brings
 
 ### Yozakura
 
-Cherry blossoms frame Fuji on blush paper. The evening palette switches to night indigo, plum and lantern amber, with a narrow print beside the launcher.
+A spring train crosses the river below Fuji. At night, lanterns reflect in a canal beneath the cherry trees. The other views follow koi through fallen petals, a lone tree on a hill and a shooting star over the lake.
 
 | [Light palette](../rice/.config/rice/themes/yozakura/light.env) | [Dark palette](../rice/.config/rice/themes/yozakura/dark.env) |
 |:---:|:---:|
@@ -261,7 +261,7 @@ Cherry blossoms frame Fuji on blush paper. The evening palette switches to night
 
 ### Bauhaus
 
-The Dessau façade sets the grid for the day and night layouts. Primary colors, square edges and bold numerals carry through to the Gallery launcher and joined power tiles.
+A vermilion disc balances on a black beam by day. At night an ochre crescent emerges from charcoal. The alternate pair follows the same geometry through a sunlit staircase and a glass workshop.
 
 | [Light palette](../rice/.config/rice/themes/bauhaus/light.env) | [Dark palette](../rice/.config/rice/themes/bauhaus/dark.env) |
 |:---:|:---:|
@@ -276,7 +276,7 @@ The Dessau façade sets the grid for the day and night layouts. Primary colors, 
 
 ### Vermeer
 
-A view of Delft and a lamplit study share ultramarine, ochre and warm lead white. The darker mode uses paper-colored text over deep blue.
+Morning light falls across a jug and ultramarine cloth. After dark, a brass celestial globe catches the light. The alternate scenes look out over the harbour and through a candlelit window.
 
 | [Light palette](../rice/.config/rice/themes/vermeer/light.env) | [Dark palette](../rice/.config/rice/themes/vermeer/dark.env) |
 |:---:|:---:|
@@ -293,7 +293,7 @@ A view of Delft and a lamplit study share ultramarine, ochre and warm lead white
 
 ### Gulf 917
 
-Powder blue and Gulf orange follow the Porsche 917 from a daylight livery study to dusk at the circuit. The racing clock and numbered power switches echo the car’s markings.
+The powder-blue 917 takes a coastal bend in daylight and rests under amber pit lights at midnight. Two GT40 studies pair an overhead view of the track with the streaks of a night race.
 
 | [Light palette](../rice/.config/rice/themes/gulf/light.env) | [Dark palette](../rice/.config/rice/themes/gulf/dark.env) |
 |:---:|:---:|

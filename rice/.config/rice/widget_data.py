@@ -23,9 +23,9 @@ POSITIONS = {
     "phosphor": ("tl", "tr"), "blueprint": ("tr", "bl"),
     "alpenglow": ("bl", "tl"), "abyssal": ("tr", "br"),
     "provence": ("br", "tl"), "dune": ("bl", "bl"),
-    "sumi": ("tr", "br"), "karesansui": ("bl", "tr"), "yozakura": ("tl", "tl"),
-    "bauhaus": ("bl", "bl"), "vermeer": ("tr", "tl"),
-    "gulf": ("tr", "bl"), "redbull": ("tr", "tl"), "mclaren": ("tl", "tr"),
+    "sumi": ("tl", "bl"), "karesansui": ("bl", "bl"), "yozakura": ("tl", "tl"),
+    "bauhaus": ("tl", "tl"), "vermeer": ("tl", "tr"),
+    "gulf": ("tl", "tl"), "redbull": ("tr", "tl"), "mclaren": ("tl", "tr"),
 }
 
 
