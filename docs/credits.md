@@ -4,11 +4,11 @@
 
 ## What ships with the repo
 
-The manifest lists **113 wallpaper files**. 71 are bundled, 19 have Wallhaven fetch recipes and 23 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
+The manifest lists **115 wallpaper files**. 73 are bundled, 19 have Wallhaven fetch recipes and 23 need manual installation. The gallery images are compressed desktop previews with overlays. Use the source files for your actual wallpaper.
 
 | Restore method | How it works |
 |---|---|
-| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Atmosphere includes all 40 scenes. Perilune and Lamplight have both defaults. Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura include all their light and dark options. Phosphor includes two alternate charts. |
+| Bundled | `rice-walls --install-bundled` copies missing artwork from the theme folders. Atmosphere includes all 40 scenes. Perilune, Shortwave and Lamplight have both defaults. Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura include all their light and dark options. Phosphor includes two alternate charts. |
 | Fetch | `rice-walls --fetch --theme dune` restores missing files with bundled or Wallhaven recipes. Review the source and its terms first. |
 | Manual | Place your local image under `~/Pictures/walls/<slug>/<mode>/`. Use the filename listed in the manifest. A source link alone does not enable automatic fetching. |
 
@@ -34,6 +34,17 @@ The repository has no top-level license file. The [SDDM metadata](../system/sddm
 |---|---|---|
 | `light/01-selenography.jpg` | Bundled | [Bundled artwork](../rice/.config/rice/themes/perilune/wallpapers/light/01-selenography.jpg) · Perilune, near-side relief. NASA SVS CGI Moon Kit. |
 | `dark/01-earthshine.jpg` | Bundled | [Bundled artwork](../rice/.config/rice/themes/perilune/wallpapers/dark/01-earthshine.jpg) · Perilune, earthshine. NASA SVS CGI Moon Kit. |
+
+### Shortwave
+
+[Preview](themes.md#shortwave) · `~/Pictures/walls/shortwave/`
+
+Both scenes were generated with OpenAI image generation and scaled to 2560 × 1440. The morning image uses the night scene as its reference.
+
+| Image | Restore | Source and credits |
+|---|---|---|
+| `light/01-morning-session.webp` | Bundled | [Morning Session](../rice/.config/rice/themes/shortwave/wallpapers/light/01-morning-session.webp) |
+| `dark/01-after-midnight.webp` | Bundled | [After Midnight](../rice/.config/rice/themes/shortwave/wallpapers/dark/01-after-midnight.webp) |
 
 ### Lamplight
 

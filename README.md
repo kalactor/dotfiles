@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="docs/installation.md"><strong>Install</strong></a> ·
-  <a href="docs/themes.md"><strong>20 themes</strong></a> ·
+  <a href="docs/themes.md"><strong>21 themes</strong></a> ·
   <a href="#atmosphere">Atmosphere</a> ·
   <a href="docs/features.md">Desktop tour</a> ·
   <a href="docs/shortcuts.md">Shortcuts</a> ·
@@ -10,7 +10,7 @@
   <a href="docs/troubleshooting.md">Troubleshoot</a>
 </p>
 
-A personal **Arch Linux + Hyprland** desktop with 20 themes, each drawn for daylight and after dark. Pick a theme once and let sunrise and sunset change the wallpaper, terminal, bar, menus, widgets and lock screen together.
+A personal **Arch Linux + Hyprland** desktop with 21 themes, each drawn for daylight and after dark. Pick a theme once and let sunrise and sunset change the wallpaper, terminal, bar, menus, widgets and lock screen together.
 
 [![Perilune at night with a lunar clock, a three-part Waybar and a strip of weather, music and system widgets](assets/themes/perilune-dark.webp)](docs/themes.md#perilune)
 
@@ -24,7 +24,9 @@ A personal **Arch Linux + Hyprland** desktop with 20 themes, each drawn for dayl
 | **[Sumi](docs/themes.md#sumi)** · ink and vermilion | **[Blueprint](docs/themes.md#blueprint)** · drafting paper and wireframes |
 | [![Sumi in daylight with cranes and an ink wash of Mount Fuji](assets/themes/sumi-light.webp)](assets/themes/sumi-light.webp) | [![Blueprint at night with technical drawings](assets/themes/blueprint-dark.webp)](assets/themes/blueprint-dark.webp) |
 
-**[Browse all 40 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
+**[Shortwave](docs/themes.md#shortwave)** pairs a morning listening room with a rainy night view. Its turntable spins during playback and the stereo meters respond to the sound from your speakers.
+
+**[Browse all 42 light and dark previews →](docs/themes.md)** Each entry includes the palettes, default layouts, window geometry, motion and activation command. The 1920 × 1080 previews use the desktop’s GTK renderers with sample data. [Preview method and artwork credits](docs/credits.md)
 
 ## Atmosphere
 
@@ -68,7 +70,7 @@ cd ~/dotfiles
 ./tests/smoke.sh
 ```
 
-Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Nine themes include both default wallpapers for offline use, including all 40 scenes for Atmosphere. Other themes may require [additional artwork](docs/credits.md).
+Follow the **[installation guide](docs/installation.md)** for dependencies, a dry run, backups, first login and removal. Ten themes include both default wallpapers for offline use, including all 40 scenes for Atmosphere. Other themes may require [additional artwork](docs/credits.md).
 
 Once installed, try these commands from Hyprland.
 
@@ -93,7 +95,7 @@ rice-doctor              # Check the running desktop
 | Guide | What you’ll find |
 |---|---|
 | [Desktop tour](docs/features.md) | Screenshots, controls and optional integrations |
-| [Theme gallery](docs/themes.md) | Six collections, 20 themes, 40 palettes and desktop previews |
+| [Theme gallery](docs/themes.md) | Six collections, 21 themes, 42 palettes and desktop previews |
 | [Atmosphere](docs/atmosphere.md) | Location setup, weather controls, offline behavior and artwork generation |
 | [Shortcut reference](docs/shortcuts.md) | Applications, windows, workspaces, media and capture |
 | [Customization](docs/customization.md) | Create a theme, change layouts or generate colors from a wallpaper |

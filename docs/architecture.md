@@ -121,10 +121,10 @@ tooltips, icons, selection and view surfaces follow the same palette.
 | Path | Contents |
 |---|---|
 | `hypr/.config/hypr/` | modular Lua config (`hyprland.lua` + `monitors`, `env`, `look`, `input`, `autostart`, `binds`, `rules`, `workspaces`), `hyprlock.conf`, `hyprpaper.conf` |
-| `waybar/.config/waybar/` | seven theme profiles, three Night Riviera layouts and shared Waybar styles |
+| `waybar/.config/waybar/` | eight theme profiles, three Night Riviera layouts and shared Waybar styles |
 | `swaync/.config/swaync/` | notification daemon + CSS |
-| `rofi/.config/rofi/` | seven Rofi layouts, a visual picker and shared utility menus |
-| `wlogout/.config/wlogout/` | Seven theme-aware power-menu layouts (`rice-logout`, imports generated `colors.css`) |
+| `rofi/.config/rofi/` | eight Rofi layouts, a visual picker and shared utility menus |
+| `wlogout/.config/wlogout/` | Eight theme-aware power-menu layouts (`rice-logout`, imports generated `colors.css`) |
 | `kitty/.config/kitty/` | terminal (includes generated `colors.conf`) |
 | `btop/.config/btop/` | resource monitor (generated `themes/wallust.theme`) |
 | `cava/.config/cava/` | audio visualizer (generated `themes/wallust`) |

@@ -1,0 +1,46 @@
+@import "style.css";
+
+/* Brushed fascia, glass preset strip and lit tuning pointer. */
+#waybar > box {
+    background-image: linear-gradient(to bottom, mix(@rail,@bar_fg,.09), @rail 45%, mix(@rail,black,.08));
+    border-radius: 8px;
+    border-color: alpha(@bar_accent,.48);
+    border-bottom: 3px solid mix(@rail,#6d3823,.52);
+    padding: 0 10px;
+    min-height: 39px;
+}
+#waybar label.module, #waybar #workspaces button { border-radius: 4px; }
+#waybar #workspaces {
+    margin: 4px 7px;
+    padding: 0 6px;
+    background-color: #1b1714;
+    border: 1px solid alpha(@bar_fg,.28);
+    border-radius: 4px;
+}
+#waybar #workspaces button {
+    padding: 0 3px;
+    color: #d8ba8f;
+    background-image: repeating-linear-gradient(to right, #a1835f 0px, #a1835f 1px, transparent 1px, transparent 5px);
+    background-size: 100% 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+#waybar #workspaces button label {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 12px;
+    padding-bottom: 3px;
+}
+#waybar #workspaces button.active {
+    color: #ffca72;
+    text-shadow: 0 0 5px alpha(#ffac3e,.6);
+    background-color: #49311d;
+    box-shadow: inset 0 -3px #ffac3e;
+}
+#waybar #workspaces button.urgent { background-color: #8b271b; color: #fff1d4; }
+#waybar #clock:not(.date) {
+    font-family: "JetBrainsMono Nerd Font";
+    color: @bar_accent;
+    letter-spacing: 1px;
+}
+#waybar #custom-mpris.playing { color: @bar_accent_alt; }
+#waybar #custom-power { color: @bar_accent; }

@@ -57,7 +57,7 @@ class LauncherTests(unittest.TestCase):
     def test_groups_cover_the_installed_themes_in_picker_order(self):
         groups = json.loads((self.launcher.THEMES.parent / "theme-groups.json").read_text())
         expected = [(slug, group) for group, slugs in groups.items() for slug in slugs]
-        self.assertEqual(len(expected), 20)
+        self.assertEqual(len(expected), 21)
         self.assertEqual(len(groups), 6)
         self.assertEqual([(slug, group) for _, slug, _, group in self.launcher.themes()], expected)
 

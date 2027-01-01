@@ -12,6 +12,7 @@ import tempfile
 CONF = Path.home() / ".config/rofi"
 CACHE = Path.home() / ".cache/rice"
 STYLES = {
+    "receiver": ("Receiver", ("shortwave",)),
     "vista": ("Vista", ("atmosphere", "lamplight", "provence", "alpenglow", "dune")),
     "orbit": ("Orbit", ("perilune", "abyssal")),
     "folio": ("Folio", ("marginalia", "vermeer", "night-riviera")),
@@ -120,6 +121,11 @@ def thumbnail(name, colors):
             y, height = y+h+5, height-h-5
         else:
             x, width = x+w+6, width-w-6
+    if name == "receiver":
+        rect(x, y, width, 12, "#1b1714")
+        for i in range(27):
+            rect(x+6+5*i, y+3, 1, 6 if i%5 == 0 else 3, "#ffca72", 0)
+        y, height = y+16, height-16
     if name == "orbit":
         rect(x, y, 10, 10, accent, 5)
         rect(x+16, y+3, 29, 4, fg)
@@ -129,7 +135,7 @@ def thumbnail(name, colors):
     rect(x+26, y+4, width*.36, 4, fg, opacity=.4)
     y, height = y+16, height-27
     cols, rows = {"gallery": (5, 3), "paddock": (6, 1), "vista": (2, 4),
-                  "console": (1, 9)}.get(name, (1, 6))
+                  "console": (1, 9), "receiver": (2, 5)}.get(name, (1, 6))
     cw, rh = width/cols, height/rows
     for i in range(cols*rows):
         left, top = x+(i%cols)*cw, y+(i//cols)*rh

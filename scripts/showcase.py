@@ -51,6 +51,9 @@ def capture(slug, mode, image, conf, colors, target):
     art.weather = data.Weather("󰖕", "18°", "Partly cloudy", "Feels like 17°")
     art.track = widgets.Track("Morning light" if mode == "light" else "After hours",
                               "Studio session", True, .62)
+    if art.receiver:
+        art.receiver.needles = [.72, .61]
+        art.receiver.levels(bytes([25, 70, 55, 140, 99, 91, 40, 153, 210, 120, 177, 201] * 2))
     bg = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(image), WIDTH, HEIGHT, False)
 
     def draw(_, cr):

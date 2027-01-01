@@ -17,6 +17,7 @@ ITEMS = ("clock", "weather", "music", "system")
 # One position per default wallpaper, dark then light. The lunar clock has
 # a reserved column, and its companion strip sits beneath it.
 POSITIONS = {
+    "shortwave": ("tl", "tl"),
     "atmosphere": ("tl", "tl"),
     "perilune": ("lunar", "lunar"), "night-riviera": ("bl", "tl"),
     "lamplight": ("tr", "br"), "marginalia": ("tl", "tr"), "gruvbox": ("tl", "br"),

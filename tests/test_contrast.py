@@ -186,6 +186,7 @@ class PaletteTests(unittest.TestCase):
                 "karesansui",
                 "gulf",
                 "lamplight",
+                "shortwave",
                 "mclaren",
                 "redbull",
                 "marginalia",

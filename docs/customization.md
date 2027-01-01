@@ -10,7 +10,7 @@ The strips below show each palette. **Light**, **Split** and **Dark** only
 change the preview. Enter or **Apply theme** keeps your current light/dark
 schedule. Escape closes the picker without applying anything.
 
-The picker groups the 20 themes using `~/.config/rice/theme-groups.json`.
+The picker groups the 21 themes using `~/.config/rice/theme-groups.json`.
 Search by group, theme name or description. Personal themes outside the
 group list appear under **Other**. Below the two palettes, the preview
 shows the selected theme’s gaps, corner radius, animation duration and
@@ -93,7 +93,7 @@ The [Control Center](features.md#rice-control-center) stores personal adjustment
 
 ## Waybar styles and layouts
 
-Press **Super+Alt+B** or run `rice-bar pick` to preview all seven styles in
+Press **Super+Alt+B** or run `rice-bar pick` to preview all eight styles in
 your current colors. Use ↑ and ↓ to choose, then press Enter or click
 **Apply style**. Esc cancels.
 
@@ -111,6 +111,7 @@ themes and wallpaper-derived palettes use Warm.
 |---|---|
 | Perilune | Perilune |
 | Warm | Lamplight, Gruvbox, Marginalia |
+| Receiver | Shortwave |
 | Technical | Blueprint, Phosphor |
 | Nature | Atmosphere, Alpenglow, Dune, Provence, Abyssal |
 | Ink | Karesansui, Sumi, Yozakura |

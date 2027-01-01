@@ -1,0 +1,21 @@
+/* A dial scale above two banks of station presets. */
+* { radius: 7px; inset-radius: 4px; font: "JetBrainsMono Nerd Font 11"; }
+window { width: 780px; padding: 18px; border: 1px 1px 4px; border-color: @accent; }
+mainbox { children: [textbox-band, inputbar, message, listview, mode-switcher]; spacing: 12px; }
+textbox-band {
+    expand: false;
+    content: "FM    88   ╵╵╵╵   92   ╵╵╵╵   96   ╵╵╵╵   100   ╵╵╵╵   104   ╵╵╵╵   108   MHz";
+    background-color: #1b1714;
+    text-color: #ffca72;
+    font: "JetBrainsMono Nerd Font Bold 10";
+    horizontal-align: 0.5;
+    padding: 12px 4px;
+    border-radius: 4px;
+}
+inputbar { children: [prompt, entry, num-filtered-rows]; spacing: 14px; }
+prompt, num-filtered-rows { text-color: @accent; font: "JetBrainsMono Nerd Font Bold 11"; }
+listview { columns: 2; lines: 5; fixed-columns: true; spacing: 6px; }
+element { children: [element-icon, element-text]; padding: 9px 12px; border: 0 0 2px; border-color: @well; }
+element selected { border-color: @accent-alt; }
+element-icon { size: 26px; }
+element-text { font: "Inter SemiBold 12"; }

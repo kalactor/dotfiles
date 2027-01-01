@@ -21,6 +21,12 @@ Canvas {
         }
 
         switch (profile) {
+        case "receiver":
+            for (let j = 0; j < 11; j++)
+                ctx.fillRect(2 + 4*j, 7, 1.5, j % 2 === 0 ? 11 : 6)
+            ctx.fillStyle = highlight
+            ctx.fillRect(25, 4, 3, 21)
+            break
         case "racing":
             ctx.transform(1, 0, -0.55, 1, 15, 0)
             ctx.fillRect(0, 5, 13, 22)

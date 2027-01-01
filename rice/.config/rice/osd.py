@@ -98,6 +98,10 @@ def paint(cr, theme, kind, value, level, muted=False, error=False, phase=0):
     """Draw the card at its resting position. Level is the interpolated fill."""
     colors, r = theme.colors, theme.radius
     accent = colors["danger" if muted or error else ROLES[kind]]
+    label = "Unavailable" if error else "Muted" if muted else "…" if value is None else f"{value}%"
+    if theme.receiver:
+        from receiver import overlay
+        return overlay(cr, colors, TITLES[kind], label, kind, 0 if muted or error else level, accent, text)
     fg = colors["surface_fg"]
     for i in range(1, 14):
         box(cr, 20-i, 24-i, 376+2*i, 80+2*i, r+i)
@@ -124,7 +128,6 @@ def paint(cr, theme, kind, value, level, muted=False, error=False, phase=0):
     if kind == "brightness":
         color(cr, fg, .68)
         text(cr, "DP-3", 213, 47, 12)
-    label = "Unavailable" if error else "Muted" if muted else "…" if value is None else f"{value}%"
     color(cr, accent)
     text(cr, label, 374, 46, 18, right=True)
     box(cr, 102, 68, 272, 9, min(r, 4.5))

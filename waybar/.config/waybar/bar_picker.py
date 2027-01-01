@@ -45,7 +45,7 @@ def preview(profile, icon, now):
     workspaces = Gtk.Box(name="workspaces")
     left.add(workspaces)
     for number in ("1", "2", "3"):
-        button = Gtk.Button(label=number.zfill(2) if profile == "perilune" else number, can_focus=False)
+        button = Gtk.Button(label=number.zfill(2) if profile in ("perilune", "receiver") else number, can_focus=False)
         if number == "2":
             button.get_style_context().add_class("active")
         workspaces.add(button)

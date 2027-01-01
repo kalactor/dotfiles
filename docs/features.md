@@ -246,6 +246,7 @@ name. Enter applies the choice and opens the launcher. Escape cancels.
 
 | Layout | Design | Automatic for |
 |---|---|---|
+| `receiver` | Tuner dial with two banks of presets | Shortwave |
 | `vista` | Wallpaper panorama and two columns | Atmosphere, Provence, Lamplight, Alpenglow, Dune |
 | `orbit` | Rounded launcher on the left | Perilune, Abyssal |
 | `folio` | Numbered serif index | Marginalia, Vermeer, Night Riviera |
@@ -363,7 +364,7 @@ Press `Super+Backspace` or click Waybar's power icon to toggle the menu on the
 focused monitor. Right-click the icon or press `Super+Shift+Backspace` for
 live previews. Browse with ↑ and ↓, then press Enter to save and open the menu.
 Escape cancels. Small displays use a rofi list. `Super+Ctrl+Backspace` cycles
-through the seven layouts and pins the next one.
+through the eight layouts and pins the next one.
 
 **Follow desktop theme** is the default. A pinned layout keeps its shape
 across theme changes and still updates its colours. The launcher remembers
@@ -371,6 +372,7 @@ the choice in `~/.cache/rice/wlogout-layout`. Removed layouts revert to automati
 
 | Layout | Design | Automatic for |
 |---|---|---|
+| `switches` | Five switches with indicator lights | Shortwave |
 | `orbit` | Five circular dials | Perilune, Abyssal |
 | `ledger` | Vertical list | Night Riviera, Marginalia, Vermeer |
 | `bloom` | Three pairs of petals | Karesansui, Sumi, Yozakura, Provence |
@@ -413,6 +415,7 @@ changes for Caps Lock, authentication and failed attempts.
 | Almanac | Atmosphere, Lamplight, Alpenglow, Abyssal, Dune, Provence | Round dial and sunrise |
 | Ink | Karesansui, Sumi, Yozakura | Paper scroll with a rising sun |
 | Folio | Marginalia, Vermeer, Night Riviera | Double border, serif clock and italic date |
+| Receiver | Shortwave | Split clock on the left and an illuminated tuning scale at login |
 | Racing | McLaren, Gulf, Red Bull | Split racing stripe and slanted numerals |
 | Instrument | Blueprint, Phosphor | Monospaced clock and registration marks |
 | Gallery | Bauhaus, Gruvbox | Geometric shapes and bold numerals |

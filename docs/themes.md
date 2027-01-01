@@ -4,7 +4,7 @@
 
 Open **Rice Control Center** or press **Super + Shift + T** to compare themes. Select a preview below to open it at 1920 × 1080. The light version is on the left. The right side shows the same theme after dark.
 
-**[Daily drivers](#daily-drivers)** · [Perilune](#perilune) · [Lamplight](#lamplight) · [Gruvbox](#gruvbox) · [Night Riviera](#night-riviera)
+**[Daily drivers](#daily-drivers)** · [Perilune](#perilune) · [Shortwave](#shortwave) · [Lamplight](#lamplight) · [Gruvbox](#gruvbox) · [Night Riviera](#night-riviera)
 
 **[Technical](#technical)** · [Phosphor](#phosphor) · [Blueprint](#blueprint) · [Marginalia](#marginalia)
 
@@ -40,6 +40,23 @@ A survey of the Moon in bone, midnight ink and signal orange. The phase estimate
 **Gaps** 7 / 16 / 19 · **Corners** 18 px · **Border** 2 px · **Motion** 0.94× / 94% / 19%
 
 `theme-set perilune` · [Window profile](../rice/.config/rice/themes/perilune/theme.conf) · [Wallpaper sources](credits.md#perilune) · [Top](#theme-gallery)
+
+### Shortwave
+
+Morning sunlight and midnight rain frame the same walnut stereo. The flip clock has a minute scale. Play a track in an MPRIS-compatible player to spin the record, show available cover art on its label and wake the stereo meters. Pause playback to let the record coast to a stop.
+
+| [Light palette](../rice/.config/rice/themes/shortwave/light.env) | [Dark palette](../rice/.config/rice/themes/shortwave/dark.env) |
+|:---:|:---:|
+| [![Shortwave light desktop](../assets/themes/shortwave-light.webp)](../assets/themes/shortwave-light.webp) | [![Shortwave dark desktop](../assets/themes/shortwave-dark.webp)](../assets/themes/shortwave-dark.webp) |
+| ![Shortwave light colors](../assets/palettes/shortwave-light.svg) | ![Shortwave dark colors](../assets/palettes/shortwave-dark.svg) |
+
+**Waybar** Receiver · **Rofi** Receiver · **Power** Switches · **Lock and login** Receiver
+
+**Gaps** 5 / 13 / 14 · **Corners** 7 px · **Border** 2 px · **Motion** 0.97× / 91% / 13%
+
+Enable **Music** in the widget settings. The meters and Waybar equalizer use Cava with the default PulseAudio output monitor, including PipeWire-Pulse. They show relative levels across frequency bands. The volume overlay shows the volume setting itself. The brightness slider uses a tuning dial. Choose **Follow desktop theme** to clear pinned menu and bar styles.
+
+`theme-set shortwave` · [Window profile](../rice/.config/rice/themes/shortwave/theme.conf) · [Wallpaper sources](credits.md#shortwave) · [Top](#theme-gallery)
 
 ### Lamplight
 

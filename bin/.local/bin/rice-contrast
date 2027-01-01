@@ -614,6 +614,7 @@ def render_text(text: str, context: dict[str, str], name: str = "<template>") ->
 
 # Only these local styles may be sourced from a generated Hyprlock config.
 LOCK_STYLES = {
+    "receiver": ("shortwave",),
     "perilune": ("perilune",),
     "almanac": ("atmosphere", "lamplight", "alpenglow", "abyssal", "dune", "provence"),
     "ink": ("karesansui", "sumi", "yozakura"),
@@ -631,6 +632,7 @@ def lock_style(theme: str) -> str:
 # Horizontal subject position on the default wallpapers (dark, light).
 # Keep the form on the other side and crop around the subject.
 SDDM_FOCUS = {
+    "shortwave": (74, 74),
     "atmosphere": (75, 75), "abyssal": (35, 42), "alpenglow": (50, 60), "bauhaus": (44, 58),
     "blueprint": (46, 65), "dune": (55, 55), "gruvbox": (43, 38),
     "gulf": (47, 51), "karesansui": (68, 52), "lamplight": (51, 48),
@@ -825,6 +827,9 @@ def main(argv: list[str] | None = None) -> int:
                         # Publish the layout and colours together. A concurrent
                         # lock always sees a complete, matching configuration.
                         content += f"\n$lockStyle = {lock_style(theme)}\n$lockMode = {mode}\n"
+                    elif name == "swaync" and theme == "shortwave":
+                        style = HOME / ".config/rice/themes/shortwave/notification.css"
+                        content += "\n" + style.read_text(encoding="utf-8")
                     elif name == "sddm":
                         content += sddm_layout(theme, mode)
                     write_text_atomic(target_path, content)

@@ -112,7 +112,13 @@ def build_config(layout: str, layouts: dict) -> dict:
         base["custom/weather"].update({"format": "{}", "on-click": "$HOME/.local/bin/rice-atmosphere panel",
                                        "interval": 60})
     if layout == "default":
-        if selected_profile(layouts) == "perilune":
+        profile = selected_profile(layouts)
+        if profile == "receiver":
+            base["custom/mpris"]["exec"] += " --spectrum"
+            base["hyprland/workspaces"]["format-icons"] = {
+                str(i): f"{i:02d}" for i in range(1, 11)
+            }
+        if profile == "perilune":
             deep_merge(base, layouts["perilune"])
         return base
 

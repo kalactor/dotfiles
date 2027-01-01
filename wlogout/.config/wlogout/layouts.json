@@ -1,4 +1,9 @@
 {
+  "switches": {
+    "title": "Switches", "description": "Brushed hi-fi switches with pilot lamps",
+    "themes": ["shortwave"],
+    "columns": 5, "size": [158, 174], "gap": 5, "radius": 7, "label": [0.5, 0.82]
+  },
   "orbit": {
     "title": "Orbit", "description": "Five circular dials with orbital scales",
     "themes": ["perilune", "abyssal"],

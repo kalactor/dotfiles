@@ -18,6 +18,7 @@ class Theme:
     colors: dict
     radius: float
     speed: float
+    receiver: bool = False
 
 
 def theme(cache=CACHE):
@@ -33,7 +34,7 @@ def theme(cache=CACHE):
     look = dict(re.findall(r"^(\w+)=([0-9]+(?:\.[0-9]+)?)$", read("look.env"), re.M))
     radius = min(30, float(look.get("rounding", 12))*1.8)
     speed = max(.5, min(1.5, float(look.get("anim_scale", 1))))
-    return Theme(colors, radius, speed)
+    return Theme(colors, radius, speed, read("theme-name").strip() == "shortwave")
 
 
 def last_brightness():

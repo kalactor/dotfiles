@@ -15,7 +15,7 @@ def empty_output():
     return {"text": EMPTY_GLYPH, "tooltip": EMPTY_TOOLTIP, "class": "empty"}
 
 
-def frame(status: str, title: str, offset: int = 0) -> dict:
+def frame(status: str, title: str, offset: int = 0, bars: str = "") -> dict:
     if not title:
         return empty_output()
     visible = title
@@ -26,8 +26,9 @@ def frame(status: str, title: str, offset: int = 0) -> dict:
             visible = (loop + loop)[start:start + SCROLL_TEXT_LENGTH]
         else:
             visible = title[:SCROLL_TEXT_LENGTH - 1] + "…"
+    icon = bars if bars and status == "playing" else GLYPHS.get(status, EMPTY_GLYPH)
     return {
-        "text": f"{GLYPHS.get(status, EMPTY_GLYPH)}\u2002{html.escape(visible)}",
+        "text": f"{icon}\u2002{html.escape(visible)}",
         "tooltip": f"{status.title()}: {html.escape(title)}",
         "class": status,
     }
@@ -37,6 +38,20 @@ def main():
     import gi
     gi.require_version("Playerctl", "2.0")
     from gi.repository import GLib, Playerctl
+
+    import sys
+    from pathlib import Path
+    spectrum = None
+    bars = ""
+    if "--spectrum" in sys.argv:
+        sys.path.insert(0, str(Path.home()/".config/rice"))
+        from shortwave import Spectrum, equalizer
+
+        def levels(frame):
+            nonlocal bars
+            bars = equalizer(frame)
+
+        spectrum = Spectrum(levels)
 
     manager = Playerctl.PlayerManager()
     timer = None
@@ -61,16 +76,25 @@ def main():
             GLib.source_remove(timer)
             timer = None
         offset = 0
+        if spectrum:
+            spectrum.set_playing(status == "playing")
+        ticks = 0
+        previous = None
 
         def emit():
-            nonlocal offset
-            print(json.dumps(frame(status, title, offset)), flush=True)
-            offset += 1
+            nonlocal offset, ticks, previous
+            data = frame(status, title, offset, bars)
+            if data != previous:
+                print(json.dumps(data), flush=True)
+                previous = data
+            ticks += 1
+            if not spectrum or ticks % 4 == 0:
+                offset += 1
             return True
 
         emit()
-        if status == "playing" and len(title) > SCROLL_TEXT_LENGTH:
-            timer = GLib.timeout_add(400, emit)
+        if status == "playing" and (spectrum or len(title) > SCROLL_TEXT_LENGTH):
+            timer = GLib.timeout_add(100 if spectrum else 400, emit)
 
     def attach(manager, name):
         try:

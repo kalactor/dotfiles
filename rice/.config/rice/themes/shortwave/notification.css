@@ -1,0 +1,12 @@
+/* Smoked glass with a thin illuminated rail. Keep urgency border colours. */
+.floating-notifications .notification-row .notification-background .notification,
+.control-center .notification-row .notification-background .notification {
+  border-radius: 7px;
+  background: linear-gradient(to bottom, alpha(@surface_alt, 0.98), alpha(@surface, 0.94));
+  box-shadow: 0 3px 9px alpha(black, 0.2), inset 0 1px alpha(@accent, 0.32);
+}
+.floating-notifications .notification-row .notification-background .notification .time,
+.control-center .notification-row .notification-background .notification .time {
+  color: @accent_alt;
+  font-family: "JetBrainsMono Nerd Font";
+}

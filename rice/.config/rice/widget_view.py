@@ -43,7 +43,7 @@ def style(slug):
     return next((name for name, themes in profiles.items() if slug in themes), "nature")
 
 
-def layout(position, items):
+def layout(position, items, heights=HEIGHTS):
     """Return each section's x, y, width and height in design pixels."""
     x, y = 0, 0
     result = {}
@@ -53,8 +53,8 @@ def layout(position, items):
             result[item] = (x, 0, w, 118)
             x += w
         else:
-            result[item] = (0, y, 408, HEIGHTS[item])
-            y += HEIGHTS[item]
+            result[item] = (0, y, 408, heights[item])
+            y += heights[item]
     return result
 
 
@@ -75,7 +75,13 @@ class Artwork:
         self.style = style(slug)
         self.position = data.POSITIONS.get(slug, ("tl", "tl"))[mode == "light"]
         self.strip = self.position == "lunar"
-        self.items = layout(self.position, items)
+        self.receiver = None
+        heights = HEIGHTS
+        if slug == "shortwave":
+            from receiver import Receiver
+            self.receiver = Receiver(self)
+            heights = dict(HEIGHTS, music=224, clock=184)
+        self.items = layout(self.position, items, heights)
         self.width = max(x+w for x, _, w, _ in self.items.values())
         self.height = max(y+h for _, y, _, h in self.items.values())
         self.radius = min(30, radius*1.5)
@@ -92,6 +98,8 @@ class Artwork:
             for i, (action, _) in enumerate(CONTROLS):
                 cx = x + (w/2 + (i-1)*48 if self.strip else w-104+i*33)
                 self.buttons[action] = (cx, y+(87 if self.strip else h/2))
+                if self.receiver:
+                    self.buttons[action] = (x+202+i*54, y+94)
 
     def color(self, role, alpha=1):
         self.cr.set_source_rgba(*self.colors[role], alpha)
@@ -279,15 +287,25 @@ class Artwork:
     def draw(self, cr, now):
         self.cr = cr
         cr.save()
-        self.card()
+        if self.receiver:
+            self.receiver.panel()
+        else:
+            self.card()
+        _, top, _, bottom = cr.clip_extents()
         for key, (x, y, w, h) in self.items.items():
+            if y+h <= top or y >= bottom:
+                continue
             cr.save()
             cr.translate(x, y)
             if y:
                 self.line(26, .5, w-26, .5, "fg", alpha=.16)
             if x:
                 self.line(.5, 23, .5, h-8, "fg", alpha=.25)
-            if key == "clock":
+            if self.receiver and key == "clock":
+                self.receiver.clock(now)
+            elif self.receiver and key == "music":
+                self.receiver.music()
+            elif key == "clock":
                 self.clock(now, w, h)
             elif key == "weather":
                 self.conditions(w, h)
@@ -322,6 +340,8 @@ class Desktop:
         win.connect("button-press-event", self.pressed)
         win.get_screen().connect("monitors-changed", self.position)
         self.position()
+        if art.receiver:
+            art.receiver.bind(win, self.redraw_section)
         if "music" in art.items:
             self.manager = Playerctl.PlayerManager()
             self.manager.connect("name-appeared", self.attach)
@@ -335,6 +355,20 @@ class Desktop:
             self.get_weather()
         win.show_all()
         self.tick()
+        if art.receiver and "clock" in art.items:
+            self.minute(initial=True)
+
+    def redraw_section(self, key):
+        x, y, w, h = self.art.items[key]
+        s = self.scale
+        self.window.queue_draw_area(int(x*s), int(y*s), math.ceil(w*s)+1, math.ceil(h*s)+1)
+
+    def minute(self, initial=False):
+        if not initial:
+            self.art.receiver.flip()
+        now = datetime.now()
+        GLib.timeout_add(60000 - (now.second*1000 + now.microsecond//1000), self.minute)
+        return False
 
     def position(self, *_):
         monitor = self.window.get_display().get_monitor_at_point(0, 0)
@@ -390,7 +424,7 @@ class Desktop:
         self.window.queue_draw()
         if "system" in self.art.items or "music" in self.art.items:
             GLib.timeout_add_seconds(3, self.tick)
-        elif "clock" in self.art.items:
+        elif "clock" in self.art.items and not self.art.receiver:
             GLib.timeout_add_seconds(60-datetime.now().second, self.tick)
         return False
 
@@ -409,16 +443,21 @@ class Desktop:
         active = next((p for p in players if p.props.playback_status == Playerctl.PlaybackStatus.PLAYING),
                       next((p for p in players if p.props.playback_status == Playerctl.PlaybackStatus.PAUSED), None))
         track = Track()
+        cover = ""
         if active:
             try:
                 playing = active.props.playback_status == Playerctl.PlaybackStatus.PLAYING
-                length = active.props.metadata.unpack().get("mpris:length", 0)
+                metadata = active.props.metadata.unpack()
+                length = metadata.get("mpris:length", 0)
+                cover = metadata.get("mpris:artUrl", "")
                 progress = active.get_position()/length if length else 0
                 track = Track(active.get_title() or active.props.player_name, active.get_artist() or "",
                               playing, min(1, max(0, progress)))
             except (GLib.Error, AttributeError, TypeError):
                 active = None
         self.art.track = track
+        if self.art.receiver:
+            self.art.receiver.update(track.playing, cover)
         self.player = active
         if self.window.get_mapped():
             self.inputs(self.window)

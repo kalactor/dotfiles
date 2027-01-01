@@ -2,7 +2,7 @@
   "default": "board",
   "order": ["board", "island", "minimal"],
   "icons": {
-    "perilune": "◉",
+    "perilune": "◉", "shortwave": "󰐹",
     "atmosphere": "󰖕", "abyssal": "󰞍", "alpenglow": "󰔉", "bauhaus": "󰠱", "blueprint": "",
     "dune": "󰶵", "gruvbox": "󰐅", "gulf": "󰞬", "karesansui": "󱅻",
     "lamplight": "󰚵", "marginalia": "", "mclaren": "󰶓", "night-riviera": "",
@@ -10,6 +10,7 @@
     "vermeer": "󰏘", "yozakura": "󰉊"
   },
   "profiles": {
+    "receiver": ["shortwave"],
     "perilune": ["perilune"],
     "warm": ["lamplight", "gruvbox", "marginalia"],
     "technical": ["blueprint", "phosphor"],

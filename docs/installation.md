@@ -75,7 +75,7 @@ systemctl --user daemon-reload
 
 ## First launch
 
-Install the bundled artwork. The defaults for Perilune, Lamplight, Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura work offline, as do all [Atmosphere](atmosphere.md) scenes. See [wallpaper sources](credits.md) for the rest.
+Install the bundled artwork. The defaults for Perilune, Shortwave, Lamplight, Gulf 917, Vermeer, Bauhaus, Karesansui, Sumi and Yozakura work offline, as do all [Atmosphere](atmosphere.md) scenes. See [wallpaper sources](credits.md) for the rest.
 
 ```bash
 rice-walls --install-bundled

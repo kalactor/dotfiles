@@ -37,7 +37,18 @@ def art(name, spec, item, index, palette, active=False):
     kx, ky = w-23, 22
     out = []
     add = out.append
-    if name == "orbit":
+    if name == "switches":
+        x, y, size = w/2, 77, 31
+        lamp = "#ffbb59" if active else accent
+        add(f'<rect x="15" y="17" width="22" height="7" rx="3" fill="{lamp}"/>')
+        add(f'<rect x="27" y="38" width="104" height="81" rx="8" fill="#100b07" opacity=".65"/>')
+        add(f'<rect x="30" y="41" width="98" height="75" rx="5" fill="{palette["surface"]}"/>')
+        add(f'<path d="M31 44h96v68H31Z" fill="{palette["surface_fg"]}" opacity=".08"/>')
+        stripe = 108 if active else 48
+        for i in range(3):
+            add(f'<path d="M42 {stripe+(i-1)*3}h74" stroke="{palette["surface_fg"]}" opacity=".38"/>')
+        accent = palette["accent"]
+    elif name == "orbit":
         x, y, size = w/2, 73, 41
         kx, ky = x, 144
         for j in range(48):
